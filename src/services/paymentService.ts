@@ -26,6 +26,14 @@ export interface PaymentConfig {
   enabled: boolean;
   keyId: string;
   mode: 'test' | 'live';
+  error?: string;
+  check?: {
+    keyIdFound?: boolean;
+    keyIdLooksRight?: boolean;
+    secretFound?: boolean;
+    secretLengthOk?: boolean;
+    similarNames?: string[];
+  };
 }
 
 const API_BASE = (((import.meta as any).env?.VITE_API_URL as string) || '').trim().replace(/\/+$/, '');
@@ -33,12 +41,20 @@ const apiUrl = (path: string) => `${API_BASE}${path}`;
 
 export async function getPaymentConfig(): Promise<PaymentConfig> {
   try {
-    const res = await fetch(apiUrl('/api/razorpay/config'));
-    if (res.ok) return await res.json();
+    const res = await fetch(apiUrl('/api/razorpay/config'), { cache: 'no-store' });
+    const ct = res.headers.get('content-type') || '';
+    if (res.ok && ct.includes('application/json')) return await res.json();
+    return {
+      enabled: false,
+      keyId: '',
+      mode: 'live',
+      error: res.ok
+        ? 'Payment API returned HTML instead of JSON (Netlify Functions not deployed).'
+        : `Payment API returned HTTP ${res.status}.`,
+    };
   } catch {
-    /* server not reachable */
+    return { enabled: false, keyId: '', mode: 'live', error: 'Could not reach /api/razorpay/config.' };
   }
-  return { enabled: false, keyId: '', mode: 'live' };
 }
 
 export interface RazorpayPaymentSuccessData {

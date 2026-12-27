@@ -299,11 +299,23 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
     }
 
     // Online Payment via Razorpay Standard Checkout (server order creation + HMAC-SHA256 verification)
+    // Always attempt live backend call even if initial /config check was slow or stale.
     if (paymentMethod === 'razorpay') {
       if (!serverRazorpayReady) {
-        setErrorMsg('Online payment server is not ready right now. Please verify Razorpay backend configuration or choose Cash on Delivery.');
-        setIsProcessing(false);
-        return;
+        const freshCfg = await getPaymentConfig();
+        setPayConfig(freshCfg);
+        if (!freshCfg.enabled) {
+          const reason = freshCfg.error
+            ? freshCfg.error
+            : freshCfg.check && !freshCfg.check.keyIdFound
+            ? 'RAZORPAY_KEY_ID is missing in server environment variables.'
+            : freshCfg.check && !freshCfg.check.secretFound
+            ? 'RAZORPAY_KEY_SECRET is missing in server environment variables.'
+            : 'Razorpay backend keys are not active on this deployment.';
+          setErrorMsg(`${reason} Please check Netlify → Environment variables (enable Functions scope) and redeploy, or choose Cash on Delivery.`);
+          setIsProcessing(false);
+          return;
+        }
       }
       try {
         await processRazorpayCheckout({
@@ -601,9 +613,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                             <span className="text-[11px] text-[#5C554B]">
                               Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay — secured by Razorpay
                             </span>
-                            {(!serverRazorpayReady || payConfig?.mode === 'test') && (
+                            {serverRazorpayReady && payConfig?.mode === 'test' && (
                               <span className="mt-1 inline-block bg-[#FBF3E4] border border-[#EED9B3] px-2 py-0.5 text-[10px] font-semibold text-[#7A541C]">
-                                RAZORPAY TEST MODE — instant checkout verification
+                                RAZORPAY TEST MODE — no real money charged
+                              </span>
+                            )}
+                            {serverRazorpayReady && payConfig?.mode === 'live' && (
+                              <span className="mt-1 inline-block bg-[#F2E5D2] border border-[#DFD1BC] px-2 py-0.5 text-[10px] font-semibold text-[#0D1B2A]">
+                                SECURE LIVE CHECKOUT — Razorpay Verified
                               </span>
                             )}
                           </div>

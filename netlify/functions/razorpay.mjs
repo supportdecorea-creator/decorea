@@ -56,13 +56,13 @@ export default async (req) => {
         secretHasSpaces: /\s/.test(k.keySecret),
       });
     }
-    const { ok, keyId, mode } = keys();
-    const { keySecret } = keys();
+    const { ok, keyId, keySecret, mode } = keys();
     // Setup check (never reveals the secret): which variables this function can see
     const check = ok ? undefined : {
       keyIdFound: Boolean(keyId),
       keyIdLooksRight: /^rzp_(test|live)_/.test(keyId),
       secretFound: Boolean(keySecret),
+      secretLengthOk: keySecret.length > 10,
       similarNames: Object.keys(process.env).filter((k) => /RAZ|RZR|RZP/i.test(k)),
     };
     return json({ enabled: ok, keyId: ok ? keyId : '', mode, ...(check ? { check } : {}) });
@@ -147,4 +147,4 @@ export default async (req) => {
   return json({ error: 'Not found' }, 404);
 };
 
-export const config = { path: '/api/razorpay/*' };
+export const config = { path: ['/api/razorpay/*', '/api/create-order', '/api/verify-payment'] };

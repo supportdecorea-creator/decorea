@@ -12,7 +12,7 @@
 //   FIREBASE_SERVICE_ACCOUNT - the whole JSON file from Firebase > Project settings > Service accounts >
 //                              "Generate new private key" (pasted as it is, or base64-encoded)
 
-export const FIREBASE_PROJECT = 'decorea-24f6f';
+export const FIREBASE_PROJECT = 'decorea-a4251';
 export const FS_DOCS = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents`;
 
 export const env = (name) => {

@@ -4,6 +4,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut as fbSignOut,
   sendPasswordResetEmail,
   sendEmailVerification,
@@ -40,11 +42,11 @@ const friendlyAuthError = (err: any): string => {
     case 'auth/popup-closed-by-user':
       return 'Sign-in window was closed before completing.';
     case 'auth/popup-blocked':
-      return 'Popup was blocked by your browser. Please allow popups and try again.';
+      return 'Popup was blocked by your browser. Redirecting to Google Sign-In...';
     case 'auth/operation-not-allowed':
       return 'This sign-in method is not enabled yet in Firebase Console (Authentication → Sign-in method).';
     case 'auth/unauthorized-domain':
-      return 'This domain is not authorized yet in Firebase Console (Authentication → Settings → Authorized domains).';
+      return `Domain "${typeof window !== 'undefined' ? window.location.hostname : 'this domain'}" is not authorized yet in Firebase Console (Authentication → Settings → Authorized domains).`;
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a moment and try again.';
     case 'auth/network-request-failed':
@@ -122,6 +124,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    // Handle returning users after Google signInWithRedirect fallback
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          setUser(result.user);
+          setProfile(buildInstantProfile(result.user));
+          setIsAuthModalOpen(false);
+          syncUserProfileInBackground(result.user);
+        }
+      })
+      .catch((err) => {
+        console.warn('Redirect sign-in check:', err?.code || err?.message);
+      });
+
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       setUser(fbUser);
       if (fbUser) {
@@ -189,7 +205,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setProfile(buildInstantProfile(cred.user));
       closeAuthModal();
       syncUserProfileInBackground(cred.user);
-    } catch (err) {
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       throw new Error(friendlyAuthError(err));
     }
   };
