@@ -6,7 +6,7 @@ const esc = (v: unknown) =>
 const money = (n: number) => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const longDate = (ms: number) => new Date(ms).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const safeColor = (c: string) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#1f5a37');
+const safeColor = (c: string) => (/^#[0-9a-f]{3,8}$/i.test(c || '') && c.toLowerCase() !== '#1f5a37' ? c : '#0D1B2A');
 const safeUrl = (u: string, origin: string) => {
   const s = String(u || '').trim();
   if (!s) return '';
@@ -101,7 +101,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   const a = order.shippingAddress || ({} as Order['shippingAddress']);
   const gstin = (inv.gstin || '').trim().toUpperCase();
   const accent = safeColor(inv.accentColor);
-  const logo = safeUrl(inv.logoUrl || '/logo.png', origin) || `${origin}/logo.png`;
+  const logo = safeUrl(inv.logoUrl === '/logo.png' ? '/decorea-logo.png' : inv.logoUrl || '/decorea-logo.png', origin) || `${origin}/decorea-logo.png`;
   const signature = safeUrl(inv.signatureUrl, origin);
   const paidOnline = order.paymentMethod === 'razorpay';
   const invoiceNo = invoiceNumberOf(order);
@@ -110,6 +110,9 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   const cancelled = order.orderStatus === 'Cancelled' || order.orderStatus === 'Refunded';
   const breakdown = !!gstin && inv.showGstBreakdown;
   const intra = intraState(order, inv);
+  const isPlantText = (t?: string) => /plant|green|pot|garden|nursery/i.test(t || '');
+  const tagline = inv.tagline && !isPlantText(inv.tagline) ? inv.tagline : 'Maison & Atelier — Home Decor & Living';
+  const thanksText = inv.thanksText && !isPlantText(inv.thanksText) ? inv.thanksText : 'Thank you for shopping with DeCorea!';
 
   const addr = [
     esc(a.fullName || order.customerName),
@@ -191,44 +194,45 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1c231d; font-size: 12.5px; line-height: 1.5; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 15mm 14mm; background: #fbfaf5; overflow: hidden; }
-  .wm { position: absolute; left: 50%; top: 52%; width: 120mm; transform: translate(-50%, -50%); opacity: 0.07; pointer-events: none; }
-  .stamp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 64px; font-weight: 900; letter-spacing: .12em; color: rgba(190,30,45,.18); border: 6px solid rgba(190,30,45,.18); padding: 4mm 10mm; border-radius: 6mm; }
+  body { font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1F2937; font-size: 12.5px; line-height: 1.55; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 15mm 14mm; background: #FFFFFF; overflow: hidden; }
+  .wm { position: absolute; left: 50%; top: 48%; width: 118mm; transform: translate(-50%, -50%); opacity: 0.06; filter: grayscale(100%); pointer-events: none; }
+  .stamp { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 62px; font-weight: 900; letter-spacing: .12em; color: rgba(23,23,23,.18); border: 6px solid rgba(23,23,23,.18); padding: 4mm 10mm; border-radius: 6mm; }
   .content { position: relative; }
   h1 { margin: 0 0 6mm; text-align: center; font-size: 27px; letter-spacing: 0.06em; color: ${accent}; font-weight: 800; }
-  .head { display: flex; justify-content: space-between; gap: 10mm; padding-bottom: 6mm; border-bottom: 1px solid #cfd6cc; }
-  .logo { height: 24mm; display: block; margin-bottom: 2mm; }
-  .co b { font-size: 15px; letter-spacing: 0.02em; }
-  .co i { display: block; color: #55604f; margin-bottom: 1.5mm; }
-  .meta { text-align: right; white-space: nowrap; align-self: center; }
-  .meta div { margin-bottom: 1mm; }
-  .meta b { letter-spacing: 0.03em; }
-  .parties { display: flex; gap: 10mm; padding: 6mm 0; }
-  .parties > div { flex: 1; }
-  .lbl { font-weight: 700; letter-spacing: 0.04em; margin-bottom: 1mm; }
-  table.items { width: 100%; border-collapse: collapse; }
-  table.items th { background: ${accent}22; color: #1c231d; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 3mm 2mm; border: 1px solid #b9c4b2; }
-  table.items td { padding: 3mm 2mm; border: 1px solid #c9d1c4; vertical-align: top; background: rgba(255,255,255,0.55); }
+  .head { display: flex; justify-content: space-between; gap: 10mm; padding-bottom: 6mm; border-bottom: 1px solid #E5E7EB; }
+  .logo { height: 22mm; display: block; margin-bottom: 2.5mm; object-fit: contain; }
+  .co b { font-size: 15px; letter-spacing: 0.04em; color: ${accent}; }
+  .co i { display: block; color: #4B5563; margin-bottom: 1.5mm; }
+  .meta { text-align: right; white-space: nowrap; align-self: center; font-size: 12px; color: #1F2937; }
+  .meta div { margin-bottom: 1.2mm; }
+  .meta b { letter-spacing: 0.04em; color: ${accent}; }
+  .parties { display: flex; gap: 10mm; padding: 7mm 0 6mm; }
+  .parties > div { flex: 1; font-size: 12px; color: #374151; }
+  .lbl { font-weight: 700; letter-spacing: 0.04em; color: ${accent}; margin-bottom: 1.5mm; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+  table.items th { background: #F3F4F6; color: ${accent}; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 700; padding: 3.2mm 2.5mm; border: 1px solid #D1D5DB; }
+  table.items td { padding: 3.5mm 2.5mm; border: 1px solid #D1D5DB; vertical-align: top; background: rgba(255,255,255,0.7); color: #1F2937; }
   tr { page-break-inside: avoid; }
   .c { text-align: center; } .r { text-align: right; white-space: nowrap; }
-  .sku { font-size: 11px; word-break: break-all; }
-  .v { display: block; font-size: 11px; color: #5a6457; }
-  .totals { margin: 5mm 0 0 auto; width: 86mm; border-collapse: collapse; }
-  .totals td { padding: 1.8mm 2mm; border-bottom: 1px solid #d5dbd0; }
-  .totals td:first-child { text-align: right; font-weight: 600; }
-  .totals tr.grand td { border-top: 1.5px solid #1c231d; border-bottom: 1.5px solid #1c231d; font-size: 14.5px; font-weight: 800; padding: 2.6mm 2mm; }
-  .words { margin-top: 3mm; text-align: right; font-size: 11.5px; color: #3c463b; }
-  .notes { margin-top: 8mm; }
-  .notes p { margin: 0 0 1.5mm; }
-  .terms { margin-top: 4mm; font-size: 11px; color: #4b5449; white-space: pre-line; }
+  .sku { font-size: 11px; word-break: break-all; color: #374151; }
+  .v { display: block; font-size: 11px; color: #6B7280; }
+  .totals { margin: 5mm 0 0 auto; width: 88mm; border-collapse: collapse; }
+  .totals td { padding: 2mm 2.5mm; border-bottom: 1px solid #E5E7EB; color: #374151; }
+  .totals td:first-child { text-align: right; font-weight: 600; color: #1F2937; }
+  .totals tr.grand td { border-top: 1px solid #D1D5DB; border-bottom: 1.5px solid ${accent}; font-size: 14.5px; font-weight: 800; color: ${accent}; padding: 2.8mm 2.5mm; }
+  .words { margin-top: 3mm; text-align: right; font-size: 11px; color: #6B7280; }
+  .notes { margin-top: 9mm; font-size: 12px; color: #374151; }
+  .notes p { margin: 0 0 1.8mm; }
+  .notes b { color: ${accent}; }
+  .terms { margin-top: 4mm; font-size: 11px; color: #6B7280; white-space: pre-line; }
   .sign { margin-top: 10mm; display: flex; justify-content: flex-end; }
   .sign div { text-align: center; min-width: 55mm; }
   .sign img { max-height: 18mm; max-width: 55mm; display: block; margin: 0 auto 1mm; }
-  .sign span { display: block; border-top: 1px solid #8a9386; padding-top: 1mm; font-size: 11px; }
-  .thanks { margin-top: 10mm; text-align: center; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 21px; color: ${accent}; }
-  .foot { margin-top: 4mm; text-align: center; font-size: 10.5px; color: #6b7468; }
-  @media screen { body { background: #e9e6dd; padding: 8mm 0; } .page { box-shadow: 0 6px 30px rgba(0,0,0,0.15); } }
+  .sign span { display: block; border-top: 1px solid #9CA3AF; padding-top: 1mm; font-size: 11px; }
+  .thanks { margin-top: 12mm; text-align: center; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 21px; color: ${accent}; }
+  .foot { margin-top: 4mm; text-align: center; font-size: 10.5px; color: #9CA3AF; }
+  @media screen { body { background: #F3F4F6; padding: 8mm 0; } .page { box-shadow: 0 8px 32px rgba(0,0,0,0.08); } }
 </style></head>
 <body><div class="page">
   ${inv.showWatermark ? `<img class="wm" src="${esc(logo)}" alt="">` : ''}
@@ -239,10 +243,10 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
       <div class="co">
         <img class="logo" src="${esc(logo)}" alt="${esc(inv.businessName || 'DeCorea')}">
         <b>${esc(inv.businessName || 'DECOREA')}</b>
-        ${inv.tagline ? `<i>${esc(inv.tagline)}</i>` : ''}
+        <i>${esc(tagline)}</i>
         ${esc(inv.address || s.storeAddress || 'Lucknow, Uttar Pradesh, India')}<br>
         Phone: ${esc(inv.phone || s.contactPhone || '+91 87004 58551')}<br>
-        Email: ${esc(inv.email || s.contactEmail || 'concierge@decorea.in')}<br>
+        Email: ${esc(inv.email || s.contactEmail || 'support.decorea@gmail.com')}<br>
         Website: ${esc(site)}
         ${taxIds ? `<br>${taxIds}` : ''}
       </div>
@@ -268,7 +272,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
       ${totals}
       <tr class="grand"><td>Total${gstin ? ' (GST incl.)' : ''}:</td><td class="r">₹${money(order.total)}</td></tr>
     </table>
-    ${gstin ? `<div class="words">${esc(amountInWords(order.total))}</div>` : ''}
+    <div class="words">${esc(amountInWords(order.total))}</div>
 
     <div class="notes">
       <p><b>PAYMENT INFO:</b> ${payment}</p>
@@ -279,7 +283,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
 
     ${signature ? `<div class="sign"><div>${`<img src="${esc(signature)}" alt="">`}<span>For ${esc(inv.businessName || 'DECOREA')}<br>${esc(inv.signatoryLabel || 'Authorised Signatory')}</span></div></div>` : ''}
 
-    ${inv.thanksText ? `<div class="thanks">${esc(inv.thanksText)}</div>` : ''}
+    <div class="thanks">${esc(thanksText)}</div>
     ${inv.footerNote ? `<div class="foot">${esc(inv.footerNote)}</div>` : ''}
   </div>
 </div></body></html>`;

@@ -15,7 +15,7 @@ export function financialYear(ms) {
 }
 
 export const formatInvoiceNumber = (prefix, fy, n) =>
-  `${String(prefix || 'B4P').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() || 'B4P'}/${fy}/${String(n).padStart(4, '0')}`;
+  `${String(prefix || 'DC').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() || 'DC'}/${fy}/${String(n).padStart(4, '0')}`;
 
 /** Orders that get an invoice: Cash on Delivery, or paid online; not cancelled. */
 export const needsInvoice = (o) =>

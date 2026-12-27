@@ -43,8 +43,8 @@ export interface InvoiceSettings {
 
 export const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
   businessName: 'DECOREA',
-  tagline: 'Plants, pots and garden services',
-  logoUrl: '/logo.png',
+  tagline: 'Maison & Atelier — Home Decor & Living',
+  logoUrl: '/decorea-logo.png',
   address: 'Lucknow, Uttar Pradesh, India',
   phone: '+91 87004 58551',
   email: 'support.decorea@gmail.com',
@@ -53,19 +53,19 @@ export const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
   pan: 'MYAPS0776F',
   stateName: 'Uttar Pradesh',
   stateCode: '09',
-  prefix: 'B4P',
+  prefix: 'DC',
   startNumber: 1,
-  title: 'auto',
-  thanksText: 'Thank you for bringing green home!',
+  title: 'TAX INVOICE',
+  thanksText: 'Thank you for shopping with DeCorea!',
   terms: '',
-  footerNote: 'This is a computer-generated invoice and does not need a signature.',
+  footerNote: '',
   signatureUrl: '',
   signatoryLabel: 'Authorised Signatory',
-  accentColor: '#1f5a37',
+  accentColor: '#0D1B2A',
   showSku: true,
   showPaymentId: true,
   showNotes: true,
-  showEta: true,
+  showEta: false,
   showWatermark: true,
   showGstBreakdown: false,
   pricesIncludeGst: true,
@@ -75,7 +75,7 @@ export const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
   shippingGstRate: 18,
 };
 
-const LOCAL_KEY = 'b4p_invoice_settings';
+const LOCAL_KEY = 'decorea_invoice_settings_v2';
 let cache: InvoiceSettings | null = null;
 
 const merge = (x: Partial<InvoiceSettings> | null | undefined): InvoiceSettings => ({
@@ -133,6 +133,6 @@ export function financialYear(ms: number): string {
   return `${String(start).slice(-2)}-${String(start + 1).slice(-2)}`;
 }
 
-/** e.g. B4P/26-27/0012 */
+/** e.g. DC/26-27/0012 */
 export const formatInvoiceNumber = (prefix: string, fy: string, n: number) =>
-  `${(prefix || 'B4P').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase()}/${fy}/${String(n).padStart(4, '0')}`;
+  `${(prefix || 'DC').replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase()}/${fy}/${String(n).padStart(4, '0')}`;
