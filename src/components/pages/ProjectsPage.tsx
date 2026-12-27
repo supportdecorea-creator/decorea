@@ -87,7 +87,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ navigate }) => {
               <div className="pt-4 border-t border-[#E8DFD3]">
                 <span className="text-[10px] font-bold text-[#C4661F] uppercase tracking-[0.24em] block mb-2">Homes &amp; Private Spaces</span>
                 <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-[#141414]">Private Projects</h2>
-                <p className="text-sm text-[#5C5C5C] mt-2 max-w-2xl">Home gardens, terraces, balconies and villas designed, planted and maintained by Buddy4Plant.</p>
+                <p className="text-sm text-[#5C5C5C] mt-2 max-w-2xl">Home gardens, terraces, balconies and villas designed, planted and maintained by DeCorea.</p>
               </div>
             )}
             <div
@@ -180,7 +180,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ navigate }) => {
                   </span>
 
                   <a
-                    href={`https://wa.me/${(settings.whatsappSupportNumber || '918004881668').replace(/[^0-9]/g, '')}?text=Hi%20buddy4plant,%20I%20am%20interested%20in%20a%20similar%20project%20like%20${encodeURIComponent(project.title)}`}
+                    href={`https://wa.me/${(settings.whatsappSupportNumber || '918004881668').replace(/[^0-9]/g, '')}?text=Hi%20decorea,%20I%20am%20interested%20in%20a%20similar%20project%20like%20${encodeURIComponent(project.title)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="pill-btn-dark px-6 py-2.5 text-[11px] font-bold uppercase tracking-wider flex items-center gap-2"

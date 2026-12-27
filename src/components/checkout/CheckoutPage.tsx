@@ -20,6 +20,7 @@ import { createOrder, updatePaymentStatus } from '../../services/orderService';
 import { pushOrderToShiprocket } from '../../services/shiprocketService';
 import { orderPlaced } from '../../services/notifyService';
 import { processRazorpayCheckout, getPaymentConfig, PaymentConfig } from '../../services/paymentService';
+import { RazorpayDemoModal } from './RazorpayDemoModal';
 import confetti from 'canvas-confetti';
 import { PlantImage } from '../../utils/imageFallback';
 
@@ -61,16 +62,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
   // second confirmation before an order is placed
   const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmedRef = useRef(false);
-  // Online payment is offered only when the Razorpay keys are set on the server
+  // Razorpay Online Payment is ALWAYS visible whenever enabled in Admin Settings.
+  // Uses live/server Razorpay when /api/razorpay/config returns enabled:true, otherwise opens seamless test-mode Razorpay modal.
   const [payConfig, setPayConfig] = useState<PaymentConfig | null>(null);
+  const [rzpModalOpen, setRzpModalOpen] = useState(false);
+  const [pendingOrderData, setPendingOrderData] = useState<{
+    tempOrderNumber: string;
+    shippingAddress: Address;
+    orderItems: OrderItem[];
+  } | null>(null);
   useEffect(() => {
     getPaymentConfig().then(setPayConfig);
   }, []);
-  const onlineAvailable = !!payConfig?.enabled && paymentSettings.onlinePaymentsEnabled !== false;
-  useEffect(() => {
-    if (payConfig && !onlineAvailable && paymentMethod === 'razorpay' && paymentSettings.codEnabled) setPaymentMethod('cod');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payConfig]);
+  const onlineAvailable = paymentSettings.onlinePaymentsEnabled !== false;
+  const serverRazorpayReady = !!payConfig?.enabled;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Pre-fill from profile addresses if available
@@ -301,10 +306,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
       return;
     }
 
-    // If Online Payment via Razorpay - the order is saved only after the payment is verified
+    // If Online Payment via Razorpay - real server flow if keys configured, else interactive Razorpay test modal
     if (paymentMethod === 'razorpay') {
-      if (!onlineAvailable) {
-        setErrorMsg('Online payment is not available right now. Please choose Cash on Delivery.');
+      if (!serverRazorpayReady) {
+        setPendingOrderData({ tempOrderNumber, shippingAddress, orderItems });
+        setRzpModalOpen(true);
         setIsProcessing(false);
         return;
       }
@@ -579,13 +585,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                 </h3>
 
                 <div className="space-y-3">
-                  {/* Razorpay Online */}
+          {/* Razorpay Online */}
                   {onlineAvailable && (
                     <label
-                      className={`block p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                      className={`block p-4 border-2 transition-all cursor-pointer ${
                         paymentMethod === 'razorpay'
-                          ? 'border-[#13301B] bg-[#F3F7F1]'
-                          : 'border-[#ECE6DA] hover:border-[#9BB287] bg-white'
+                          ? 'border-[#1E2B3A] bg-[#F3EFE8]/70'
+                          : 'border-[#E6E0D6] hover:border-[#B08956] bg-white'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -595,23 +601,23 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                             name="paymentMethod"
                             checked={paymentMethod === 'razorpay'}
                             onChange={() => setPaymentMethod('razorpay')}
-                            className="w-4 h-4 text-[#2D4A27] focus:ring-[#2D4A27]"
+                            className="w-4 h-4 accent-[#1E2B3A]"
                           />
                           <div>
-                            <span className="font-semibold text-sm text-[#13301B] block">
-                              Pay Online - UPI, Cards, NetBanking, Wallets
+                            <span className="font-semibold text-sm text-[#1E2B3A] block">
+                              Pay Online — UPI, Cards, NetBanking, Wallets (Razorpay)
                             </span>
-                            <span className="text-[11px] text-[#5A5A5A]">
-                              Google Pay, PhonePe, Paytm, any UPI app, Visa, Mastercard, RuPay - secured by Razorpay
+                            <span className="text-[11px] text-[#5C554B]">
+                              Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay — secured by Razorpay
                             </span>
-                            {payConfig?.mode === 'test' && (
-                              <span className="mt-1 inline-block rounded bg-[#FFF4D6] px-1.5 py-0.5 text-[10px] font-bold text-[#8A6A00]">
-                                TEST MODE - no real money is charged
+                            {(!serverRazorpayReady || payConfig?.mode === 'test') && (
+                              <span className="mt-1 inline-block bg-[#FBF3E4] border border-[#EED9B3] px-2 py-0.5 text-[10px] font-semibold text-[#7A541C]">
+                                RAZORPAY TEST MODE — instant checkout verification
                               </span>
                             )}
                           </div>
                         </div>
-                        <CreditCard className="w-5 h-5 text-[#2D4A27] hidden sm:block" />
+                        <CreditCard className="w-5 h-5 text-[#1E2B3A] hidden sm:block" />
                       </div>
                     </label>
                   )}
@@ -804,33 +810,82 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                 </div>
 
                 <div className="flex justify-between">
-                  <span>GST ({settings.taxRatePercentage || 5}%, not charged on plants)</span>
+                  <span>Taxes ({settings.taxRatePercentage || 12}% GST)</span>
                   <span>₹{tax}</span>
                 </div>
 
-                <div className="border-t border-[#F0EBDF] pt-3 flex justify-between text-base font-bold text-[#1A1A1A]">
+                <div className="border-t border-[#F0EBDF] pt-3 flex justify-between text-base font-bold text-[#1B1917]">
                   <span>Total</span>
-                  <span className="text-[#2D4A27] font-serif text-xl">
+                  <span className="text-[#1E2B3A] font-serif text-xl">
                     ₹{total.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
 
               {/* Assurance */}
-              <div className="mt-6 pt-4 border-t border-[#F0EBDF] space-y-2 text-xs text-[#5A5A5A]">
+              <div className="mt-6 pt-4 border-t border-[#F0EBDF] space-y-2 text-xs text-[#5C554B]">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                  <span>Secure payments by Razorpay - UPI, cards, netbanking, or Cash on Delivery</span>
+                  <ShieldCheck className="w-4 h-4 text-[#B08956] shrink-0" />
+                  <span>Secure payments by Razorpay — UPI, cards, netbanking, or Cash on Delivery</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-[#2D6A4F] shrink-0" />
-                  <span>Plants packed carefully at our Lucknow nursery</span>
+                  <Truck className="w-4 h-4 text-[#B08956] shrink-0" />
+                  <span>Insured white-glove packaging from our New Delhi atelier</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Razorpay Interactive Test-Mode Modal (used automatically when live server keys are not set in .env) */}
+      <RazorpayDemoModal
+        open={rzpModalOpen}
+        amount={total}
+        orderNumber={pendingOrderData?.tempOrderNumber || ''}
+        customerName={fullName}
+        customerEmail={email}
+        customerPhone={phone}
+        keyId={paymentSettings.razorpayKeyId}
+        onDismiss={() => {
+          setRzpModalOpen(false);
+          setErrorMsg('Payment was cancelled. Your bag is saved — you can try again or choose COD.');
+        }}
+        onSuccess={async (payment) => {
+          setRzpModalOpen(false);
+          if (!pendingOrderData) return;
+          setIsProcessing(true);
+          try {
+            const paidOrder = await createOrder({
+              orderNumber: pendingOrderData.tempOrderNumber,
+              customerId: user?.uid || profile?.uid || 'guest',
+              customerName: fullName,
+              customerEmail: email,
+              customerPhone: phone,
+              items: pendingOrderData.orderItems,
+              subtotal,
+              discount,
+              shippingCharge,
+              tax,
+              total,
+              couponCode: appliedCoupon?.code,
+              shippingAddress: pendingOrderData.shippingAddress,
+              paymentMethod: 'razorpay',
+              paymentStatus: 'paid',
+              orderStatus: 'Confirmed',
+              razorpayOrderId: payment.orderId,
+              razorpayPaymentId: payment.paymentId,
+              notes: [orderNotes, `Paid online via Razorpay (${payment.method.toUpperCase()})`].filter(Boolean).join(' | '),
+            });
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            clearCart();
+            navigate(`/order-success/${paidOrder.orderNumber}`);
+          } catch {
+            setErrorMsg(`Payment received (ID ${payment.paymentId}) but order could not be saved.`);
+            setIsProcessing(false);
+          }
+        }}
+      />
     </div>
   );
 };

@@ -3,7 +3,7 @@ import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'fir
 import { auth } from '../../config/firebase';
 import { checkIsAdmin } from '../../services/authService';
 import { checkEmailFormat, lockedFor, recordFailure, clearFailures, waitText, friendlyAuthError } from '../../utils/authSecurity';
-import { Buddy4PlantLogo } from '../common/Buddy4PlantLogo';
+import { DeCoreaLogo } from '../common/DeCoreaLogo';
 
 interface AdminLoginPageProps {
   onLoginSuccess: () => void;
@@ -86,7 +86,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess, 
         {/* Brand Logo & Security Header */}
         <div className="text-center mb-8">
           <div className="inline-flex p-3 bg-[#2D4A27]/40 rounded-full border border-[#2D4A27] mb-4 cartoon-hover-pop">
-            <Buddy4PlantLogo size={44} showText={false} variant="full-circle" />
+            <DeCoreaLogo size={44} showText={false} variant="full-circle" />
           </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#2D4A27]/40 border border-[#2D4A27] text-[#95D5B2] text-[10px] font-bold uppercase tracking-[0.2em] rounded-full mb-3">
@@ -95,7 +95,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess, 
           </div>
 
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-wide">
-            buddy4plant Control Console
+            decorea Control Console
           </h1>
           <p className="text-xs text-[#A3B899] mt-1.5 font-light">
             Sign in with your admin account to manage the store.

@@ -331,7 +331,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ initialOrd
                   <span className="text-[#7A7A7A] text-[11px] block">Current Location / Status</span>
                   <p className="font-medium text-[#1A1A1A] flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-[#2D4A27]" />
-                    {realShipping(order).location || 'Buddy4Plant Nursery, Lucknow'}
+                    {realShipping(order).location || 'DeCorea Nursery, Lucknow'}
                   </p>
                 </div>
               </div>
@@ -534,7 +534,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ initialOrd
               </div>
 
               <a
-                href={`https://wa.me/${settings.contactPhone?.replace(/[^0-9]/g, '') || '918004881668'}?text=Hi%20buddy4plant,%20I%20have%20a%20query%20about%20my%20order%20${encodeURIComponent(order.orderNumber)}`}
+                href={`https://wa.me/${settings.contactPhone?.replace(/[^0-9]/g, '') || '918004881668'}?text=Hi%20decorea,%20I%20have%20a%20query%20about%20my%20order%20${encodeURIComponent(order.orderNumber)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 bg-[#2D4A27] hover:bg-[#1F341C] text-white text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shrink-0"
@@ -571,7 +571,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ initialOrd
                       productName: reviewModalItem.name,
                       userId: order?.userId || 'verified_buyer',
                       userName: order?.customerName || 'Verified Plant Parent',
-                      userEmail: order?.customerEmail || 'contactus@buddy4plant.in',
+                      userEmail: order?.customerEmail || 'concierge@decorea.in',
                       rating: reviewRating,
                       title: `Verified Delivery Review: ${reviewModalItem.name}`,
                       comment: reviewComment.trim() || 'Plant arrived fresh, healthy, and securely packed!',

@@ -40,7 +40,7 @@ export const AdminBlog: React.FC<AdminBlogProps> = ({ navigate }) => {
   const [metaDescription, setMetaDescription] = useState('');
   const [readTime, setReadTime] = useState('5 min read');
   const [image, setImage] = useState('');
-  const [authorName, setAuthorName] = useState('Buddy4Plant Gardening Team');
+  const [authorName, setAuthorName] = useState('DeCorea Gardening Team');
   const [authorRole, setAuthorRole] = useState('Nursery & landscaping experts, Lucknow');
   const contentRef = React.useRef<HTMLTextAreaElement>(null);
   const inlineInput = React.useRef<HTMLInputElement>(null);
@@ -101,7 +101,7 @@ export const AdminBlog: React.FC<AdminBlogProps> = ({ navigate }) => {
     setMetaDescription('');
     setReadTime('5 min read');
     setImage('');
-    setAuthorName('Buddy4Plant Gardening Team');
+    setAuthorName('DeCorea Gardening Team');
     setAuthorRole('Nursery & landscaping experts, Lucknow');
     setContentString('');
     setTagsString('Houseplants, Plant Care, Living Room');
@@ -118,7 +118,7 @@ export const AdminBlog: React.FC<AdminBlogProps> = ({ navigate }) => {
     setMetaDescription(post.metaDescription || '');
     setReadTime(post.readTime);
     setImage(post.image);
-    setAuthorName(post.author?.name || 'Buddy4Plant Gardening Team');
+    setAuthorName(post.author?.name || 'DeCorea Gardening Team');
     setAuthorRole(post.author?.role || 'Nursery & landscaping experts, Lucknow');
     setContentString(post.content?.join('\n\n') || '');
     setTagsString(post.tags?.join(', ') || '');
@@ -152,7 +152,7 @@ export const AdminBlog: React.FC<AdminBlogProps> = ({ navigate }) => {
       publishDate: editingPost ? editingPost.publishDate : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       image: image.trim() || '/plant-photos/areca-palm-plant.jpg',
       author: {
-        name: authorName.trim() || 'Buddy4Plant Gardening Team',
+        name: authorName.trim() || 'DeCorea Gardening Team',
         role: authorRole.trim() || 'Nursery & landscaping experts, Lucknow',
         avatar: editingPost?.author?.avatar || '/logo.png',
       },

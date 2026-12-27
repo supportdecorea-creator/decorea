@@ -1,22 +1,61 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  User,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut as fbSignOut,
   signInWithPopup,
+  signOut as fbSignOut,
   sendPasswordResetEmail,
   sendEmailVerification,
+  updateProfile,
+  User as FirebaseUser,
 } from 'firebase/auth';
 import { auth, googleProvider } from '../config/firebase';
+import {
+  getUserProfile,
+  getCachedUserProfile,
+  saveUserProfile,
+  saveUserAddress,
+  deleteUserAddress,
+  setDefaultUserAddress,
+  checkIsAdmin,
+} from '../services/authService';
 import { UserProfile, Address } from '../types';
-import { getUserProfile, saveUserProfile, checkIsAdmin, saveUserAddress, deleteUserAddress, setDefaultUserAddress } from '../services/authService';
 import { SignOutConfirmModal } from '../components/common/SignOutConfirmModal';
-import { setAdminSession } from '../utils/adminSession';
+
+const friendlyAuthError = (err: any): string => {
+  const code = err?.code || '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+      return 'Incorrect email or password. Please try again.';
+    case 'auth/user-not-found':
+      return 'No account found with this email. Please register first.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Please sign in.';
+    case 'auth/weak-password':
+      return 'Password should be at least 6 characters.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in window was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Popup was blocked by your browser. Please allow popups and try again.';
+    case 'auth/operation-not-allowed':
+      return 'This sign-in method is not enabled yet in Firebase Console (Authentication → Sign-in method).';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized yet in Firebase Console (Authentication → Settings → Authorized domains).';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error while connecting to Firebase. Please check your internet connection.';
+    default:
+      return err?.message || 'Unable to complete request. Please try again.';
+  }
+};
 
 interface AuthContextType {
-  user: User | null;
+  user: FirebaseUser | null;
   profile: UserProfile | null;
   isAdmin: boolean;
   loading: boolean;
@@ -33,7 +72,6 @@ interface AuthContextType {
   confirmSignOut: () => Promise<void>;
   cancelSignOut: () => void;
   resetPassword: (email: string) => Promise<void>;
-  /** sends the "verify your email" link again */
   resendVerification: () => Promise<void>;
   saveAddress: (address: Address) => Promise<Address[]>;
   removeAddress: (addressIdOrIndex: string | number) => Promise<Address[]>;
@@ -43,82 +81,60 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Addresses are also kept on this device, so they are never lost when the online
-// profile can't be read or written (e.g. Firestore permissions).
-const localAddrKey = (uid: string) => `b4p_addresses_${uid}`;
-const readLocalAddresses = (uid: string): Address[] => {
-  try {
-    return JSON.parse(localStorage.getItem(localAddrKey(uid)) || '[]');
-  } catch {
-    return [];
-  }
-};
-const writeLocalAddresses = (uid: string, list: Address[]) => {
-  try {
-    localStorage.setItem(localAddrKey(uid), JSON.stringify(list));
-  } catch {
-    /* storage full / blocked */
-  }
-};
-const withLocalAddresses = (p: UserProfile): UserProfile => {
-  const local = readLocalAddresses(p.uid);
-  if (p.addresses && p.addresses.length) {
-    writeLocalAddresses(p.uid, p.addresses);
-    return p;
-  }
-  return local.length ? { ...p, addresses: local } : p;
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register' | 'forgot' | 'admin'>('login');
-  const [isSignOutModalOpen, setIsSignOutModalOpen] = useState<boolean>(false);
-  const [isSigningOut, setIsSigningOut] = useState<boolean>(false);
+  const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const buildInstantProfile = (fbUser: FirebaseUser): UserProfile => {
+    const cached = getCachedUserProfile(fbUser.uid);
+    if (cached) return cached;
+    return {
+      uid: fbUser.uid,
+      email: fbUser.email || '',
+      displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'DeCorea Member',
+      phone: fbUser.phoneNumber || '',
+      role: 'customer',
+      addresses: [],
+      createdAt: Date.now(),
+    };
+  };
+
+  /** Syncs profile & admin flag from Firestore in the background — NEVER blocks login or page load. */
+  const syncUserProfileInBackground = async (fbUser: FirebaseUser) => {
+    try {
+      let existing = await getUserProfile(fbUser.uid);
+      if (!existing) {
+        existing = buildInstantProfile(fbUser);
+        saveUserProfile(existing).catch(() => undefined);
+      }
+      setProfile(existing);
+      const adminFlag = await checkIsAdmin(fbUser.uid);
+      setIsAdmin(adminFlag);
+    } catch {
+      /* keep instant profile */
+    }
+  };
 
   useEffect(() => {
-    // the old "demo admin" switch from the template is gone - clear it from this browser
-    try {
-      localStorage.removeItem('vb_demo_admin');
-      sessionStorage.removeItem('b4p_admin_secured_session');
-    } catch {
-      /* storage blocked */
-    }
-
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      setUser(fbUser);
       if (fbUser) {
-        // Admin = a Firestore document admins/{uid}. Only the database owner can create one.
-        // (checked before the user is shown as signed in, so the admin page never flashes "no access")
-        const adminStatus = await checkIsAdmin(fbUser.uid);
-        setUser(fbUser);
-        setIsAdmin(adminStatus);
-        setAdminSession(adminStatus);
-        let p = await getUserProfile(fbUser.uid);
-        if (!p) {
-          p = {
-            uid: fbUser.uid,
-            email: fbUser.email || '',
-            displayName: fbUser.displayName || 'Green Lover',
-            role: 'customer',
-            addresses: [],
-            createdAt: Date.now(),
-          };
-          await saveUserProfile(p);
-        }
-        setProfile(withLocalAddresses(p));
+        setProfile(buildInstantProfile(fbUser));
+        setLoading(false);
+        syncUserProfileInBackground(fbUser);
       } else {
-        setUser(null);
         setProfile(null);
         setIsAdmin(false);
-        setAdminSession(false);
+        setLoading(false);
       }
-      setLoading(false);
     });
-
-    return () => unsubscribe();
+    return () => unsub();
   }, []);
 
   const openAuthModal = (tab: 'login' | 'register' | 'forgot' | 'admin' = 'login') => {
@@ -126,78 +142,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsAuthModalOpen(true);
   };
 
-  const closeAuthModal = () => {
-    setIsAuthModalOpen(false);
-  };
+  const closeAuthModal = () => setIsAuthModalOpen(false);
 
-  // errors keep their Firebase "code" so the form can show a friendly message
   const login = async (email: string, pass: string) => {
-    const res = await signInWithEmailAndPassword(auth, email.trim(), pass);
-    const admin = await checkIsAdmin(res.user.uid);
-    setIsAdmin(admin);
-    setAdminSession(admin);
-    closeAuthModal();
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      setUser(cred.user);
+      setProfile(buildInstantProfile(cred.user));
+      closeAuthModal();
+      syncUserProfileInBackground(cred.user);
+    } catch (err) {
+      throw new Error(friendlyAuthError(err));
+    }
   };
 
   const register = async (email: string, pass: string, name: string, phone?: string) => {
-    {
-      const res = await createUserWithEmailAndPassword(auth, email.trim(), pass);
-      // "Verify your email" link - proves the person really owns this address
-      sendEmailVerification(res.user, { url: `${window.location.origin}/profile` }).catch(() => undefined);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       const newProfile: UserProfile = {
-        uid: res.user.uid,
-        email: res.user.email || email,
-        displayName: name,
-        phone: phone || '',
+        uid: cred.user.uid,
+        email: cred.user.email || email.trim(),
+        displayName: name.trim(),
+        phone: phone?.trim() || '',
         role: 'customer',
         addresses: [],
         createdAt: Date.now(),
       };
-      await saveUserProfile(newProfile);
+      // Set UI & close immediately — persist profile/displayName/verification in background
+      setUser(cred.user);
       setProfile(newProfile);
       closeAuthModal();
+      if (name.trim()) {
+        updateProfile(cred.user, { displayName: name.trim() }).catch(() => undefined);
+      }
+      saveUserProfile(newProfile).catch(() => undefined);
+      sendEmailVerification(cred.user).catch(() => undefined);
+    } catch (err) {
+      throw new Error(friendlyAuthError(err));
     }
   };
 
   const loginWithGoogle = async () => {
-    {
-      const res = await signInWithPopup(auth, googleProvider);
-      const admin = await checkIsAdmin(res.user.uid);
-      setIsAdmin(admin);
-      setAdminSession(admin);
-      let p = await getUserProfile(res.user.uid);
-      if (!p) {
-        p = {
-          uid: res.user.uid,
-          email: res.user.email || '',
-          displayName: res.user.displayName || 'Green Lover',
-          role: 'customer',
-          addresses: [],
-          createdAt: Date.now(),
-        };
-        await saveUserProfile(p);
-      }
-      setProfile(withLocalAddresses(p));
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      setUser(cred.user);
+      setProfile(buildInstantProfile(cred.user));
       closeAuthModal();
+      syncUserProfileInBackground(cred.user);
+    } catch (err) {
+      throw new Error(friendlyAuthError(err));
     }
   };
 
   const logout = async () => {
-    setIsAdmin(false);
-    setAdminSession(false);
     await fbSignOut(auth);
     setUser(null);
     setProfile(null);
+    setIsAdmin(false);
   };
 
-  const promptSignOut = () => {
-    setIsSignOutModalOpen(true);
-  };
-
-  const cancelSignOut = () => {
-    setIsSignOutModalOpen(false);
-  };
-
+  const promptSignOut = () => setIsSignOutModalOpen(true);
+  const cancelSignOut = () => setIsSignOutModalOpen(false);
   const confirmSignOut = async () => {
     setIsSigningOut(true);
     try {
@@ -208,124 +213,72 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Always reports success (unless the email is malformed / offline), so nobody can use this form
-  // to find out which emails have an account.
   const resetPassword = async (email: string) => {
     try {
       await sendPasswordResetEmail(auth, email.trim());
-    } catch (err: any) {
-      const code = String(err?.code || '');
-      if (/invalid-email|network-request-failed|too-many-requests/.test(code)) throw err;
+    } catch (err) {
+      throw new Error(friendlyAuthError(err));
     }
   };
 
   const resendVerification = async () => {
-    if (auth.currentUser && !auth.currentUser.emailVerified) {
-      await sendEmailVerification(auth.currentUser, { url: `${window.location.origin}/profile` });
+    if (!auth.currentUser) return;
+    try {
+      await sendEmailVerification(auth.currentUser);
+    } catch (err) {
+      throw new Error(friendlyAuthError(err));
     }
-  };
-
-  // Save the list on this device right away, show it, then try the online profile
-  const commitAddresses = async (uid: string, list: Address[]) => {
-    writeLocalAddresses(uid, list);
-    const next: UserProfile | null = profile ? { ...profile, addresses: list } : null;
-    if (next) setProfile(next);
-    if (next && uid !== 'guest') {
-      try {
-        await saveUserProfile(next);
-      } catch {
-        /* kept locally */
-      }
-    }
-    window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
   };
 
   const saveAddress = async (address: Address): Promise<Address[]> => {
-    if (!user && !profile) {
-      // Guest local address storage
-      const guestAddresses: Address[] = JSON.parse(localStorage.getItem('b4p_guest_addresses') || localStorage.getItem('vb_guest_addresses') || '[]');
-      if (!address.id) address.id = `guest-${Date.now()}`;
-      const idx = guestAddresses.findIndex((a) => a.id === address.id);
-      if (idx !== -1) {
-        guestAddresses[idx] = address;
-      } else {
-        guestAddresses.push(address);
-      }
-      localStorage.setItem('b4p_guest_addresses', JSON.stringify(guestAddresses));
-      window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
-      return guestAddresses;
-    }
-
-    const uid = user?.uid || profile?.uid || 'guest';
-    const current = [...(profile?.addresses || readLocalAddresses(uid))];
-    const saved: Address = { ...address, id: address.id || `addr-${Date.now()}` };
-    const idx = current.findIndex((a) => a.id === saved.id);
-    if (idx !== -1) current[idx] = saved;
-    else current.push(saved);
-    // first address, or one marked default, becomes the only default
-    const defId = saved.isDefault || !current.some((a) => a.isDefault) ? saved.id : undefined;
-    const updated = defId ? current.map((a) => ({ ...a, isDefault: a.id === defId })) : current;
-    await commitAddresses(uid, updated);
+    if (!user) return [address];
+    const updated = await saveUserAddress(user.uid, address);
+    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
 
   const removeAddress = async (addressIdOrIndex: string | number): Promise<Address[]> => {
-    if (!user && !profile) {
-      const guestAddresses: Address[] = JSON.parse(localStorage.getItem('b4p_guest_addresses') || localStorage.getItem('vb_guest_addresses') || '[]');
-      let updated: Address[] = [];
-      if (typeof addressIdOrIndex === 'number') {
-        updated = guestAddresses.filter((_, i) => i !== addressIdOrIndex);
-      } else {
-        updated = guestAddresses.filter((a) => a.id !== addressIdOrIndex);
-      }
-      localStorage.setItem('b4p_guest_addresses', JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
-      return updated;
-    }
-
-    const uid = user?.uid || profile?.uid || 'guest';
-    let addrId = '';
-    if (typeof addressIdOrIndex === 'number') {
-      addrId = profile?.addresses?.[addressIdOrIndex]?.id || '';
-    } else {
-      addrId = addressIdOrIndex;
-    }
-
-    const current = profile?.addresses || readLocalAddresses(uid);
-    let updated = current.filter((a, i) => (addrId ? a.id !== addrId : i !== addressIdOrIndex));
-    if (updated.length && !updated.some((a) => a.isDefault)) updated = updated.map((a, i) => ({ ...a, isDefault: i === 0 }));
-    await commitAddresses(uid, updated);
+    if (!user || !profile) return [];
+    const targetId =
+      typeof addressIdOrIndex === 'number'
+        ? profile.addresses?.[addressIdOrIndex]?.id || ''
+        : addressIdOrIndex;
+    const updated = targetId ? await deleteUserAddress(user.uid, targetId) : profile.addresses || [];
+    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
 
   const setDefaultAddress = async (addressId: string): Promise<Address[]> => {
-    if (!user && !profile) {
-      const guestAddresses: Address[] = JSON.parse(localStorage.getItem('b4p_guest_addresses') || localStorage.getItem('vb_guest_addresses') || '[]');
-      const updated = guestAddresses.map((a) => ({
-        ...a,
-        isDefault: a.id === addressId,
-      }));
-      localStorage.setItem('b4p_guest_addresses', JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
-      return updated;
-    }
-
-    const uid = user?.uid || profile?.uid || 'guest';
-    const updated = (profile?.addresses || readLocalAddresses(uid)).map((a) => ({ ...a, isDefault: a.id === addressId }));
-    await commitAddresses(uid, updated);
+    if (!user) return [];
+    const updated = await setDefaultUserAddress(user.uid, addressId);
+    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
 
   const updateProfileDetails = async (name: string, phone?: string) => {
-    if (profile) {
-      const updated: UserProfile = {
-        ...profile,
-        displayName: name,
-        phone: phone || profile.phone,
-      };
-      setProfile(updated);
-      await saveUserProfile(updated);
+    if (!user) return;
+    if (name.trim()) {
+      await updateProfile(user, { displayName: name.trim() });
     }
+    const base: UserProfile = profile || {
+      uid: user.uid,
+      email: user.email || '',
+      displayName: name.trim(),
+      phone: phone?.trim() || '',
+      role: 'customer',
+      addresses: [],
+      createdAt: Date.now(),
+    };
+    const updated: UserProfile = {
+      ...base,
+      displayName: name.trim(),
+      phone: phone !== undefined ? phone.trim() : base.phone,
+    };
+    await saveUserProfile(updated);
+    setProfile(updated);
   };
 
   return (
@@ -369,9 +322,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 };
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
+  return ctx;
 };

@@ -25,7 +25,7 @@ import { AdminToastNotification } from './AdminToastNotification';
 
 const HERO_WALLPAPER_PRESETS = [
   { name: 'Kyari Living Plants (Default)', url: '/editorial/kyari-living-plants-hero.jpg' },
-  { name: 'Buddy4Plant Plant Food', url: '/editorial/b4p-plant-food-2.jpg' },
+  { name: 'DeCorea Plant Food', url: '/editorial/b4p-plant-food-2.jpg' },
   { name: 'Forest (home background)', url: '/editorial/home-forest.jpg' },
   { name: 'Light Botanical Haven', url: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=1600&q=85' },
   { name: 'Lush Monstera Wall', url: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=1600&q=85' },
@@ -110,7 +110,7 @@ export const AdminCMS: React.FC = () => {
   };
 
   const handleResetToDefaults = () => {
-    if (window.confirm('Reset all storefront sections and text back to original buddy4plant defaults?')) {
+    if (window.confirm('Reset all storefront sections and text back to original decorea defaults?')) {
       setFormData({ ...INITIAL_HOMEPAGE_CMS });
     }
   };
@@ -201,7 +201,7 @@ export const AdminCMS: React.FC = () => {
               <label className="block font-semibold text-[#1A1A1A] mb-1">Announcement Message *</label>
               <input
                 type="text"
-                placeholder="e.g. Welcome to buddy4plant: Free Ceramic Pot with Orders above ₹1,499!"
+                placeholder="e.g. Welcome to decorea: Free Ceramic Pot with Orders above ₹1,499!"
                 value={formData.announcementText || ''}
                 onChange={(e) => setFormData({ ...formData, announcementText: e.target.value })}
                 className="w-full px-3 py-2 bg-white border border-[#E5E2D9] text-[#1A1A1A] font-medium focus:outline-none focus:border-[#2D4A27] rounded"

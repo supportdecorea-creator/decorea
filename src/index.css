@@ -2,63 +2,52 @@
 
 @layer base {
   :root {
-    --bg-primary: #FAF5EE;
-    --bg-secondary: #F3EAE0;
-    --bg-card: #FFFFFF;
-    --text-primary: #182018;
-    --text-muted: #5C5850;
-    --accent-green: #1F3B22;
-    --accent-dark-green: #142817;
-    --accent-terracotta: #D46A38;
-    --border-subtle: #E8E0D4;
-    --border-light: #ECE5DA;
-    --card-sand: #F5EEE4;
-    --card-beige: #EFE8DC;
-    --card-sage: #E2E8E2;
-    --card-warm: #FAF2E8;
+    --bg-primary: #FAF0E2;        /* Exact Logo Seamless Cream */
+    --bg-secondary: #F2E5D2;      /* Warm Silk Parchment Band */
+    --bg-card: #FDF7EE;           /* Soft Cream Card Surface */
+    --bg-frame: #EDE0CC;          /* Warm Stone Photo Backdrop */
+    --text-primary: #0D1B2A;      /* Deep Obsidian-Navy Ink */
+    --text-secondary: #3A352E;    /* Warm Espresso Copy */
+    --text-muted: #6C6052;        /* Muted Umber Stone */
+    --accent-navy: #0D1B2A;
+    --accent-navy-deep: #070D15;
+    --accent-gold: #9C6823;
+    --accent-gold-soft: #C49652;
+    --accent-gold-pale: #E5CAA0;
+    --border-subtle: #DFD1BC;
   }
 
+  html,
   body {
-    background-color: #FAF5EE;
-    color: #182018;
-    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
-    letter-spacing: -0.005em;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings: Fraunces (serif) for a calm, premium nursery feel */
+  /* Clean modern geometric headings across entire site (matching reference cards & pills) */
   h1,
   h2,
   h3,
-  .font-serif,
-  .font-editorial {
-    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-    font-optical-sizing: auto;
-    letter-spacing: -0.015em;
-    font-weight: 600;
-    line-height: 1.15;
-  }
-
   h4,
   h5,
-  h6 {
-    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    letter-spacing: -0.01em;
+  h6,
+  .font-display,
+  .font-serif {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    letter-spacing: -0.02em;
     font-weight: 600;
+    line-height: 1.2;
   }
 
   p {
     text-wrap: pretty;
-  }
-
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
   }
 
   button,
@@ -67,528 +56,216 @@
   }
 
   :focus-visible {
-    outline: 2px solid #2D6A4F;
+    outline: 1.5px solid var(--accent-gold);
     outline-offset: 2px;
   }
 
   html {
     scroll-behavior: smooth;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
 }
 
 @theme {
-  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* Luxury Editorial Pill Buttons */
-.pill-btn-light {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.625rem 1.625rem;
-  border-radius: 9999px;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  color: #141414;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pill-btn-light:hover {
-  background-color: #F7F6F2;
-  border-color: rgba(0, 0, 0, 0.25);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.shader-frame {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  min-height: 680px;
-  overflow: hidden;
-}
-
-
+/* Rounded Modern Buttons with Minimal Hover Dynamics */
+.btn-primary,
 .pill-btn-dark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.625rem 1.625rem;
-  border-radius: 9999px;
-  background-color: #1F3B22;
-  color: #FFFFFF;
-  font-size: 0.75rem;
+  gap: 0.5rem;
+  padding: 0.8rem 1.85rem;
+  border-radius: 12px;
+  background-color: #0D1B2A;
+  border: 1px solid #0D1B2A;
+  color: #FAF0E2;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  letter-spacing: 0.01em;
+  transition: background-color 0.25s ease,
+              border-color 0.25s ease,
+              transform 0.22s ease,
+              box-shadow 0.25s ease;
+  cursor: pointer;
 }
 
+.btn-primary:hover,
 .pill-btn-dark:hover {
-  background-color: #162B19;
+  background-color: #9C6823;
+  border-color: #9C6823;
+  color: #FFFFFF;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(31, 59, 34, 0.25);
+  box-shadow: 0 10px 22px -10px rgba(13, 27, 42, 0.35);
 }
 
-/* Minimalist scrollbars */
+.btn-outline,
+.pill-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.75rem;
+  border-radius: 12px;
+  background-color: #FDF7EE;
+  border: 1px solid #CFC3B0;
+  color: #0D1B2A;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.22s ease;
+  cursor: pointer;
+}
+
+.btn-outline:hover,
+.pill-btn-light:hover {
+  background-color: #0D1B2A;
+  border-color: #0D1B2A;
+  color: #FAF0E2;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(13, 27, 42, 0.28);
+}
+
+.pill-btn-brass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.9rem;
+  border-radius: 12px;
+  background-color: #9C6823;
+  border: 1px solid #9C6823;
+  color: #FAF0E2;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.pill-btn-brass:hover {
+  background-color: #B37B30;
+  border-color: #B37B30;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -10px rgba(156, 104, 35, 0.4);
+}
+
+.decorea-link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0D1B2A;
+  border-bottom: 1.5px solid #9C6823;
+  transition: color 0.22s ease, border-color 0.22s ease;
+  cursor: pointer;
+}
+
+.decorea-link-underline:hover {
+  color: #9C6823;
+  border-color: #0D1B2A;
+}
+
+.decorea-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.decorea-rule::before,
+.decorea-rule::after {
+  content: '';
+  height: 1px;
+  width: 36px;
+  background: linear-gradient(90deg, transparent, #9C6823, transparent);
+}
+
+/* Sleek minimal horizontal scrollbar */
+.decorea-h-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #9C6823 #F2E5D2;
+}
+.decorea-h-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+.decorea-h-scroll::-webkit-scrollbar-track {
+  background: #F2E5D2;
+  border-radius: 9999px;
+}
+.decorea-h-scroll::-webkit-scrollbar-thumb {
+  background: #9C6823;
+  border-radius: 9999px;
+}
+.decorea-h-scroll::-webkit-scrollbar-thumb:hover {
+  background: #0D1B2A;
+}
+
+/* Minimal hover shadow lift for rounded cards */
+.decorea-card-elevate {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.decorea-card-elevate:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -18px rgba(13, 27, 42, 0.18);
+}
+
+/* Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #F5F2EB;
+  background: #F2E5D2;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #D3CEBE;
-  border-radius: 3px;
+  background: #C4A982;
+  border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #2D4A27;
+  background: #0D1B2A;
 }
 
-/* Custom animation utils */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
-@keyframes cartoonWiggle {
-
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-
-  25% {
-    transform: rotate(-5deg) scale(1.05);
-  }
-
-  75% {
-    transform: rotate(5deg) scale(1.05);
-  }
-}
-
-@keyframes cartoonFloat {
-
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-
-  50% {
-    transform: translateY(-5px) rotate(3deg);
-  }
-}
-
-@keyframes cartoonPulse {
-
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.08);
-  }
+@keyframes b4pSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 75s linear infinite;
+  animation: marquee 50s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-.animate-cartoon-wiggle {
-  animation: cartoonWiggle 2.5s ease-in-out infinite;
-}
-
-.animate-cartoon-float {
-  animation: cartoonFloat 3.5s ease-in-out infinite;
-}
-
-.animate-cartoon-pulse {
-  animation: cartoonPulse 2s ease-in-out infinite;
-}
-
-.cartoon-hover-pop {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-}
-
-.cartoon-hover-pop:hover {
-  transform: translateY(-3px) scale(1.02);
-}
-
-.cartoon-hover-pop:active {
-  transform: translateY(1px) scale(0.97);
-}
-
-/* =========================================================
-   DARK MODE & AUTO TEXT CONTRAST SYSTEM
-   ========================================================= */
-
-/* Auto Contrast Light Text (When admin chooses dark background or light text)
-   NOTE: never applied inside the navbar, its dropdowns, the mobile drawer or the
-   admin panel (anything wrapped in .b4p-fixed-theme) so those stay readable. */
-.site-text-light h1:not(.b4p-fixed-theme *),
-.site-text-light h2:not(.b4p-fixed-theme *),
-.site-text-light h3:not(.b4p-fixed-theme *),
-.site-text-light h4:not(.b4p-fixed-theme *),
-.site-text-light h5:not(.b4p-fixed-theme *),
-.site-text-light h6:not(.b4p-fixed-theme *) {
-  color: #FFFFFF !important;
-}
-
-.site-text-light .\text-\[\#1A1A1A\]:not(.b4p-fixed-theme *),
-.site-text-light .\text-\[\#141414\]:not(.b4p-fixed-theme *),
-.site-text-light .\text-\[\#1F341C\]:not(.b4p-fixed-theme *) {
-  color: var(--custom-site-text, #F3F4F6) !important;
-}
-
-.site-text-light .\text-\[\#5A5A5A\]:not(.b4p-fixed-theme *),
-.site-text-light .\text-\[\#7A7A7A\]:not(.b4p-fixed-theme *),
-.site-text-light .\text-\[\#4A4A4A\]:not(.b4p-fixed-theme *) {
-  color: #B2C2B1 !important;
-}
-
-.site-text-light .border-\[\#E5E2D9\]:not(.b4p-fixed-theme *),
-.site-text-light .border-\[\#EAE8E4\]:not(.b4p-fixed-theme *) {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-/* Custom Text Color Override (storefront page content only) */
-.has-custom-text-color main {
-  color: var(--custom-site-text) !important;
-}
-
-.has-custom-text-color main p:not(.b4p-fixed-theme *),
-.has-custom-text-color main span:not(.badge):not(.pill-btn-dark):not(.pill-btn-light):not(.b4p-fixed-theme *),
-.has-custom-text-color main .\text-\[\#1A1A1A\]:not(.b4p-fixed-theme *),
-.has-custom-text-color main .\text-\[\#141414\]:not(.b4p-fixed-theme *) {
-  color: var(--custom-site-text) !important;
-}
-
-/* Fixed theme areas: navbar, dropdown menus, mobile drawer, admin panel */
-.b4p-dropdown {
-  background-color: #FAF7F2 !important;
-  color: #1A1A1A !important;
-}
-
-.b4p-dropdown button,
-.b4p-dropdown a,
-.b4p-dropdown span {
-  color: #1A1A1A !important;
-}
-
-.b4p-dropdown .b4p-muted {
-  color: #6B6B6B !important;
-}
-
-/* Storefront Dark Mode */
-.dark body {
-  background-color: #101711 !important;
-  color: #E5EAE3 !important;
-}
-
-.dark #navbar-main,
-.dark nav {
-  background-color: rgba(16, 23, 17, 0.94) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #E5EAE3 !important;
-}
-
-.dark #navbar-main .\text-\[\#1F341C\],
-.dark #navbar-main .\text-\[\#1A1A1A\],
-.dark #navbar-main .\text-\[\#141414\] {
-  color: #F3F4F6 !important;
-}
-
-.dark #navbar-main .hover\:bg-\[\#EBF3EC\]:hover {
-  background-color: #243525 !important;
-}
-
-.dark #search-popdown,
-.dark #account-dropdown,
-.dark #mobile-nav-drawer {
-  background-color: #141E15 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #E5EAE3 !important;
-}
-
-.dark #search-popdown input {
-  background-color: #0E150F !important;
-  border-color: #2D402E !important;
-  color: #FFFFFF !important;
-}
-
-.dark footer {
-  background-color: #0B110C !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-.dark .bg-white {
-  background-color: #172218 !important;
-  color: #E5EAE3 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.dark .bg-\[\#FDFCF9\],
-.dark .bg-\[\#FAF9F5\],
-.dark .bg-\[\#FBFBFA\],
-.dark .bg-\[\#F5F4EE\],
-.dark .bg-\[\#F5F2EB\] {
-  background-color: #101711 !important;
-}
-
-.dark .border-\[\#E5E2D9\],
-.dark .border-\[\#D5D2C9\],
-.dark .border-\[\#E8EAE0\] {
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.dark .\text-\[\#1A1A1A\],
-.dark .\text-\[\#141414\] {
-  color: #F3F4F6 !important;
-}
-
-.dark .\text-\[\#5A5A5A\],
-.dark .\text-\[\#7A7A7A\],
-.dark .\text-\[\#4A4A4A\] {
-  color: #A3B3A2 !important;
-}
-
-.dark .pill-btn-light {
-  background-color: #1F2D20 !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-.dark .pill-btn-light:hover {
-  background-color: #283C29 !important;
-}
-
-/* Admin Panel Dark Mode */
-.admin-dark-mode {
-  background-color: #0E150F !important;
-  color: #E5EAE3 !important;
-}
-
-.admin-dark-mode header {
-  background-color: #152016 !important;
-  border-color: #243525 !important;
-  color: #FFFFFF !important;
-}
-
-.admin-dark-mode header span {
-  color: #FFFFFF !important;
-}
-
-.admin-dark-mode .bg-white {
-  background-color: #172218 !important;
-  color: #E5EAE3 !important;
-  border-color: #283A2A !important;
-}
-
-.admin-dark-mode .bg-\[\#FDFCF9\],
-.admin-dark-mode .bg-\[\#FAF9F5\],
-.admin-dark-mode .bg-\[\#FBFBFA\],
-.admin-dark-mode .bg-\[\#F9F8F5\],
-.admin-dark-mode .bg-\[\#F5F4EE\],
-.admin-dark-mode .bg-\[\#F5F2EB\] {
-  background-color: #111A12 !important;
-  color: #E5EAE3 !important;
-}
-
-.admin-dark-mode .border-\[\#E5E2D9\],
-.admin-dark-mode .border-\[\#D5D2C9\],
-.admin-dark-mode .border-\[\#E8EAE0\] {
-  border-color: #283A2A !important;
-}
-
-.admin-dark-mode .\text-\[\#1A1A1A\],
-.admin-dark-mode .\text-\[\#141414\],
-.admin-dark-mode .text-gray-900 {
-  color: #F3F4F6 !important;
-}
-
-.admin-dark-mode .\text-\[\#5A5A5A\],
-.admin-dark-mode .\text-\[\#7A7A7A\],
-.admin-dark-mode .\text-\[\#4A4A4A\],
-.admin-dark-mode .text-gray-500 {
-  color: #A3B3A2 !important;
-}
-
-.admin-dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-.admin-dark-mode select,
-.admin-dark-mode textarea {
-  background-color: #0E150F !important;
-  color: #FFFFFF !important;
-  border-color: #283A2A !important;
-}
-
-.admin-dark-mode tr:hover {
-  background-color: #1E2D1F !important;
-}
-
-.admin-dark-mode thead tr {
-  background-color: #121A13 !important;
-}
-
-
-
-/* Logo readable on the dark navbar */
-.dark #navbar-main .b4p-logo-text,
-.dark #mobile-nav-drawer .b4p-logo-text {
-  color: #F3F4F6 !important;
-}
-
-.dark #navbar-main .b4p-logo-text span,
-.dark #mobile-nav-drawer .b4p-logo-text span {
-  color: #D9A066 !important;
-}
-
-.dark #navbar-main .b4p-logo-sub,
-.dark #mobile-nav-drawer .b4p-logo-sub {
-  color: #A3B3A2 !important;
-}
-
-/* Brand logo has dark text: give it a light plate in dark mode */
-.dark .b4p-logo-img {
-  background: #F7F4EC;
-  border-radius: 12px;
-  padding: 2px;
-}
-
-/* Serif headings read best a little lighter than the old sans headings */
-.font-editorial.font-extrabold,
-.font-serif.font-extrabold,
-.font-editorial.font-black,
-.font-serif.font-black,
-h1.font-extrabold,
-h2.font-extrabold {
-  font-weight: 650;
-}
-
-/* Floating WhatsApp button: sits above the phone bottom menu, and above the product page's sticky "Add to Cart" bar */
 .b4p-wa-float {
-  bottom: 84px;
+  bottom: 24px;
 }
 
 body[data-buybar='1'] .b4p-wa-float {
-  bottom: 156px;
-}
-
-@media (min-width: 1024px) {
-  .b4p-wa-float {
-    bottom: 24px;
-  }
-
-  body[data-buybar='1'] .b4p-wa-float {
-    bottom: 96px;
-  }
-}
-
-/* Elegant Slim Custom Scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #DDD5C7;
-  border-radius: 9999px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #B5ACA0;
-}
-
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #DDD5C7 transparent;
-}
-
-.custom-horizontal-scrollbar::-webkit-scrollbar {
-  height: 4px;
-}
-
-.custom-horizontal-scrollbar::-webkit-scrollbar-track {
-  background: rgba(229, 221, 208, 0.7);
-  border-radius: 9999px;
-}
-
-.custom-horizontal-scrollbar::-webkit-scrollbar-thumb {
-  background: #27532B;
-  border-radius: 9999px;
-}
-
-.custom-horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #142817;
-}
-
-.custom-horizontal-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #27532B rgba(229, 221, 208, 0.7);
-}
-
-
-@keyframes b4pSlideIn {
-  from {
-    transform: translateX(100%);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes b4pTicker {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
+  bottom: 92px;
 }

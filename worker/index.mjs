@@ -42,7 +42,7 @@ function secure(res) {
 // homepage's title and a canonical link pointing at the homepage. scripts/generate-seo.ts writes
 // dist/seo-routes.json at build time; here each page gets its own title, description, canonical,
 // Open Graph tags and JSON-LD before the HTML is sent.
-const SITE = 'https://buddy4plant.in';
+const SITE = 'https://decorea.in';
 let seoRoutes = null;
 let baseHtml = null;
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -85,7 +85,7 @@ function renderPage(pathname) {
   let html = baseHtml.replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
   if (!/property="og:url"/.test(html)) html = html.replace('</head>', `  <meta property="og:url" content="${esc(url)}" />\n</head>`);
   if (!r) return html; // pages not in the list (new products etc.) keep the general tags but point at themselves
-  const title = r.title.includes('Buddy4Plant') ? r.title : `${r.title} | Buddy4Plant`;
+  const title = r.title.includes('DeCorea') ? r.title : `${r.title} | DeCorea`;
   const img = r.image ? (r.image.startsWith('http') ? r.image : `${SITE}${r.image}`) : `${SITE}/plant-photos/areca-palm-plant.jpg`;
   html = html
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -113,7 +113,7 @@ export default {
   async fetch(request, env) {
     loadEnv(env);
     const url = new URL(request.url);
-    // www.buddy4plant.in -> buddy4plant.in (pages are redirected by a line in index.html)
+    // www.decorea.in -> decorea.in (pages are redirected by a line in index.html)
     if (url.hostname.startsWith('www.')) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);

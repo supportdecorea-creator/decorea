@@ -224,7 +224,7 @@ export const GIFT_TAGS: Record<string, string[]> = {
   "b4p-pot-tulsi-pot-for-home": [
     "festive-gifting"
   ],
-  "b4p-care-buddy4plant-plant-food": [
+  "b4p-care-decorea-plant-food": [
     "festive-gifting"
   ]
 };
@@ -452,7 +452,7 @@ export const CORPORATE_HAMPERS: Product[] = [
     name: "Executive Green Hamper",
     slug: "corporate-executive-green-hamper",
     shortDescription: "Corporate plant hamper for senior leaders, board members and key clients. Custom branding available.",
-    description: "Executive Green Hamper is a ready-to-gift plant hamper for senior leaders, board members and key clients. What's inside: ZZ Plant in a premium ceramic planter; Buddy4Plant Plant Food (1 kg); Personalised message card; Premium box. Custom branding available - your logo on pots, tags, sleeves and message cards. Minimum order 25 hampers; bigger orders get better per-piece prices. Pan-India delivery with safe plant packaging. Tap 'Enquire on WhatsApp' for bulk pricing, customisation and delivery timelines.",
+    description: "Executive Green Hamper is a ready-to-gift plant hamper for senior leaders, board members and key clients. What's inside: ZZ Plant in a premium ceramic planter; DeCorea Plant Food (1 kg); Personalised message card; Premium box. Custom branding available - your logo on pots, tags, sleeves and message cards. Minimum order 25 hampers; bigger orders get better per-piece prices. Pan-India delivery with safe plant packaging. Tap 'Enquire on WhatsApp' for bulk pricing, customisation and delivery timelines.",
     price: 1499,
     compareAtPrice: 1899,
     stock: 500,
@@ -480,7 +480,7 @@ export const CORPORATE_HAMPERS: Product[] = [
       water: 'Water lightly once a week; follow the care card inside the hamper.',
       temperature: 'Unbox within 24 hours of delivery.',
       fertilizer: 'Not needed for the first month.',
-      tips: "What is inside: ZZ Plant in a premium ceramic planter; Buddy4Plant Plant Food (1 kg); Personalised message card; Premium box.",
+      tips: "What is inside: ZZ Plant in a premium ceramic planter; DeCorea Plant Food (1 kg); Personalised message card; Premium box.",
     },
   },
   {
@@ -560,7 +560,7 @@ export const CORPORATE_HAMPERS: Product[] = [
     name: "Grand Celebration Hamper",
     slug: "corporate-grand-celebration-hamper",
     shortDescription: "Corporate plant hamper for large client gifts, office inaugurations and festive VIP gifting. Custom branding available.",
-    description: "Grand Celebration Hamper is a ready-to-gift plant hamper for large client gifts, office inaugurations and festive VIP gifting. What's inside: Areca Palm Plant; Peace Lily Plant; Money Plant Golden; Buddy4Plant Plant Food (1 kg); Wicker basket with festive wrap. Custom branding available - your logo on pots, tags, sleeves and message cards. Minimum order 25 hampers; bigger orders get better per-piece prices. Pan-India delivery with safe plant packaging. Tap 'Enquire on WhatsApp' for bulk pricing, customisation and delivery timelines.",
+    description: "Grand Celebration Hamper is a ready-to-gift plant hamper for large client gifts, office inaugurations and festive VIP gifting. What's inside: Areca Palm Plant; Peace Lily Plant; Money Plant Golden; DeCorea Plant Food (1 kg); Wicker basket with festive wrap. Custom branding available - your logo on pots, tags, sleeves and message cards. Minimum order 25 hampers; bigger orders get better per-piece prices. Pan-India delivery with safe plant packaging. Tap 'Enquire on WhatsApp' for bulk pricing, customisation and delivery timelines.",
     price: 2499,
     compareAtPrice: 3149,
     stock: 500,
@@ -588,7 +588,7 @@ export const CORPORATE_HAMPERS: Product[] = [
       water: 'Water lightly once a week; follow the care card inside the hamper.',
       temperature: 'Unbox within 24 hours of delivery.',
       fertilizer: 'Not needed for the first month.',
-      tips: "What is inside: Areca Palm Plant; Peace Lily Plant; Money Plant Golden; Buddy4Plant Plant Food (1 kg); Wicker basket with festive wrap.",
+      tips: "What is inside: Areca Palm Plant; Peace Lily Plant; Money Plant Golden; DeCorea Plant Food (1 kg); Wicker basket with festive wrap.",
     },
   },
 ];

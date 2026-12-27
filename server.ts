@@ -126,7 +126,7 @@ app.post(
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    store: 'Buddy4Plant',
+    store: 'DeCorea',
     timestamp: new Date().toISOString(),
   });
 });
@@ -196,7 +196,7 @@ app.post('/api/razorpay/create-order', async (req, res) => {
         currency: 'INR',
         receipt,
         payment_capture: 1,
-        notes: { receipt, store: 'Buddy4Plant' },
+        notes: { receipt, store: 'DeCorea' },
       }),
     });
     const orderData: any = await response.json();
@@ -277,13 +277,13 @@ async function start() {
     } catch {
       console.warn('seo-routes.json not found - serving default meta tags');
     }
-    const SITE = 'https://buddy4plant.in';
+    const SITE = 'https://decorea.in';
     const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const renderHtml = (urlPath: string) => {
       const clean = urlPath.split('?')[0].replace(/\/+$/, '') || '/';
       const r = seoRoutes[clean];
       if (!r) return baseHtml;
-      const title = r.title.includes('Buddy4Plant') ? r.title : `${r.title} | Buddy4Plant`;
+      const title = r.title.includes('DeCorea') ? r.title : `${r.title} | DeCorea`;
       const url = `${SITE}${clean === '/' ? '/' : clean}`;
       const img = r.image ? (r.image.startsWith('http') ? r.image : `${SITE}${r.image}`) : `${SITE}/plant-photos/areca-palm-plant.jpg`;
       let html = baseHtml
@@ -307,7 +307,7 @@ async function start() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Buddy4Plant server running at http://localhost:${PORT}`);
+    console.log(`DeCorea server running at http://localhost:${PORT}`);
   });
 }
 

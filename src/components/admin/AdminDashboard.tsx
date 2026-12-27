@@ -51,7 +51,7 @@ import { AdminSettings } from './AdminSettings';
 import { AdminInvoiceSettings } from './AdminInvoiceSettings';
 import { AdminBlog } from './AdminBlog';
 import { AdminAboutUs } from './AdminAboutUs';
-import { Buddy4PlantLogo } from '../common/Buddy4PlantLogo';
+import { DeCoreaLogo } from '../common/DeCoreaLogo';
 
 interface AdminDashboardProps {
   navigate: (path: string) => void;
@@ -208,9 +208,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
           {/* Top Admin Brand */}
           <div className="p-4 sm:p-5 border-b border-[#2A3B2C] flex items-center justify-between sticky top-0 bg-[#182319] z-10">
             <div className="flex items-center gap-2.5">
-              <Buddy4PlantLogo size={36} showText={false} variant="full-circle" />
+              <DeCoreaLogo size={36} showText={false} variant="full-circle" />
               <div>
-                <h1 className="font-serif font-bold text-white text-base leading-none tracking-wide">buddy4plant</h1>
+                <h1 className="font-serif font-bold text-white text-base leading-none tracking-wide">decorea</h1>
                 <span className="text-[10px] text-[#A3B899] font-semibold tracking-widest uppercase mt-0.5 block">
                   Admin Hub
                 </span>

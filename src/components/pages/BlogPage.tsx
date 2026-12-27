@@ -240,7 +240,7 @@ const ArticleView: React.FC<{ post: BlogPost; posts: BlogPost[]; navigate: (p: s
           {/* CTA */}
           <div className="mt-12 bg-[#142B1A] text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 b4p-fixed-theme shadow-md">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B7D7A8]">Buddy4Plant, Lucknow</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B7D7A8]">DeCorea, Lucknow</p>
               <h2 className="font-editorial text-xl sm:text-2xl font-bold mt-1">Need plants, products or a garden plan?</h2>
               <p className="text-xs text-white/75 mt-1.5 max-w-md leading-relaxed">
                 Our nursery team can suggest the right plants for your space, and our gardening team handles landscaping and AMC across Uttar Pradesh.
@@ -257,11 +257,11 @@ const ArticleView: React.FC<{ post: BlogPost; posts: BlogPost[]; navigate: (p: s
 
           {/* Entity / author box */}
           <div className="mt-8 flex gap-4 items-start bg-white border border-[#E8DFD3] rounded-3xl p-6 shadow-sm">
-            <img src="/logo.png" alt="Buddy4Plant logo" className="w-12 h-12 rounded-full bg-[#FAF5EE] object-contain shrink-0 p-1 border border-[#E8DFD3]" />
+            <img src="/logo.png" alt="DeCorea logo" className="w-12 h-12 rounded-full bg-[#FAF5EE] object-contain shrink-0 p-1 border border-[#E8DFD3]" />
             <div className="text-xs text-[#5C554B] leading-relaxed">
-              <p className="font-bold text-sm text-[#141C14]">About {post.author?.name || 'Buddy4Plant'}</p>
+              <p className="font-bold text-sm text-[#141C14]">About {post.author?.name || 'DeCorea'}</p>
               <p className="mt-1">
-                Buddy4Plant is a nursery and landscaping company based in Lucknow, Uttar Pradesh. We grow and sell plants, pots, soil, compost and
+                DeCorea is a nursery and landscaping company based in Lucknow, Uttar Pradesh. We grow and sell plants, pots, soil, compost and
                 plant food, and carry out landscaping and garden maintenance for homes, offices and government and institutional campuses. Our
                 guides are written from that day-to-day nursery and site experience.
               </p>
@@ -341,10 +341,10 @@ export const BlogPage: React.FC<{ navigate: (path: string) => void }> = ({ navig
       description:
         section === 'all'
           ? BLOG_SEO.description
-          : `Buddy4Plant guides on ${BLOG_SECTIONS[section].toLowerCase()} for Indian homes, gardens and campuses.`,
+          : `DeCorea guides on ${BLOG_SECTIONS[section].toLowerCase()} for Indian homes, gardens and campuses.`,
       path,
       jsonLd: [
-        { '@context': 'https://schema.org', '@type': 'Blog', name: `Buddy4Plant ${name}`, url: `${SITE_URL}${path}`, publisher: { '@id': ORG_ID } },
+        { '@context': 'https://schema.org', '@type': 'Blog', name: `DeCorea ${name}`, url: `${SITE_URL}${path}`, publisher: { '@id': ORG_ID } },
         breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, ...(section === 'all' ? [] : [{ name: BLOG_SECTIONS[section], path }])]),
         itemListLd(name, filtered.map((p) => ({ name: p.title, path: blogPath({ slug: p.slug, section: sectionOf(p) }) }))),
       ],

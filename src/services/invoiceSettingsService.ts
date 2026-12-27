@@ -42,13 +42,13 @@ export interface InvoiceSettings {
 }
 
 export const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
-  businessName: 'BUDDY4PLANT',
+  businessName: 'DECOREA',
   tagline: 'Plants, pots and garden services',
   logoUrl: '/logo.png',
   address: 'Lucknow, Uttar Pradesh, India',
   phone: '+91 80048 81668',
-  email: 'contactus@buddy4plant.in',
-  website: 'buddy4plant.in',
+  email: 'concierge@decorea.in',
+  website: 'decorea.in',
   gstin: '09MYAPS0776F1ZX',
   pan: 'MYAPS0776F',
   stateName: 'Uttar Pradesh',

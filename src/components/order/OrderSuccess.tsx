@@ -201,7 +201,7 @@ export const OrderSuccess: React.FC<OrderSuccessProps> = ({ orderNumber, navigat
                     <p className="text-[#5A5A5A]">{COURIER_PENDING_TEXT}</p>
                   )}
                   <p className="text-[11px] text-[#7A7A7A] mt-1.5 font-light">
-                    Current Location: <strong className="text-[#1A1A1A]">{realShipping(order).location || 'Buddy4Plant Nursery, Lucknow'}</strong>
+                    Current Location: <strong className="text-[#1A1A1A]">{realShipping(order).location || 'DeCorea Nursery, Lucknow'}</strong>
                   </p>
                 </div>
 

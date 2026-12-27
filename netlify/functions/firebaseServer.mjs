@@ -8,11 +8,11 @@
 //  - isAdminUid():     an admin is a user with a document admins/{uid} (created by the owner in the Firebase console).
 //  - rateLimit():      simple per-visitor limits for the public API endpoints.
 //
-// Environment variable (Cloudflare > Workers > buddy4plant > Settings > Variables and secrets, type Secret):
+// Environment variable (Cloudflare > Workers > decorea > Settings > Variables and secrets, type Secret):
 //   FIREBASE_SERVICE_ACCOUNT - the whole JSON file from Firebase > Project settings > Service accounts >
 //                              "Generate new private key" (pasted as it is, or base64-encoded)
 
-export const FIREBASE_PROJECT = 'buddy4plant-24f6f';
+export const FIREBASE_PROJECT = 'decorea-24f6f';
 export const FS_DOCS = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents`;
 
 export const env = (name) => {

@@ -14,7 +14,7 @@ const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0
 const POPULAR = [
   'gmail.com', 'yahoo.com', 'yahoo.co.in', 'yahoo.in', 'hotmail.com', 'outlook.com', 'outlook.in', 'live.com',
   'icloud.com', 'me.com', 'rediffmail.com', 'protonmail.com', 'proton.me', 'aol.com', 'zoho.com', 'zohomail.in',
-  'msn.com', 'ymail.com', 'gmx.com', 'mail.com', 'buddy4plant.in',
+  'msn.com', 'ymail.com', 'gmx.com', 'mail.com', 'decorea.in',
 ];
 
 // Throwaway / temporary inbox services (not a complete list - the most common ones)

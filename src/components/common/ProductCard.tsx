@@ -1,8 +1,8 @@
 import React from 'react';
-import { Heart, ShoppingBag, Eye } from './Icons';
 import { Product } from '../../types';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { PlantImage } from '../../utils/imageFallback';
 
 interface ProductCardProps {
@@ -11,164 +11,167 @@ interface ProductCardProps {
   onQuickView?: (product: Product) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate, onQuickView }) => {
-  const { addToCart } = useCart();
+/**
+ * Clean modern rounded shopping card matching user's reference:
+ * - Rounded photo frame (no image swap on hover, soft zoom + minimal shadow)
+ * - Row 1: Brand/Category label + Wishlist heart
+ * - Row 2: Crisp 2-line product title
+ * - Row 3: Bold price + strikethrough MRP
+ * - Row 4: Rounded discount / status pill
+ * - Row 5: Rounded "Add to cart" + "Buy now" buttons
+ */
+export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate }) => {
+  const { addToCart, setIsCartDrawerOpen } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const { formatPrice } = useCurrency();
 
   const isLiked = isInWishlist(product.id);
-  const discountPercent =
+  const isOutOfStock = product.stock <= 0;
+  const open = () => navigate(`/product/${product.slug}`);
+  const isStudioPhoto = Boolean(
+    product.images[0]?.startsWith('/dining/') ||
+    product.images[0]?.startsWith('/lighting/') ||
+    product.images[0]?.startsWith('/decor/')
+  );
+
+  const sizeLabel =
+    product.variants && product.variants.length > 0
+      ? product.variants[0].size
+      : product.plantSize || '';
+
+  const discountPct =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
       : null;
 
-  const isOutOfStock = product.stock <= 0;
+  const handleAddToBag = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addToCart(product, 1, undefined, sizeLabel || undefined, undefined, product.price);
+    setIsCartDrawerOpen(true);
+  };
 
-  const open = () => navigate(`/product/${product.slug}`);
-  const POT_CATS = ['pots-planters', 'plastic-pots', 'ceramic-pots', 'hanging-planters', 'planter-stands', 'self-watering', 'terracotta-pots', 'metal-planters'];
-  const CARE_CATS = ['plant-care', 'fertilizers', 'potting-soil', 'pest-control', 'garden-tools', 'watering-tools', 'garden-decor', 'growth-boosters'];
-  const meta = POT_CATS.includes(product.category)
-    ? [
-        product.material || 'Planter',
-        product.variants && product.variants.length > 1 ? `${product.variants.length} sizes` : '',
-        product.colorOptions && product.colorOptions.length > 1 ? `${product.colorOptions.length} colours` : '',
-      ]
-    : CARE_CATS.includes(product.category) || product.weightVolume || (product.variants && product.variants.length > 0)
-      ? [
-          product.variants && product.variants.length > 1
-            ? `${product.variants[0].size} (+${product.variants.length - 1} sizes)`
-            : product.weightVolume || (product.variants && product.variants[0]?.size) || product.plantSize || '1 KG',
-        ]
-      : [product.lightRequirement, product.plantSize || 'Medium'];
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addToCart(product, 1, undefined, sizeLabel || undefined, undefined, product.price);
+    setIsCartDrawerOpen(false);
+    navigate('/checkout');
+  };
 
   return (
-    <div
+    <article
       id={`product-card-${product.id}`}
-      className="@container group relative flex flex-col overflow-hidden rounded-[22px] sm:rounded-[26px] bg-white shadow-[0_8px_24px_-12px_rgba(20,40,25,0.16)] ring-1 ring-[#E8DFD3] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_44px_-16px_rgba(20,40,25,0.28)]"
+      className="group flex flex-col rounded-2xl transition-all duration-300"
     >
-      {/* Image */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#EFE9DF] cursor-pointer" onClick={open}>
+      {/* Rounded Intact Photo Container (NO hover swap) */}
+      <div
+        onClick={open}
+        className={`relative aspect-[1/1.05] w-full overflow-hidden rounded-2xl cursor-pointer shadow-[0_6px_18px_-14px_rgba(13,27,42,0.2)] transition-shadow duration-300 group-hover:shadow-[0_18px_36px_-18px_rgba(13,27,42,0.28)] ${
+          isStudioPhoto ? 'bg-white border border-[#E6DAC7]' : 'bg-[#EDE0CC]'
+        }`}
+      >
         <PlantImage
           src={product.images[0]}
           alt={product.name}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+            isStudioPhoto ? 'object-contain p-2.5' : 'object-cover'
+          }`}
         />
-        {product.images[1] && (
-          <PlantImage
-            src={product.images[1]}
-            alt={`${product.name} alternate view`}
-            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100"
-          />
-        )}
 
-        {/* Top left: status badge */}
-        <div className="absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3.5 z-10 flex flex-col items-start gap-1.5">
-          {isOutOfStock ? (
-            <span className="rounded-full bg-[#4A4A4A] px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-              Sold Out
-            </span>
-          ) : product.bestseller ? (
-            <span className="rounded-full bg-[#FCD34D] px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#182018] shadow-xs">
-              Bestseller
-            </span>
-          ) : product.newArrival ? (
-            <span className="rounded-full bg-[#16341F] px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-              New
-            </span>
-          ) : null}
-        </div>
-
-        {/* Top right: discount badge */}
-        {discountPercent && (
-          <span className="absolute right-2.5 top-2.5 sm:right-3.5 sm:top-3.5 z-10 rounded-full bg-[#DC4437] px-3 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-            {discountPercent}% Off
+        {/* Subtle Fast Delivery pill bottom-right */}
+        {!isOutOfStock && (
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-[#FDF7EE]/95 px-2.5 py-1 text-[10px] font-semibold text-[#0D1B2A] shadow-xs">
+            <i className="fa-solid fa-bolt text-[#9C6823] text-[9px]" aria-hidden="true" />
+            <span>Fast Delivery</span>
           </span>
         )}
 
-        {/* Bottom right: wishlist & quick add */}
-        <div className="absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 z-10 flex items-center gap-1.5">
+        {isOutOfStock && (
+          <span className="absolute left-3 top-3 rounded-lg bg-[#0D1B2A]/88 px-2.5 py-1 text-[10px] font-semibold text-[#FAF0E2]">
+            Sold Out
+          </span>
+        )}
+      </div>
+
+      {/* Clean Left-Aligned Shopping Card Body */}
+      <div className="pt-3 flex flex-col flex-1 text-left px-0.5">
+        {/* Category + Heart Row */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[12px] font-semibold text-[#0D1B2A] truncate">
+            {product.subCategory || 'DeCorea'}
+          </span>
           <button
-            id={`wishlist-btn-${product.id}`}
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               toggleWishlist(product.id);
             }}
-            className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full shadow-md transition-all hover:scale-105 active:scale-95 ${
-              isLiked ? 'bg-rose-50 text-rose-600' : 'bg-white/95 text-[#16341F] hover:bg-white'
-            }`}
-            aria-label={isLiked ? 'Remove from wishlist' : 'Add to wishlist'}
+            aria-label={isLiked ? 'Remove from saved' : 'Save item'}
+            className="text-[#0D1B2A] hover:text-[#9C6823] transition-colors p-0.5 cursor-pointer shrink-0"
           >
-            <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isLiked ? 'fill-rose-600 text-rose-600' : ''}`} />
-          </button>
-          <button
-            id={`add-to-cart-btn-${product.id}`}
-            disabled={isOutOfStock}
-            onClick={(e) => {
-              e.stopPropagation();
-              addToCart(product, 1);
-            }}
-            className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full shadow-md transition-all ${
-              isOutOfStock ? 'cursor-not-allowed bg-white/80 text-[#9A9A9A]' : 'bg-white/95 text-[#16341F] hover:bg-white hover:scale-105 active:scale-95'
-            }`}
-            aria-label={`Add ${product.name} to cart`}
-            title="Add to cart"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <i
+              className={`${isLiked ? 'fa-solid fa-heart text-[#9C6823]' : 'fa-regular fa-heart'} text-[15px]`}
+              aria-hidden="true"
+            />
           </button>
         </div>
 
-        {/* Bottom left: quick view (desktop hover) */}
-        {onQuickView && !isOutOfStock && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onQuickView(product);
-            }}
-            className="absolute bottom-3.5 left-3.5 z-10 hidden items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#16341F] shadow-md opacity-0 transition-all group-hover:opacity-100 hover:bg-white sm:flex"
-          >
-            <Eye className="w-3.5 h-3.5" /> Quick View
-          </button>
-        )}
-      </div>
-
-      {/* Details */}
-      <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-        <p className="mb-1 truncate text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E8168]">
-          {meta.filter(Boolean).join(' · ')}
-        </p>
+        {/* Title */}
         <h3
           onClick={open}
-          className="cursor-pointer font-serif text-[15px] sm:text-xl font-medium leading-snug text-[#182018] line-clamp-2 transition-colors group-hover:text-[#16341F]"
+          className="mt-1 cursor-pointer text-[14px] sm:text-[14.5px] font-normal leading-snug text-[#2B2621] group-hover:text-[#0D1B2A] line-clamp-2 min-h-[2.6em] transition-colors"
         >
           {product.name}
         </h3>
-        {product.shortDescription && (
-          <p className="mt-1.5 text-xs sm:text-[14px] leading-relaxed text-[#5C554B] line-clamp-1">{product.shortDescription}</p>
-        )}
 
-        <div className="mt-auto pt-3.5 sm:pt-4 flex flex-col gap-2.5 @min-[250px]:flex-row @min-[250px]:items-center @min-[250px]:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-base sm:text-xl font-bold text-[#182018]">
-                {product.variants && product.variants.length > 1 ? <span className="text-xs font-normal text-[#7A746B]">From </span> : null}
-                ₹{product.price.toLocaleString('en-IN')}
-              </span>
-              {product.compareAtPrice && product.compareAtPrice > product.price && (
-                <span className="text-xs sm:text-sm text-[#9A9388] line-through">₹{product.compareAtPrice.toLocaleString('en-IN')}</span>
-              )}
-            </div>
-            {product.stock <= 5 && product.stock > 0 && (
-              <span className="block text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[#C25827]">Only {product.stock} left</span>
-            )}
-          </div>
+        {/* Price Row */}
+        <div className="mt-2 flex items-baseline gap-2">
+          <span className="text-[15.5px] font-bold text-[#0D1B2A]">
+            {formatPrice(product.price)}
+          </span>
+          {product.compareAtPrice && product.compareAtPrice > product.price && (
+            <span className="text-[12.5px] text-[#8E8170] line-through">
+              {formatPrice(product.compareAtPrice)}
+            </span>
+          )}
+        </div>
+
+        {/* Discount / Status Pill */}
+        <div className="mt-1.5 min-h-[22px] flex items-center gap-1.5">
+          {discountPct ? (
+            <span className="inline-block rounded-full bg-[#E8DCC8] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0D1B2A]">
+              {discountPct}% OFF
+            </span>
+          ) : product.bestseller ? (
+            <span className="inline-block rounded-full bg-[#0D1B2A]/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0D1B2A]">
+              Bestseller
+            </span>
+          ) : product.newArrival ? (
+            <span className="inline-block rounded-full bg-[#9C6823]/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#7A511B]">
+              New Arrival
+            </span>
+          ) : null}
+        </div>
+
+        {/* Rounded Buttons Row */}
+        <div className="mt-auto pt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={open}
-            className="shrink-0 rounded-full bg-[#16341F] px-4 sm:px-5 py-2.5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-[#20492C] shadow-xs active:scale-95"
+            disabled={isOutOfStock}
+            onClick={handleAddToBag}
+            className="h-10 rounded-xl border border-[#C9BDAA] bg-[#FDF7EE] hover:border-[#0D1B2A] hover:bg-[#F2E5D2] hover:shadow-[0_6px_14px_-8px_rgba(13,27,42,0.25)] disabled:opacity-45 text-[#0D1B2A] text-[12px] font-semibold transition-all duration-200 cursor-pointer"
           >
-            View Product
+            Add to cart
+          </button>
+          <button
+            type="button"
+            disabled={isOutOfStock}
+            onClick={handleBuyNow}
+            className="h-10 rounded-xl bg-[#0D1B2A] hover:bg-[#9C6823] hover:shadow-[0_8px_18px_-8px_rgba(13,27,42,0.35)] disabled:opacity-45 text-[#FAF0E2] text-[12px] font-semibold transition-all duration-200 cursor-pointer"
+          >
+            Buy now
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };

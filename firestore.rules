@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Buddy4Plant database rules.
+// DeCorea database rules.
 //  - Everyone can read the shop (products, categories, settings, projects, reviews).
 //  - Only admins can change the shop. An admin = a signed-in account with a document admins/{uid}
 //    (created by the owner in the Firebase console - it can never be created from the website).

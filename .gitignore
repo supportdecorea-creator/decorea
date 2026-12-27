@@ -12,3 +12,6 @@ _to_delete/
 scratch/
 Claude outputs/
 uploads/
+
+# Raw source catalog PDFs (exceed GitHub 100 MB limit; extracted images are in public/dining, lighting, decor)
+public/*.pdf

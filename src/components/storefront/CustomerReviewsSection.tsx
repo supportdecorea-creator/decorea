@@ -24,7 +24,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({ 
             {homepageCMS.reviewsTitle && !/\d{2},\d{3}/.test(homepageCMS.reviewsTitle) ? homepageCMS.reviewsTitle : 'What Our Customers Say'}
           </h2>
           <p className="text-xs sm:text-sm text-[#666666] mt-3 font-normal leading-relaxed">
-            {homepageCMS.reviewsSubtitle || 'Reviews from Buddy4Plant customers.'}
+            {homepageCMS.reviewsSubtitle || 'Reviews from DeCorea customers.'}
           </p>
         </div>
 

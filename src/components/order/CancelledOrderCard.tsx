@@ -56,7 +56,7 @@ export const CancelledOrderCard: React.FC<{ order: Order; navigate: (path: strin
           Continue shopping
         </button>
         <a
-          href={`https://wa.me/918004881668?text=${encodeURIComponent(`Hi Buddy4Plant, I need help with my cancelled order #${order.orderNumber}`)}`}
+          href={`https://wa.me/918004881668?text=${encodeURIComponent(`Hi DeCorea, I need help with my cancelled order #${order.orderNumber}`)}`}
           target="_blank"
           rel="noreferrer"
           className="px-6 py-3 rounded-full border border-[#D9D3C5] font-semibold text-[#1A1A1A]"

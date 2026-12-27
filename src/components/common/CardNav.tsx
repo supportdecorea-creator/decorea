@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import './CardNav.css';
 
 /**
- * CardNav from React Bits (reactbits.dev), adapted for Buddy4Plant:
+ * CardNav from React Bits (reactbits.dev), adapted for DeCorea:
  * - links navigate inside the app instead of reloading the page
  * - the top bar sits outside the animated panel so dropdowns (account menu) are never clipped
  * - any number of cards, height measured from the content

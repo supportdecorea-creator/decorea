@@ -132,7 +132,7 @@ export const DEFAULT_GARDEN_CONTENT: GardenServicesContent = {
       'From UP 112 and Nagar Nigam Lucknow to 8 GITI campuses and the BrahMos unit in the Defence Corridor - we design, build and maintain green spaces that stay beautiful all year.',
     primaryButton: 'Plan My Dream Garden',
     whatsappButton: 'WhatsApp Us',
-    whatsappMessage: 'Hi Buddy4Plant team, I am interested in your landscaping / gardening services.',
+    whatsappMessage: 'Hi DeCorea team, I am interested in your landscaping / gardening services.',
     projectsButton: 'See Our Projects',
     images: [],
   },

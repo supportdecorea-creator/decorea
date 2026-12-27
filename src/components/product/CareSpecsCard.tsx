@@ -9,7 +9,7 @@ type Row = { label: string; icon: string; value?: string; note?: string; caution
 
 /**
  * Specification table in the "comparison table" style: dark green header, cream label column
- * and a raised green Buddy4Plant column with yellow ticks.
+ * and a raised green DeCorea column with yellow ticks.
  */
 const SpecTable: React.FC<{ title: string; columnLabel: string; sections: { heading?: string; rows: Row[] }[] }> = ({
   title,

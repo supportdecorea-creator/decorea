@@ -167,7 +167,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
         productName: reviewItem.name,
         userId: user?.uid || profile?.uid || 'verified_buyer',
         userName: profile?.displayName || user?.displayName || 'Verified Plant Parent',
-        userEmail: user?.email || profile?.email || 'contactus@buddy4plant.in',
+        userEmail: user?.email || profile?.email || 'concierge@decorea.in',
         rating: reviewRating,
         title: `Verified Delivery Review: ${reviewItem.name}`,
         comment: reviewComment.trim() || 'Plant arrived vibrant, fresh, and securely packaged. Highly recommend!',
@@ -601,7 +601,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                     </div>
 
                     <a
-                      href={`https://wa.me/918004881668?text=Hi%20buddy4plant%20Support,%20I%20need%20help%20with%20my%20Order%20%23${ord.orderNumber}`}
+                      href={`https://wa.me/918004881668?text=Hi%20decorea%20Support,%20I%20need%20help%20with%20my%20Order%20%23${ord.orderNumber}`}
                       target="_blank"
                       rel="noreferrer"
                       className="text-xs text-[#2D6A4F] font-bold hover:underline flex items-center gap-1"
@@ -802,7 +802,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
               ) : (
                 <p className="text-[#556955]">{COURIER_PENDING_TEXT}</p>
               )}
-              <p className="text-[#556955]">Current Location: <strong className="text-[#182319]">{realShipping(trackingModalOrder).location || 'Buddy4Plant Nursery, Lucknow'}</strong></p>
+              <p className="text-[#556955]">Current Location: <strong className="text-[#182319]">{realShipping(trackingModalOrder).location || 'DeCorea Nursery, Lucknow'}</strong></p>
             </div>
 
             <div className="space-y-4 relative pl-4 border-l-2 border-[#2D4A27]">

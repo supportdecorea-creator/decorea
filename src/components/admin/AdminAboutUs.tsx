@@ -24,7 +24,7 @@ export const AdminAboutUs: React.FC<{ navigate: (path: string) => void }> = ({ n
   );
   const [subtitle, setSubtitle] = useState(
     (homepageCMS as any).aboutSubtitle ||
-      'Buddy4Plant is a Lucknow nursery and landscaping company growing healthy plants and green spaces for homes, offices and campuses.'
+      'DeCorea is a Lucknow nursery and landscaping company growing healthy plants and green spaces for homes, offices and campuses.'
   );
   const [storyHeading, setStoryHeading] = useState(
     (homepageCMS as any).aboutStoryHeading || 'From Our Nursery to Your Space'

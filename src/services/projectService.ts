@@ -66,7 +66,7 @@ export const INITIAL_PROJECTS: BotanicalProject[] = LANDSCAPE_PROJECTS;
 
 /**
  * Keeps the saved project list in step with the projects shipped in code.
- * v1: replaced the old demo projects with the real Buddy4Plant projects.
+ * v1: replaced the old demo projects with the real DeCorea projects.
  * v2: adds real site photos, videos and before/after pictures, plus new projects,
  *     without losing anything edited or added in the admin panel.
  */

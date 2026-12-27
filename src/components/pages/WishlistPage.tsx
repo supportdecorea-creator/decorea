@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Heart } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { ProductCard } from '../common/ProductCard';
 import { Product } from '../../types';
 import { getProducts } from '../../services/productService';
-import { Heart, Sparkles, ArrowRight, Leaf } from '../common/Icons';
 
 interface WishlistPageProps {
   navigate: (path: string) => void;
@@ -25,59 +25,46 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ navigate, onQuickVie
   const wishlistedProducts = allProducts.filter((p) => wishlistIds.includes(p.id));
 
   return (
-    <div className="bg-[#FAF5EE] min-h-screen py-16 text-[#141414]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header */}
+    <div className="bg-[#FAF0E2] min-h-screen py-16 text-[#0D1B2A]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="text-center max-w-xl mx-auto mb-14">
-          <span className="text-[10px] font-bold text-[#5B6E58] uppercase tracking-[0.24em] block mb-2">
-            Reserved Flora
-          </span>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-bold text-[#141414] tracking-tight">
-            My Wishlist
+          <p className="text-[10px] tracking-[0.28em] uppercase text-[#B08956] font-medium">
+            Saved Objects
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#1E2B3A] font-normal mt-2">
+            Your Wishlist
           </h1>
-          <p className="text-xs sm:text-sm text-[#5C5C5C] mt-3 font-normal leading-relaxed">
-            Your personal curation of living houseplants and artisanal planters for upcoming spaces.
+          <p className="text-sm text-[#6B655D] mt-3 leading-relaxed">
+            Your personal edit of wall art, vessels, lighting, and dining pieces saved for your spaces.
           </p>
         </div>
 
         {loading ? (
-          <div className="py-24 text-center text-xs text-[#7A7A7A]">
-            <div className="w-8 h-8 border-2 border-[#1F3B22] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            Gathering your saved flora...
+          <div className="py-24 flex justify-center">
+            <span className="w-7 h-7 rounded-full border border-[#1E2B3A]/20 border-t-[#1E2B3A] animate-spin" />
           </div>
         ) : wishlistedProducts.length === 0 ? (
-          /* Empty State */
-          <div className="max-w-md mx-auto bg-white border border-[#E8DFD3] rounded-3xl p-12 text-center shadow-sm animate-fadeIn">
-            <div className="w-16 h-16 bg-[#F5EEE4] border border-[#E0D7C9] text-[#1F3B22] rounded-full flex items-center justify-center mx-auto mb-5 shadow-xs">
-              <Heart className="w-7 h-7 text-[#1F3B22]" />
-            </div>
-            <h2 className="font-editorial font-bold text-2xl text-[#141414]">Your Wishlist is Empty</h2>
-            <p className="text-xs sm:text-sm text-[#616161] mt-2.5 leading-relaxed">
-              Explore our nursery collection and tap the heart icon on any plant to save it to your personal curation.
+          <div className="max-w-md mx-auto bg-[#FBF9F5] border border-[#E6E0D6] p-12 text-center">
+            <Heart className="w-8 h-8 text-[#B08956] stroke-[1.3] mx-auto mb-4" />
+            <h2 className="font-serif text-2xl text-[#1E2B3A]">No saved pieces yet</h2>
+            <p className="text-xs text-[#726A60] mt-2 leading-relaxed">
+              Tap the heart icon on any piece in our collection to curate your personal gallery here.
             </p>
-            <button
-              onClick={() => navigate('/plants')}
-              className="mt-7 pill-btn-dark px-7 py-3 text-xs uppercase tracking-wider font-bold shadow-md hover:shadow-lg"
-            >
-              Explore Living Plants &rarr;
+            <button onClick={() => navigate('/collections')} className="pill-btn-dark mt-7 cursor-pointer">
+              Explore Collection
             </button>
           </div>
         ) : (
-          /* Wishlist Grid */
-          <div>
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#E8E5DC] text-xs">
-              <span className="text-[#5C5C5C]">
-                Showing <strong className="text-[#141414] font-semibold">{wishlistedProducts.length}</strong> saved {wishlistedProducts.length === 1 ? 'specimen' : 'specimens'}
+          <>
+            <div className="flex items-center justify-between mb-10 pb-4 border-b border-[#ECE6DC] text-xs text-[#6B655D]">
+              <span>
+                {wishlistedProducts.length} saved {wishlistedProducts.length === 1 ? 'piece' : 'pieces'}
               </span>
-              <button
-                onClick={() => navigate('/plants')}
-                className="pill-btn-light text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5"
-              >
-                + Browse More Flora
+              <button onClick={() => navigate('/collections')} className="decorea-link-underline cursor-pointer">
+                Continue Exploring
               </button>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
               {wishlistedProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -87,7 +74,7 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ navigate, onQuickVie
                 />
               ))}
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>

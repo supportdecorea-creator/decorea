@@ -55,7 +55,7 @@ export const ReviewList: React.FC<ReviewListProps> = ({ product }) => {
         productName: product.name,
         userId: user?.uid || profile?.uid || 'guest',
         userName: profile?.displayName || user?.displayName || 'Botanical Enthusiast',
-        userEmail: user?.email || profile?.email || 'customer@buddy4plant.com',
+        userEmail: user?.email || profile?.email || 'customer@decorea.com',
         rating,
         title,
         comment,

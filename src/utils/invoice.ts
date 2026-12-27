@@ -105,7 +105,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   const signature = safeUrl(inv.signatureUrl, origin);
   const paidOnline = order.paymentMethod === 'razorpay';
   const invoiceNo = invoiceNumberOf(order);
-  const site = inv.website || (window.location.hostname.includes('localhost') ? 'buddy4plant.in' : window.location.hostname);
+  const site = inv.website || (window.location.hostname.includes('localhost') ? 'decorea.in' : window.location.hostname);
   const title = inv.title && inv.title !== 'auto' ? inv.title : gstin ? 'TAX INVOICE' : 'INVOICE';
   const cancelled = order.orderStatus === 'Cancelled' || order.orderStatus === 'Refunded';
   const breakdown = !!gstin && inv.showGstBreakdown;
@@ -186,7 +186,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
     .join('<br>');
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Invoice ${esc(invoiceNo)} - ${esc(inv.businessName || 'Buddy4Plant')}</title>
+<title>Invoice ${esc(invoiceNo)} - ${esc(inv.businessName || 'DeCorea')}</title>
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
@@ -237,12 +237,12 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
     <h1>${esc(title)}</h1>
     <div class="head">
       <div class="co">
-        <img class="logo" src="${esc(logo)}" alt="${esc(inv.businessName || 'Buddy4Plant')}">
-        <b>${esc(inv.businessName || 'BUDDY4PLANT')}</b>
+        <img class="logo" src="${esc(logo)}" alt="${esc(inv.businessName || 'DeCorea')}">
+        <b>${esc(inv.businessName || 'DECOREA')}</b>
         ${inv.tagline ? `<i>${esc(inv.tagline)}</i>` : ''}
         ${esc(inv.address || s.storeAddress || 'Lucknow, Uttar Pradesh, India')}<br>
         Phone: ${esc(inv.phone || s.contactPhone || '+91 80048 81668')}<br>
-        Email: ${esc(inv.email || s.contactEmail || 'contactus@buddy4plant.in')}<br>
+        Email: ${esc(inv.email || s.contactEmail || 'concierge@decorea.in')}<br>
         Website: ${esc(site)}
         ${taxIds ? `<br>${taxIds}` : ''}
       </div>
@@ -277,7 +277,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
       ${inv.terms ? `<div class="terms"><b>Terms:</b> ${esc(inv.terms)}</div>` : ''}
     </div>
 
-    ${signature ? `<div class="sign"><div>${`<img src="${esc(signature)}" alt="">`}<span>For ${esc(inv.businessName || 'BUDDY4PLANT')}<br>${esc(inv.signatoryLabel || 'Authorised Signatory')}</span></div></div>` : ''}
+    ${signature ? `<div class="sign"><div>${`<img src="${esc(signature)}" alt="">`}<span>For ${esc(inv.businessName || 'DECOREA')}<br>${esc(inv.signatoryLabel || 'Authorised Signatory')}</span></div></div>` : ''}
 
     ${inv.thanksText ? `<div class="thanks">${esc(inv.thanksText)}</div>` : ''}
     ${inv.footerNote ? `<div class="foot">${esc(inv.footerNote)}</div>` : ''}

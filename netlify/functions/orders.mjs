@@ -125,7 +125,7 @@ export default async (req) => {
         statusHistory: [...(Array.isArray(o.statusHistory) ? o.statusHistory : []), {
           status: 'Processing',
           timestamp: now,
-          location: o.currentLocation || 'Buddy4Plant Nursery, Lucknow',
+          location: o.currentLocation || 'DeCorea Nursery, Lucknow',
           note: `Return/Replacement Requested. Reason: ${reason}${comments ? ` | Note: ${comments}` : ''}`,
         }],
       }, found.updateTime);

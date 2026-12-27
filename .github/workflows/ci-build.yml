@@ -1,0 +1,74 @@
+name: DeCorea CI & Build Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Type-check & Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify product image assets
+        run: |
+          test -d public/dining && test -d public/lighting && test -d public/decor
+          echo "Dining images: $(find public/dining -type f | wc -l)"
+          echo "Lighting images: $(find public/lighting -type f | wc -l)"
+          echo "Decor images: $(find public/decor -type f | wc -l)"
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: decorea-dist
+          path: dist/
+          retention-days: 7
+
+  # Optional Firebase Hosting deploy — activates only when repository secret
+  # FIREBASE_SERVICE_ACCOUNT_DECOREA_A4251 and variable ENABLE_FIREBASE_DEPLOY=true are set.
+  deploy-firebase:
+    name: Deploy to Firebase Hosting
+    needs: verify-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_FIREBASE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: decorea-dist
+          path: dist/
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DECOREA_A4251 }}
+          channelId: live
+          projectId: decorea-a4251

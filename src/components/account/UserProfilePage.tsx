@@ -2,24 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { lookupPincode } from '../../utils/pincode';
 import {
   User,
-  Package,
   Heart,
   MapPin,
   LogOut,
   Plus,
   Trash2,
   Edit3,
-  CheckCircle2,
-  ShieldCheck,
   Bell,
   Key,
   X,
   Sparkles,
   ArrowRight,
-  ShoppingBag,
   Truck,
-  Search,
-  PackageOpen
+  PackageOpen,
+  ShoppingBag,
 } from '../common/Icons';
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -36,8 +32,18 @@ interface UserProfilePageProps {
 }
 
 export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQuickView, initialTab }) => {
-  const { user, profile, promptSignOut, saveAddress, removeAddress, setDefaultAddress, updateProfileDetails, resetPassword, openAuthModal, resendVerification } = useAuth();
-  const [verifyMsg, setVerifyMsg] = useState('');
+  const {
+    user,
+    profile,
+    loading: authLoading,
+    promptSignOut,
+    saveAddress,
+    removeAddress,
+    setDefaultAddress,
+    updateProfileDetails,
+    resetPassword,
+    openAuthModal,
+  } = useAuth();
   const { wishlistIds } = useWishlist();
 
   const getInitialTab = (): 'profile' | 'track-order' | 'addresses' | 'wishlist' | 'settings' => {
@@ -57,6 +63,11 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   const [selectedOrderToTrack, setSelectedOrderToTrack] = useState<string>('');
   const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Sync tab when URL initialTab prop changes (e.g. clicking /orders vs /profile)
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Edit Profile Form State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -81,9 +92,13 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   });
   const [pinStatus, setPinStatus] = useState<'idle' | 'loading' | 'done' | 'fail'>('idle');
 
-  // Preferences Toggles
-  const [whatsappAlerts, setWhatsappAlerts] = useState(true);
-  const [careReminders, setCareReminders] = useState(true);
+  // Preferences Toggles (persisted locally)
+  const [whatsappAlerts, setWhatsappAlerts] = useState<boolean>(() => {
+    try { return localStorage.getItem('decorea_pref_whatsapp') !== '0'; } catch { return true; }
+  });
+  const [designUpdates, setDesignUpdates] = useState<boolean>(() => {
+    try { return localStorage.getItem('decorea_pref_updates') !== '0'; } catch { return true; }
+  });
 
   useEffect(() => {
     if (profile) {
@@ -101,10 +116,16 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     if (user?.uid || profile?.uid) {
       const uid = user?.uid || profile?.uid || '';
       const email = user?.email || profile?.email || undefined;
-      getCustomerOrders(uid, email).then((res) => {
-        setCustomerOrders(res);
-        setOrdersCount(res.length);
-      });
+      getCustomerOrders(uid, email)
+        .then((res) => {
+          const safe = Array.isArray(res) ? res : [];
+          setCustomerOrders(safe);
+          setOrdersCount(safe.length);
+        })
+        .catch(() => {
+          setCustomerOrders([]);
+          setOrdersCount(0);
+        });
     }
   }, [user, profile]);
 
@@ -118,30 +139,47 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     }
   }, [wishlistIds]);
 
+  const profileBgStyle: React.CSSProperties = {
+    backgroundColor: '#FAF0E2',
+    backgroundImage: "url('/profile-bg.jpg')",
+    backgroundRepeat: 'repeat',
+    backgroundSize: '640px auto',
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center" style={profileBgStyle}>
+        <span className="w-7 h-7 rounded-full border border-[#0D1B2A]/20 border-t-[#0D1B2A] animate-spin" />
+      </div>
+    );
+  }
+
+  // Signed-out states
   if (!user && !profile) {
     if (activeTab === 'track-order') {
       return (
-        <div className="min-h-screen bg-[#FDFCF9] py-10 sm:py-14 font-sans text-[#141414]">
+        <div className="min-h-screen py-10 sm:py-14 font-sans text-[#0D1B2A]" style={profileBgStyle}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-[22px] ring-1 ring-[#ECE6DA] shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FDF7EE] p-5 rounded-3xl border border-[#DFD1BC] shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#2D4A27]/10 text-[#2D4A27] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#F2E5D2] text-[#9C6823] flex items-center justify-center">
                   <Truck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h1 className="font-serif font-bold text-lg text-[#13301B]">Guest Order Tracking</h1>
-                  <p className="text-xs text-[#6B6B6B]">Track any shipment using your Order ID or phone number</p>
+                  <h1 className="font-serif font-semibold text-lg text-[#0D1B2A]">Guest Order Tracking</h1>
+                  <p className="text-xs text-[#6C6052]">Track any shipment using your Order ID or phone number</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => openAuthModal('login')}
-                className="px-4 py-2 border border-[#2D4A27] text-[#2D4A27] hover:bg-[#2D4A27] hover:text-white rounded-full text-xs font-semibold transition-colors self-start sm:self-auto cursor-pointer"
+                className="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold transition-colors self-start sm:self-auto cursor-pointer"
               >
                 Sign In to Account &rarr;
               </button>
             </div>
 
-            <div className="bg-white rounded-[22px] ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)] p-5 sm:p-8 shadow-xs">
+            <div className="bg-[#FDF7EE] rounded-3xl border border-[#DFD1BC] p-5 sm:p-8 shadow-[0_14px_32px_-26px_rgba(13,27,42,0.2)]">
               <OrderTrackingPage embedded={true} />
             </div>
           </div>
@@ -150,28 +188,32 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     }
 
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center font-sans">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-900 flex items-center justify-center mx-auto text-2xl mb-4 shadow-xs">
-          <User className="w-8 h-8 text-[#2D4A27]" />
-        </div>
-        <h2 className="font-serif font-bold text-2xl text-stone-900">Sign in to your Profile</h2>
-        <p className="text-xs text-stone-500 mt-2 max-w-md mx-auto">
-          Manage your personal account details, shipping addresses, security preferences, and saved items.
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            onClick={() => openAuthModal('login')}
-            className="w-full sm:w-auto px-6 py-3 bg-[#13301B] hover:bg-[#1F4A2B] text-white rounded-full text-xs font-semibold shadow-md transition-all cursor-pointer"
-          >
-            Sign In Now &rarr;
-          </button>
-          <button
-            onClick={() => setActiveTab('track-order')}
-            className="w-full sm:w-auto px-6 py-3 bg-white border border-[#2D4A27] text-[#2D4A27] hover:bg-[#EBF5EC] rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2"
-          >
-            <Truck className="w-4 h-4" />
-            Track an Order
-          </button>
+      <div className="min-h-[65vh] flex items-center justify-center px-4 py-20" style={profileBgStyle}>
+        <div className="max-w-lg w-full bg-[#FDF7EE] border border-[#DFD1BC] rounded-3xl p-8 sm:p-10 text-center shadow-[0_20px_50px_-28px_rgba(13,27,42,0.22)]">
+          <div className="w-16 h-16 rounded-full bg-[#F2E5D2] border border-[#DFD1BC] text-[#9C6823] flex items-center justify-center mx-auto mb-5">
+            <User className="w-7 h-7" />
+          </div>
+          <h2 className="font-serif font-semibold text-3xl text-[#0D1B2A]">Sign in to your Profile</h2>
+          <p className="text-xs sm:text-sm text-[#6C6052] mt-2 max-w-md mx-auto leading-relaxed">
+            Access your DeCorea orders, live delivery tracking, saved shipping addresses, wishlist, and account preferences.
+          </p>
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              className="w-full sm:w-auto px-7 py-3 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold tracking-[0.06em] shadow-sm transition-colors cursor-pointer"
+            >
+              Sign In / Register &rarr;
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('track-order')}
+              className="w-full sm:w-auto px-6 py-3 bg-[#FAF0E2] border border-[#DFD1BC] text-[#0D1B2A] hover:border-[#9C6823] rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Truck className="w-4 h-4 text-[#9C6823]" />
+              Track an Order
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -187,7 +229,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
       setIsEditingProfile(false);
       showToast('Profile details updated successfully!');
     } catch (err: any) {
-      showToast(err.message || 'Failed to update profile');
+      showToast(err?.message || 'Failed to update profile');
     } finally {
       setSavingProfile(false);
     }
@@ -200,9 +242,9 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
       try {
         await resetPassword(email);
         setPasswordResetSent(true);
-        showToast(`Password reset email sent to ${email}`);
+        showToast(`Password reset instructions prepared for ${email}`);
       } catch (err: any) {
-        showToast(err.message || 'Error sending password reset email');
+        showToast(err?.message || 'Error sending password reset email');
       }
     }
   };
@@ -217,13 +259,14 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
 
     const payload: Address = {
       ...addrForm,
+      email: addrForm.email || user?.email || profile?.email || '',
       id: editingAddressId || `addr-${Date.now()}`,
     };
 
     try {
       await saveAddress(payload);
     } catch {
-      showToast('Could not save the address - please try again.');
+      showToast('Could not save the address — please try again.');
       return;
     }
     setPinStatus('idle');
@@ -250,8 +293,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   };
 
   const handleDeleteAddress = async (addrId: string | undefined, idx: number) => {
-    const target = addrId || idx;
-    await removeAddress(target);
+    await removeAddress(addrId || idx);
     showToast('Address removed');
   };
 
@@ -263,43 +305,50 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   };
 
   const defaultAddr = profile?.addresses?.find((a) => a.isDefault) || profile?.addresses?.[0];
+  const displayName = profile?.displayName || user?.displayName || 'DeCorea Member';
+  const displayEmail = user?.email || profile?.email || '';
 
   return (
-    <div className="bg-[#FAF7F1] min-h-screen py-6 sm:py-12 font-sans">
+    <div className="min-h-screen py-8 sm:py-12 font-sans text-[#0D1B2A]" style={profileBgStyle}>
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:right-6 lg:translate-x-0 z-50 bg-[#13301B] text-white px-5 py-3.5 rounded-full shadow-2xl border border-[#2D4A27] flex items-center gap-3 animate-fadeIn text-xs font-medium">
-          <i className="fa-solid fa-circle-check text-emerald-400 text-sm" />
+        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:right-6 lg:translate-x-0 z-50 bg-[#0D1B2A] text-[#FAF0E2] px-5 py-3 rounded-full shadow-2xl border border-[#9C6823]/40 flex items-center gap-3 animate-fadeIn text-xs font-medium">
+          <i className="fa-solid fa-circle-check text-[#E5CAA0] text-sm" aria-hidden="true" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6 sm:mb-8">
-          <p className="text-xs text-[#7A7A7A]">Home / <span className="text-[#13301B] font-semibold">My Account</span></p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#13301B]">My Account</h1>
+          <p className="text-xs text-[#6C6052]">
+            <button type="button" onClick={() => navigate('/')} className="hover:text-[#0D1B2A] cursor-pointer">Home</button>
+            {' / '}
+            <span className="text-[#0D1B2A] font-semibold">My Account</span>
+          </p>
+          <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#0D1B2A]">My Account</h1>
         </div>
 
         {/* Modal: Edit Profile Info */}
         {isEditingProfile && (
-          <div className="fixed inset-0 z-50 bg-[#0F1710]/70 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 border border-stone-200 shadow-2xl animate-fadeIn">
-              <div className="flex items-center justify-between pb-4 border-b border-stone-100">
-                <h3 className="font-serif font-bold text-lg text-stone-900 flex items-center gap-2">
-                  <Edit3 className="w-5 h-5 text-[#2D4A27]" />
+          <div className="fixed inset-0 z-50 bg-[#0D1B2A]/65 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setIsEditingProfile(false)}>
+            <div className="bg-[#FAF0E2] rounded-3xl max-w-md w-full p-6 sm:p-8 border border-[#DFD1BC] shadow-2xl animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between pb-4 border-b border-[#DFD1BC]">
+                <h3 className="font-serif font-semibold text-xl text-[#0D1B2A] flex items-center gap-2">
+                  <Edit3 className="w-4 h-4 text-[#9C6823]" />
                   Edit Profile Details
                 </h3>
                 <button
+                  type="button"
                   onClick={() => setIsEditingProfile(false)}
-                  className="p-1 text-stone-400 hover:text-stone-700 rounded-lg"
+                  className="p-1.5 text-[#6C6052] hover:text-[#0D1B2A] rounded-full hover:bg-[#F2E5D2] cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
               <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                  <label className="block text-[10px] font-semibold text-[#5C5145] uppercase tracking-[0.16em] mb-1.5">
                     Full Display Name *
                   </label>
                   <input
@@ -307,32 +356,32 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-2 focus:ring-[#2D4A27]/20 focus:border-[#2D4A27] outline-none"
+                    className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FDF7EE] rounded-xl text-sm text-[#0D1B2A] focus:border-[#9C6823] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                  <label className="block text-[10px] font-semibold text-[#5C5145] uppercase tracking-[0.16em] mb-1.5">
                     Mobile Phone Number
                   </label>
                   <input
                     type="tel"
-                    placeholder="+91 80048 81668"
+                    placeholder="+91 98765 43210"
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-2 focus:ring-[#2D4A27]/20 focus:border-[#2D4A27] outline-none"
+                    className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FDF7EE] rounded-xl text-sm text-[#0D1B2A] focus:border-[#9C6823] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
+                  <label className="block text-[10px] font-semibold text-[#8E8170] uppercase tracking-[0.16em] mb-1.5">
                     Email Address (Read-only)
                   </label>
                   <input
                     type="email"
                     disabled
-                    value={user?.email || profile?.email || ''}
-                    className="w-full px-3.5 py-2.5 bg-stone-100 border border-stone-200 text-stone-500 rounded-xl text-xs cursor-not-allowed"
+                    value={displayEmail}
+                    className="w-full px-3.5 py-2.5 bg-[#EDE0CC]/60 border border-[#DFD1BC] text-[#6C6052] rounded-xl text-xs cursor-not-allowed"
                   />
                 </div>
 
@@ -340,14 +389,14 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                   <button
                     type="button"
                     onClick={() => setIsEditingProfile(false)}
-                    className="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold"
+                    className="px-4 py-2.5 border border-[#DFD1BC] text-[#0D1B2A] hover:bg-[#F2E5D2] rounded-xl text-xs font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="px-5 py-2 bg-[#13301B] hover:bg-[#1F4A2B] text-white rounded-full text-xs font-semibold transition-colors"
+                    className="px-6 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {savingProfile ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -360,59 +409,66 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
         <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-5 lg:gap-8 items-start">
           {/* Sidebar: account card + navigation */}
           <aside className="lg:sticky lg:top-28 space-y-4 min-w-0">
-            <div className="rounded-[22px] bg-white p-5 sm:p-6 ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)]">
+            <div className="rounded-3xl bg-[#FDF7EE] p-5 sm:p-6 border border-[#DFD1BC] shadow-[0_14px_32px_-26px_rgba(13,27,42,0.22)]">
               <div className="flex items-center gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#13301B] font-serif text-2xl font-semibold text-[#F4EFE3]">
-                  {(profile?.displayName || user?.displayName || 'My Account')[0].toUpperCase()}
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0D1B2A] font-serif text-2xl font-semibold text-[#FAF0E2]">
+                  {displayName[0].toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-serif text-lg font-semibold text-[#13301B]">{(profile?.displayName || user?.displayName || 'My Account')}</p>
-                  <p className="truncate text-xs text-[#6B6B6B]">{user?.email || profile?.email}</p>
-                  {profile?.phone && <p className="truncate text-xs text-[#6B6B6B]">{profile.phone}</p>}
+                  <p className="truncate font-serif text-lg font-semibold text-[#0D1B2A]">{displayName}</p>
+                  <p className="truncate text-xs text-[#6C6052]">{displayEmail}</p>
+                  {profile?.phone && <p className="truncate text-xs text-[#6C6052]">{profile.phone}</p>}
                 </div>
               </div>
               {defaultAddr && (
-                <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#F6F2EA] px-3 py-2.5 text-xs text-[#4A4A4A]">
-                  <MapPin className="w-3.5 h-3.5 mt-0.5 text-[#2D6A4F]" />
-                  <span>Delivering to <strong className="text-[#13301B]">{defaultAddr.city}{defaultAddr.state ? `, ${defaultAddr.state}` : ''}</strong> {defaultAddr.pincode}</span>
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#F2E5D2] px-3 py-2.5 text-xs text-[#4A443D]">
+                  <MapPin className="w-3.5 h-3.5 mt-0.5 text-[#9C6823] shrink-0" />
+                  <span>
+                    Delivering to <strong className="text-[#0D1B2A]">{defaultAddr.city}{defaultAddr.state ? `, ${defaultAddr.state}` : ''}</strong> {defaultAddr.pincode}
+                  </span>
                 </p>
               )}
               <button
+                type="button"
                 onClick={() => setIsEditingProfile(true)}
-                className="mt-4 w-full rounded-full border border-[#13301B] py-2.5 text-xs font-semibold text-[#13301B] transition-colors hover:bg-[#13301B] hover:text-white"
+                className="mt-4 w-full rounded-xl border border-[#0D1B2A] py-2.5 text-xs font-semibold text-[#0D1B2A] transition-colors hover:bg-[#0D1B2A] hover:text-[#FAF0E2] cursor-pointer"
               >
                 Edit profile
               </button>
             </div>
 
-            <nav aria-label="Account sections" className="rounded-[22px] bg-white p-2 ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)]">
-              <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col">
+            <nav aria-label="Account sections" className="rounded-3xl bg-[#FDF7EE] p-2 border border-[#DFD1BC] shadow-[0_14px_32px_-26px_rgba(13,27,42,0.22)]">
+              <ul className="flex gap-1 overflow-x-auto decorea-h-scroll lg:flex-col">
                 {([
                   { id: 'profile', label: 'Overview', icon: User },
                   { id: 'track-order', label: 'My Orders', icon: Truck, count: ordersCount },
                   { id: 'addresses', label: 'Addresses', icon: MapPin, count: profile?.addresses?.length || 0 },
-                  { id: 'wishlist', label: 'Saved Plants', icon: Heart, count: wishlistIds.length },
+                  { id: 'wishlist', label: 'Saved Pieces', icon: Heart, count: wishlistIds.length },
                   { id: 'settings', label: 'Settings', icon: Key },
                 ] as const).map((t) => (
                   <li key={t.id} className="shrink-0 lg:shrink">
                     <button
+                      type="button"
                       onClick={() => setActiveTab(t.id)}
-                      className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                        activeTab === t.id ? 'bg-[#13301B] text-white' : 'text-[#3F3F3F] hover:bg-[#F6F2EA]'
+                      className={`flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        activeTab === t.id ? 'bg-[#0D1B2A] text-[#FAF0E2]' : 'text-[#3F3830] hover:bg-[#F2E5D2]'
                       }`}
                     >
                       <t.icon className="w-4 h-4" />
                       <span className="flex-1 text-left">{t.label}</span>
                       {'count' in t && t.count > 0 && (
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${activeTab === t.id ? 'bg-white/15 text-white' : 'bg-[#EEF3EC] text-[#2D4A27]'}`}>{t.count}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${activeTab === t.id ? 'bg-white/15 text-[#FAF0E2]' : 'bg-[#F2E5D2] text-[#9C6823]'}`}>
+                          {t.count}
+                        </span>
                       )}
                     </button>
                   </li>
                 ))}
-                <li className="hidden lg:block border-t border-[#F0EBDF] mt-1 pt-1">
+                <li className="hidden lg:block border-t border-[#DFD1BC] mt-1 pt-1">
                   <button
+                    type="button"
                     onClick={promptSignOut}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#B42318] hover:bg-rose-50"
+                    className="flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" /> Sign out
                   </button>
@@ -422,517 +478,571 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
           </aside>
 
           <main className="min-w-0 space-y-6">
-        {/* email not verified yet (email + password accounts) */}
-        {user && !user.emailVerified && user.providerData.some((p) => p.providerId === 'password') && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
-            <span>
-              <i className="fa-solid fa-envelope-circle-check mr-2" aria-hidden="true" />
-              Please verify your email <b>{user.email}</b> - we sent you a link when you signed up.
-            </span>
-            <button
-              type="button"
-              className="shrink-0 font-semibold underline underline-offset-2"
-              onClick={async () => {
-                try {
-                  await resendVerification();
-                  setVerifyMsg('Sent! Check your inbox and spam folder.');
-                } catch {
-                  setVerifyMsg('Please wait a few minutes before asking again.');
-                }
-              }}
-            >
-              {verifyMsg || 'Send the link again'}
-            </button>
-          </div>
-        )}
-        {/* TAB 1: MY PROFILE INFO */}
-        {activeTab === 'profile' && (
-          <div className="bg-white rounded-[22px] ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)] p-5 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#F0EBDF]">
-              <div>
-                <h3 className="font-serif font-bold text-lg text-[#13301B]">Personal Information</h3>
-                <p className="text-xs text-[#5A5A5A] mt-0.5">Your name, email and phone number.</p>
-              </div>
-
-              <button
-                onClick={() => setIsEditingProfile(true)}
-                className="px-5 py-2.5 bg-[#13301B] text-white rounded-full text-xs font-semibold hover:bg-[#1F4A2B] transition-colors"
-              >
-                Edit Info
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-              <div className="p-4 bg-[#F6F2EA] rounded-2xl">
-                <span className="font-bold text-[#6B6B6B] uppercase tracking-wider text-[10px]">Full Display Name</span>
-                <p className="font-bold text-sm text-[#13301B] mt-1">{profile?.displayName || user?.displayName || 'Not specified'}</p>
-              </div>
-
-              <div className="p-4 bg-[#F6F2EA] rounded-2xl">
-                <span className="font-bold text-[#6B6B6B] uppercase tracking-wider text-[10px]">Primary Email</span>
-                <p className="font-bold text-sm text-[#13301B] mt-1">{user?.email || profile?.email}</p>
-              </div>
-
-              <div className="p-4 bg-[#F6F2EA] rounded-2xl">
-                <span className="font-bold text-[#6B6B6B] uppercase tracking-wider text-[10px]">Mobile Phone Number</span>
-                <p className="font-bold text-sm text-[#13301B] mt-1">{profile?.phone || 'Not added yet'}</p>
-              </div>
-
-              <div className="p-4 bg-[#F6F2EA] rounded-2xl">
-                <span className="font-bold text-[#6B6B6B] uppercase tracking-wider text-[10px]">Member Since</span>
-                <p className="font-bold text-sm text-[#13301B] mt-1">
-                  {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : '-'}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB: TRACK ORDER & SHIPMENTS */}
-        {activeTab === 'track-order' && (
-          <div className="space-y-6">
-            <div className="bg-white rounded-[22px] ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)] p-5 sm:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F0EBDF]">
-                <div>
-                  <h3 className="font-serif font-bold text-lg text-[#13301B] flex items-center gap-2">
-                    <Truck className="w-5 h-5 text-[#2D4A27]" />
-                    My Orders &amp; Shipments
-                  </h3>
-                  <p className="text-xs text-[#5A5A5A] mt-0.5">
-                    Monitor real-time dispatch, transit milestones, courier AWB, and doorstep delivery for all your plant orders.
-                  </p>
+            {/* TAB 1: OVERVIEW / PERSONAL INFORMATION */}
+            {activeTab === 'profile' && (
+              <div className="space-y-6">
+                {/* Quick Account Summary Stats */}
+                <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('track-order')}
+                    className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-4 sm:p-5 text-left hover:border-[#9C6823] transition-colors cursor-pointer"
+                  >
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E8170]">Orders</span>
+                    <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#0D1B2A] mt-1">{ordersCount}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('wishlist')}
+                    className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-4 sm:p-5 text-left hover:border-[#9C6823] transition-colors cursor-pointer"
+                  >
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E8170]">Saved</span>
+                    <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#0D1B2A] mt-1">{wishlistIds.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('addresses')}
+                    className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-4 sm:p-5 text-left hover:border-[#9C6823] transition-colors cursor-pointer"
+                  >
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E8170]">Addresses</span>
+                    <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#0D1B2A] mt-1">{profile?.addresses?.length || 0}</span>
+                  </button>
                 </div>
-                {customerOrders.length > 0 && (
-                  <span className="px-3 py-1 bg-[#EBF5EC] border border-[#C5E1C9] text-[#2D6A4F] text-xs font-bold rounded-full self-start sm:self-auto">
-                    {customerOrders.length} Recorded Shipment{customerOrders.length > 1 ? 's' : ''}
-                  </span>
-                )}
-              </div>
 
-              {customerOrders.length === 0 ? (
-                <div className="py-12 sm:py-16 px-4 text-center bg-[#FAF7F1] rounded-2xl border border-[#ECE6DA] space-y-4">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-[#EBF3EB] border border-[#C5E1C9] flex items-center justify-center text-[#2D4A27]">
-                    <PackageOpen className="w-10 h-10 text-[#2D4A27]" />
-                  </div>
-                  <div className="space-y-1.5 max-w-sm mx-auto">
-                    <h4 className="font-serif font-bold text-xl text-[#13301B]">No Orders Yet</h4>
-                    <p className="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed">
-                      Looks like you haven't placed any plant orders yet. Start browsing our curated botanical collection and bring nature to your doorstep.
-                    </p>
-                  </div>
-                  <div className="pt-2">
+                {/* Personal Information Card */}
+                <div className="bg-[#FDF7EE] rounded-3xl border border-[#DFD1BC] shadow-[0_14px_32px_-26px_rgba(13,27,42,0.2)] p-5 sm:p-8 space-y-6">
+                  <div className="flex items-center justify-between pb-4 border-b border-[#DFD1BC]">
+                    <div>
+                      <h3 className="font-serif font-semibold text-xl text-[#0D1B2A]">Personal Information</h3>
+                      <p className="text-xs text-[#6C6052] mt-0.5">Your name, email and phone number.</p>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => navigate('/plants')}
-                      className="px-7 py-3 bg-[#13301B] hover:bg-[#1F4A2B] text-white text-xs sm:text-sm font-semibold rounded-full shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+                      onClick={() => setIsEditingProfile(true)}
+                      className="px-5 py-2.5 bg-[#0D1B2A] text-[#FAF0E2] rounded-xl text-xs font-semibold hover:bg-[#9C6823] transition-colors cursor-pointer"
                     >
-                      <span>Start Browsing</span>
-                      <ArrowRight className="w-4 h-4" />
+                      Edit Info
                     </button>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="p-4 bg-[#F2E5D2] rounded-2xl">
+                      <span className="font-semibold text-[#6C6052] uppercase tracking-[0.14em] text-[10px]">Full Display Name</span>
+                      <p className="font-semibold text-sm text-[#0D1B2A] mt-1">{displayName}</p>
+                    </div>
+                    <div className="p-4 bg-[#F2E5D2] rounded-2xl">
+                      <span className="font-semibold text-[#6C6052] uppercase tracking-[0.14em] text-[10px]">Primary Email</span>
+                      <p className="font-semibold text-sm text-[#0D1B2A] mt-1 truncate">{displayEmail}</p>
+                    </div>
+                    <div className="p-4 bg-[#F2E5D2] rounded-2xl">
+                      <span className="font-semibold text-[#6C6052] uppercase tracking-[0.14em] text-[10px]">Mobile Phone Number</span>
+                      <p className="font-semibold text-sm text-[#0D1B2A] mt-1">{profile?.phone || 'Not added yet'}</p>
+                    </div>
+                    <div className="p-4 bg-[#F2E5D2] rounded-2xl">
+                      <span className="font-semibold text-[#6C6052] uppercase tracking-[0.14em] text-[10px]">Member Since</span>
+                      <p className="font-semibold text-sm text-[#0D1B2A] mt-1">
+                        {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : '—'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <>
-                  {/* Embedded Live Order Tracker Module */}
-                  <OrderTrackingPage embedded={true} initialOrderNumber={selectedOrderToTrack} />
 
-                  {/* If customer has past orders, show order cards with 1-click track button */}
-                  <div className="pt-6 border-t border-[#E8F0E7] space-y-4">
-                    <h4 className="font-bold text-xs uppercase tracking-wider text-[#6B6B6B]">
-                      Your Recent Orders
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {customerOrders.map((ord) => (
-                        <div
-                          key={ord.id}
-                          className="p-4 bg-[#F6F2EA] rounded-2xl flex flex-col justify-between space-y-3 hover:border-[#2D4A27]/40 transition-colors"
+                {/* Quick Actions */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/collections')}
+                    className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-5 flex items-center justify-between hover:border-[#9C6823] transition-colors text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#F2E5D2] text-[#9C6823] flex items-center justify-center">
+                        <ShoppingBag className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm text-[#0D1B2A]">Explore Collections</p>
+                        <p className="text-xs text-[#6C6052]">Browse our curated collection</p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#9C6823]" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('track-order')}
+                    className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-5 flex items-center justify-between hover:border-[#9C6823] transition-colors text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-[#F2E5D2] text-[#9C6823] flex items-center justify-center">
+                        <Truck className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-sm text-[#0D1B2A]">Track Orders</p>
+                        <p className="text-xs text-[#6C6052]">Live status &amp; courier details</p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#9C6823]" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: MY ORDERS & LIVE TRACKING */}
+            {activeTab === 'track-order' && (
+              <div className="space-y-6">
+                <div className="bg-[#FDF7EE] rounded-3xl border border-[#DFD1BC] shadow-[0_14px_32px_-26px_rgba(13,27,42,0.2)] p-5 sm:p-8 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DFD1BC]">
+                    <div>
+                      <h3 className="font-serif font-semibold text-xl text-[#0D1B2A] flex items-center gap-2">
+                        <Truck className="w-5 h-5 text-[#9C6823]" />
+                        My Orders &amp; Shipments
+                      </h3>
+                      <p className="text-xs text-[#6C6052] mt-0.5">
+                        Monitor dispatch, transit milestones, courier AWB, and doorstep delivery for all your DeCorea orders.
+                      </p>
+                    </div>
+                    {customerOrders.length > 0 && (
+                      <span className="px-3 py-1 bg-[#F2E5D2] border border-[#DFD1BC] text-[#9C6823] text-xs font-semibold rounded-full self-start sm:self-auto">
+                        {customerOrders.length} Order{customerOrders.length > 1 ? 's' : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  {customerOrders.length === 0 ? (
+                    <div className="py-12 sm:py-16 px-4 text-center bg-[#FAF0E2] rounded-2xl border border-[#DFD1BC] space-y-4">
+                      <div className="w-20 h-20 mx-auto rounded-full bg-[#F2E5D2] border border-[#DFD1BC] flex items-center justify-center text-[#9C6823]">
+                        <PackageOpen className="w-9 h-9" />
+                      </div>
+                      <div className="space-y-1.5 max-w-sm mx-auto">
+                        <h4 className="font-serif font-semibold text-xl text-[#0D1B2A]">No Orders Yet</h4>
+                        <p className="text-xs sm:text-sm text-[#6C6052] leading-relaxed">
+                          Looks like you haven’t placed any orders yet. Explore our furniture, wall art, lighting, mirrors, and home decor collections.
+                        </p>
+                      </div>
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate('/collections')}
+                          className="px-7 py-3 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center gap-2"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <span className="font-bold text-xs text-[#13301B] block">{ord.orderNumber}</span>
-                              <span className="text-[11px] text-[#7A7A7A]">
-                                {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                              </span>
+                          <span>Start Browsing</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <OrderTrackingPage embedded={true} initialOrderNumber={selectedOrderToTrack} />
+
+                      <div className="pt-6 border-t border-[#DFD1BC] space-y-4">
+                        <h4 className="font-semibold text-xs uppercase tracking-[0.16em] text-[#6C6052]">
+                          Your Recent Orders
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {customerOrders.map((ord) => (
+                            <div
+                              key={ord.id}
+                              className="p-4 bg-[#FAF0E2] rounded-2xl border border-[#DFD1BC] flex flex-col justify-between space-y-3 hover:border-[#9C6823] transition-colors"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <span className="font-semibold text-xs text-[#0D1B2A] block">{ord.orderNumber}</span>
+                                  <span className="text-[11px] text-[#6C6052]">
+                                    {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                  </span>
+                                </div>
+                                <span
+                                  className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                                    ord.orderStatus === 'Delivered'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : ord.orderStatus === 'Shipped' || ord.orderStatus === 'Out for Delivery'
+                                      ? 'bg-sky-100 text-sky-800'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {ord.orderStatus}
+                                </span>
+                              </div>
+
+                              <div className="text-xs text-[#5C5145] space-y-1">
+                                <p className="font-semibold text-[#0D1B2A]">
+                                  ₹{Number(ord.total || 0).toLocaleString('en-IN')} · {(ord.items || []).length} item{(ord.items || []).length === 1 ? '' : 's'}
+                                </p>
+                                <p className="text-[11px] text-[#6C6052] truncate">
+                                  Shipping to: {ord.shippingAddress?.city || '—'}{ord.shippingAddress?.state ? `, ${ord.shippingAddress.state}` : ''}
+                                </p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedOrderToTrack(ord.orderNumber);
+                                  window.scrollTo({ top: 320, behavior: 'smooth' });
+                                }}
+                                className="w-full py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-[11px] font-semibold uppercase tracking-[0.12em] rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Truck className="w-3.5 h-3.5" />
+                                <span>{ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded' ? 'View Cancelled Order' : 'Track Package Live'}</span>
+                              </button>
                             </div>
-                            <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                              ord.orderStatus === 'Delivered'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded'
-                                ? 'bg-rose-100 text-rose-800'
-                                : ord.orderStatus === 'Shipped' || ord.orderStatus === 'Out for Delivery'
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}>
-                              {ord.orderStatus}
-                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: SAVED ADDRESSES */}
+            {activeTab === 'addresses' && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FDF7EE] p-5 rounded-3xl border border-[#DFD1BC]">
+                  <div>
+                    <h3 className="font-serif font-semibold text-xl text-[#0D1B2A]">Saved Delivery Addresses</h3>
+                    <p className="text-xs text-[#6C6052] mt-0.5">Manage your shipping destinations for fast checkout.</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingAddressId(null);
+                      setAddrForm({
+                        fullName: displayName,
+                        phone: profile?.phone || '',
+                        email: displayEmail,
+                        street: '',
+                        landmark: '',
+                        city: '',
+                        state: '',
+                        pincode: '',
+                        isDefault: false,
+                      });
+                      setShowAddressForm(!showAddressForm);
+                    }}
+                    className="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shrink-0 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {showAddressForm ? 'Close Form' : 'Add New Address'}
+                  </button>
+                </div>
+
+                {showAddressForm && (
+                  <form onSubmit={handleSaveAddressForm} className="bg-[#FDF7EE] p-6 sm:p-8 rounded-3xl border border-[#9C6823]/40 space-y-4 animate-fadeIn shadow-md">
+                    <div className="flex items-center justify-between pb-3 border-b border-[#DFD1BC]">
+                      <h4 className="font-serif font-semibold text-lg text-[#0D1B2A]">
+                        {editingAddressId ? 'Edit Shipping Address' : 'Add New Delivery Address'}
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddressForm(false)}
+                        className="text-[#6C6052] hover:text-[#0D1B2A] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">Full Receiver Name *</label>
+                        <input
+                          type="text"
+                          required
+                          value={addrForm.fullName}
+                          onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">Contact Phone Number *</label>
+                        <input
+                          type="tel"
+                          required
+                          value={addrForm.phone}
+                          onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">Street Address / House No. *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="House No, Apartment, Street name"
+                          value={addrForm.street}
+                          onChange={(e) => setAddrForm({ ...addrForm, street: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">Landmark (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="Near metro station, park, etc."
+                          value={addrForm.landmark || ''}
+                          onChange={(e) => setAddrForm({ ...addrForm, landmark: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">Postal Pincode *</label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={6}
+                          inputMode="numeric"
+                          value={addrForm.pincode}
+                          onChange={async (e) => {
+                            const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
+                            setAddrForm((f) => ({ ...f, pincode: pin }));
+                            if (pin.length === 6) {
+                              setPinStatus('loading');
+                              const place = await lookupPincode(pin);
+                              if (place) {
+                                setAddrForm((f) => (f.pincode === pin ? { ...f, city: place.city || f.city, state: place.state || f.state } : f));
+                                setPinStatus('done');
+                              } else setPinStatus('fail');
+                            } else setPinStatus('idle');
+                          }}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                        <p className="mt-1 text-[10px] text-[#6C6052]">
+                          {pinStatus === 'loading' ? 'Finding city and state...' : pinStatus === 'done' ? 'City and state auto-filled.' : pinStatus === 'fail' ? 'Pincode not found — please type city & state.' : 'City and state auto-fill from pincode.'}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">City / District *</label>
+                        <input
+                          type="text"
+                          required
+                          value={addrForm.city}
+                          onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5C5145] uppercase tracking-[0.12em] mb-1">State *</label>
+                        <input
+                          type="text"
+                          required
+                          value={addrForm.state}
+                          onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
+                          className="w-full px-3.5 py-2.5 border border-[#DFD1BC] bg-[#FAF0E2] rounded-xl text-sm focus:border-[#9C6823] outline-none"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2 flex items-center gap-2 pt-1">
+                        <input
+                          type="checkbox"
+                          id="isDefaultAddrCheck"
+                          checked={addrForm.isDefault}
+                          onChange={(e) => setAddrForm({ ...addrForm, isDefault: e.target.checked })}
+                          className="rounded accent-[#0D1B2A]"
+                        />
+                        <label htmlFor="isDefaultAddrCheck" className="text-xs text-[#0D1B2A] font-medium cursor-pointer">
+                          Set as my default shipping address
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 flex justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddressForm(false)}
+                        className="px-4 py-2.5 border border-[#DFD1BC] text-[#0D1B2A] rounded-xl text-xs font-semibold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+                      >
+                        {editingAddressId ? 'Update Address' : 'Save Address'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {!profile?.addresses || profile.addresses.length === 0 ? (
+                  <div className="bg-[#FDF7EE] rounded-3xl p-12 text-center border border-[#DFD1BC]">
+                    <MapPin className="w-10 h-10 text-[#9C6823] mx-auto mb-3" />
+                    <h3 className="font-serif font-semibold text-lg text-[#0D1B2A]">No saved addresses</h3>
+                    <p className="text-xs text-[#6C6052] mt-1">Add your shipping details for faster checkout.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {profile.addresses.map((addr, i) => (
+                      <div
+                        key={addr.id || i}
+                        className={`bg-[#FDF7EE] p-6 rounded-3xl border ${
+                          addr.isDefault ? 'border-[#9C6823] ring-1 ring-[#9C6823]/20 shadow-sm' : 'border-[#DFD1BC]'
+                        } flex flex-col justify-between text-xs space-y-4`}
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-semibold text-[#0D1B2A] text-sm">{addr.fullName}</span>
+                            {addr.isDefault ? (
+                              <span className="text-[10px] font-semibold bg-[#0D1B2A] text-[#FAF0E2] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                Default
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleMakeDefaultAddress(addr.id)}
+                                className="text-[10px] text-[#9C6823] hover:underline font-semibold cursor-pointer"
+                              >
+                                Set as Default
+                              </button>
+                            )}
                           </div>
 
-                          <div className="text-xs text-[#5A5A5A] space-y-1">
-                            <p className="font-medium text-[#1A1A1A]">
-                              ₹{Number(ord.total ?? ord.totalAmount ?? 0).toLocaleString('en-IN')} • {(ord.items || []).length} item{(ord.items || []).length === 1 ? '' : 's'}
-                            </p>
-                            <p className="text-[11px] text-[#7A7A7A] truncate">
-                              Shipping to: {ord.shippingAddress?.city || '-'}, {ord.shippingAddress?.state || ''}
-                            </p>
-                          </div>
+                          <p className="text-[#5C5145] leading-relaxed">{addr.street}</p>
+                          {addr.landmark && <p className="text-[#6C6052] text-[11px]">Landmark: {addr.landmark}</p>}
+                          <p className="text-[#0D1B2A] font-medium mt-0.5">{addr.city}, {addr.state} - {addr.pincode}</p>
+                          <p className="text-[#6C6052] mt-2">
+                            <i className="fa-solid fa-phone mr-1.5 text-[10px] text-[#9C6823]" aria-hidden="true" />
+                            {addr.phone}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#DFD1BC] flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditAddress(addr)}
+                            className="text-[#0D1B2A] hover:text-[#9C6823] flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Edit
+                          </button>
 
                           <button
                             type="button"
-                            onClick={() => {
-                              setSelectedOrderToTrack(ord.orderNumber);
-                              window.scrollTo({ top: 380, behavior: 'smooth' });
-                            }}
-                            className="w-full py-2 bg-[#13301B] hover:bg-[#1F4A2B] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            onClick={() => handleDeleteAddress(addr.id, i)}
+                            className="text-[#8E8170] hover:text-rose-700 flex items-center gap-1 text-xs font-medium cursor-pointer"
                           >
-                            <Truck className="w-3.5 h-3.5" />
-                            <span>{ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded' ? 'View Cancelled Order' : 'Track This Package Live'}</span>
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
                           </button>
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: SAVED ADDRESSES */}
-        {activeTab === 'addresses' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-[22px] ring-1 ring-[#ECE6DA]">
-              <div>
-                <h3 className="font-serif font-bold text-base text-[#13301B]">Saved Delivery Addresses</h3>
-                <p className="text-xs text-[#5A5A5A] mt-0.5">Manage your shipping destinations for 1-click checkout.</p>
+                )}
               </div>
+            )}
 
-              <button
-                onClick={() => {
-                  setEditingAddressId(null);
-                  setAddrForm({
-                    fullName: '',
-                    phone: '',
-                    email: '',
-                    street: '',
-                    landmark: '',
-                    city: '',
-                    state: '',
-                    pincode: '',
-                    isDefault: false,
-                  });
-                  setShowAddressForm(!showAddressForm);
-                }}
-                className="px-4 py-2.5 bg-[#13301B] hover:bg-[#1F4A2B] text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs shrink-0"
-              >
-                <Plus className="w-4 h-4" />
-                {showAddressForm ? 'Close Address Form' : 'Add New Address'}
-              </button>
-            </div>
+            {/* TAB 4: WISHLIST / SAVED PIECES */}
+            {activeTab === 'wishlist' && (
+              <div>
+                {wishlistProducts.length === 0 ? (
+                  <div className="bg-[#FDF7EE] rounded-3xl p-12 text-center border border-[#DFD1BC]">
+                    <Heart className="w-10 h-10 text-[#9C6823] mx-auto mb-3" />
+                    <h3 className="font-serif font-semibold text-xl text-[#0D1B2A]">Your wishlist is empty</h3>
+                    <p className="text-xs text-[#6C6052] mt-1">Tap the heart icon on any piece to save it here for later.</p>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/collections')}
+                      className="mt-5 px-6 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Browse Catalogue &rarr;
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {wishlistProducts.map((p) => (
+                      <ProductCard key={p.id} product={p} navigate={navigate} onQuickView={onQuickView} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
-            {/* Address Form */}
-            {showAddressForm && (
-              <form onSubmit={handleSaveAddressForm} className="bg-white p-6 sm:p-8 rounded-2xl border border-[#C5E1C9] space-y-4 animate-fadeIn shadow-md">
-                <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-                  <h4 className="font-serif font-bold text-sm text-[#13301B]">
-                    {editingAddressId ? 'Edit Shipping Address' : 'Add New Delivery Address'}
-                  </h4>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressForm(false)}
-                    className="text-stone-400 hover:text-stone-700"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+            {/* TAB 5: ACCOUNT SECURITY & SETTINGS */}
+            {activeTab === 'settings' && (
+              <div className="bg-[#FDF7EE] rounded-3xl border border-[#DFD1BC] shadow-[0_14px_32px_-26px_rgba(13,27,42,0.2)] p-5 sm:p-8 space-y-8">
+                <div>
+                  <h3 className="font-serif font-semibold text-xl text-[#0D1B2A] flex items-center gap-2">
+                    <Key className="w-5 h-5 text-[#9C6823]" />
+                    Account Security &amp; Preferences
+                  </h3>
+                  <p className="text-xs text-[#6C6052] mt-1">Manage password recovery and communication preferences.</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="p-5 bg-[#F2E5D2] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">Full Receiver Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={addrForm.fullName}
-                      onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">Contact Phone Number *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={addrForm.phone}
-                      onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">Street Address / House No. *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="House No, Apartment, Street name"
-                      value={addrForm.street}
-                      onChange={(e) => setAddrForm({ ...addrForm, street: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">Landmark (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="Near metro station, park, etc."
-                      value={addrForm.landmark || ''}
-                      onChange={(e) => setAddrForm({ ...addrForm, landmark: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">City / District *</label>
-                    <input
-                      type="text"
-                      required
-                      value={addrForm.city}
-                      onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">State *</label>
-                    <input
-                      type="text"
-                      required
-                      value={addrForm.state}
-                      onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#5A5A5A] uppercase tracking-wider mb-1">Postal Pincode *</label>
-                    <input
-                      type="text"
-                      required
-                      maxLength={6}
-                      inputMode="numeric"
-                      value={addrForm.pincode}
-                      onChange={async (e) => {
-                        const pin = e.target.value.replace(/\D/g, '').slice(0, 6);
-                        setAddrForm((f) => ({ ...f, pincode: pin }));
-                        if (pin.length === 6) {
-                          setPinStatus('loading');
-                          const place = await lookupPincode(pin);
-                          if (place) {
-                            setAddrForm((f) => (f.pincode === pin ? { ...f, city: place.city || f.city, state: place.state || f.state } : f));
-                            setPinStatus('done');
-                          } else setPinStatus('fail');
-                        } else setPinStatus('idle');
-                      }}
-                      className="w-full px-3.5 py-2.5 border border-[#E0D9CB] bg-white rounded-xl text-sm focus:ring-1 focus:ring-[#2D4A27] outline-none"
-                    />
-                    <p className="mt-1 text-[10px] text-[#7A7A7A]">
-                      {pinStatus === 'loading' ? 'Finding city and state...' : pinStatus === 'done' ? 'City and state filled from the pincode.' : pinStatus === 'fail' ? 'Pincode not found - please check it.' : 'City and state fill in automatically.'}
+                    <h4 className="font-semibold text-xs text-[#0D1B2A] uppercase tracking-[0.14em]">Account Password</h4>
+                    <p className="text-xs text-[#6C6052] mt-0.5">
+                      Request password recovery instructions for your registered email address.
                     </p>
                   </div>
 
-                  <div className="sm:col-span-2 flex items-center gap-2 pt-2">
-                    <input
-                      type="checkbox"
-                      id="isDefaultAddrCheck"
-                      checked={addrForm.isDefault}
-                      onChange={(e) => setAddrForm({ ...addrForm, isDefault: e.target.checked })}
-                      className="rounded accent-[#2D4A27]"
-                    />
-                    <label htmlFor="isDefaultAddrCheck" className="text-xs text-[#13301B] font-medium cursor-pointer">
-                      Set as my default primary shipping address
-                    </label>
-                  </div>
-                </div>
-
-                <div className="pt-3 flex justify-end gap-3">
                   <button
                     type="button"
-                    onClick={() => setShowAddressForm(false)}
-                    className="px-4 py-2 border border-stone-300 text-stone-700 rounded-xl text-xs font-semibold"
+                    onClick={handleRequestPasswordReset}
+                    disabled={passwordResetSent}
+                    className="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold shrink-0 transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-6 py-2.5 bg-[#2D4A27] text-white rounded-full text-xs font-semibold shadow-xs"
-                  >
-                    {editingAddressId ? 'Update Address' : 'Save Address'}
+                    {passwordResetSent ? 'Recovery Sent' : 'Reset Password'}
                   </button>
                 </div>
-              </form>
-            )}
 
-            {/* List of Saved Address Cards */}
-            {!profile?.addresses || profile.addresses.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center border border-[#ECE6DA]">
-                <MapPin className="w-12 h-12 text-[#95D5B2] mx-auto mb-3" />
-                <h3 className="font-serif font-bold text-base text-[#13301B]">No saved addresses</h3>
-                <p className="text-xs text-[#5A5A5A] mt-1">Add your shipping details for 1-click checkout experience.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {profile.addresses.map((addr, i) => (
-                  <div
-                    key={addr.id || i}
-                    className={`bg-white p-6 rounded-2xl border ${
-                      addr.isDefault ? 'border-[#2D4A27] ring-1 ring-[#2D4A27]/20 shadow-md' : 'border-[#E2ECE0]'
-                    } flex flex-col justify-between text-xs space-y-4 relative`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold text-[#13301B] text-sm">{addr.fullName}</span>
-                        {addr.isDefault ? (
-                          <span className="text-[10px] font-bold bg-[#2D6A4F] text-white px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                            Default Address
-                          </span>
-                        ) : (
-                          <button
-                            onClick={() => handleMakeDefaultAddress(addr.id)}
-                            className="text-[10px] text-[#2D6A4F] hover:underline font-bold"
-                          >
-                            Set as Default
-                          </button>
-                        )}
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-xs text-[#0D1B2A] uppercase tracking-[0.14em]">Communication Preferences</h4>
+
+                  <label className="p-4 border border-[#DFD1BC] bg-[#FAF0E2] rounded-2xl flex items-center justify-between cursor-pointer">
+                    <div className="flex items-center gap-3">
+                      <Bell className="w-5 h-5 text-[#9C6823]" />
+                      <div>
+                        <p className="text-xs font-semibold text-[#0D1B2A]">Order &amp; Delivery Updates</p>
+                        <p className="text-[11px] text-[#6C6052]">Receive dispatch, tracking, and delivery status notifications.</p>
                       </div>
-
-                      <p className="text-[#5A5A5A] leading-relaxed">{addr.street}</p>
-                      {addr.landmark && <p className="text-[#6B6B6B] text-[11px]">Landmark: {addr.landmark}</p>}
-                      <p className="text-[#5A5A5A] font-medium">{addr.city}, {addr.state} - {addr.pincode}</p>
-                      <p className="text-[#6B6B6B] mt-2"><i className="fa-solid fa-phone mr-1.5 text-[10px]" aria-hidden="true" />{addr.phone}</p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#E8F0E7] flex items-center justify-between">
-                      <button
-                        onClick={() => handleStartEditAddress(addr)}
-                        className="text-[#2D6A4F] hover:text-[#1F341C] flex items-center gap-1 text-xs font-bold"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        Edit Address
-                      </button>
+                    <input
+                      type="checkbox"
+                      checked={whatsappAlerts}
+                      onChange={(e) => {
+                        setWhatsappAlerts(e.target.checked);
+                        try { localStorage.setItem('decorea_pref_whatsapp', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
+                      }}
+                      className="w-4 h-4 accent-[#0D1B2A] cursor-pointer"
+                    />
+                  </label>
 
-                      <button
-                        onClick={() => handleDeleteAddress(addr.id, i)}
-                        className="text-stone-400 hover:text-rose-600 flex items-center gap-1 text-xs font-medium"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Delete
-                      </button>
+                  <label className="p-4 border border-[#DFD1BC] bg-[#FAF0E2] rounded-2xl flex items-center justify-between cursor-pointer">
+                    <div className="flex items-center gap-3">
+                      <Sparkles className="w-5 h-5 text-[#9C6823]" />
+                      <div>
+                        <p className="text-xs font-semibold text-[#0D1B2A]">New Collections &amp; Editorial Notes</p>
+                        <p className="text-[11px] text-[#6C6052]">Early previews of Maison &amp; Heritage seasonal launches.</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+
+                    <input
+                      type="checkbox"
+                      checked={designUpdates}
+                      onChange={(e) => {
+                        setDesignUpdates(e.target.checked);
+                        try { localStorage.setItem('decorea_pref_updates', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
+                      }}
+                      className="w-4 h-4 accent-[#0D1B2A] cursor-pointer"
+                    />
+                  </label>
+                </div>
               </div>
             )}
-          </div>
-        )}
-
-        {/* TAB 3: WISHLIST */}
-        {activeTab === 'wishlist' && (
-          <div>
-            {wishlistProducts.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center border border-[#ECE6DA]">
-                <Heart className="w-12 h-12 text-[#95D5B2] mx-auto mb-3" />
-                <h3 className="font-serif font-bold text-base text-[#13301B]">Your plant wishlist is empty</h3>
-                <p className="text-xs text-[#5A5A5A] mt-1">Tap the heart icon on any live plant or pot to save it here.</p>
-                <button
-                  onClick={() => navigate('/plants')}
-                  className="mt-5 px-6 py-2.5 bg-[#2D4A27] text-white rounded-full text-xs font-semibold"
-                >
-                  Browse Catalogue &rarr;
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {wishlistProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} navigate={navigate} onQuickView={onQuickView} />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* TAB 4: ACCOUNT SECURITY & SETTINGS */}
-        {activeTab === 'settings' && (
-          <div className="bg-white rounded-[22px] ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)] p-5 sm:p-8 space-y-8">
-            <div>
-              <h3 className="font-serif font-bold text-lg text-[#13301B] flex items-center gap-2">
-                <Key className="w-5 h-5 text-[#2D4A27]" />
-                Account Security & Preferences
-              </h3>
-              <p className="text-xs text-[#5A5A5A] mt-1">Manage password resets, notifications, and store settings.</p>
-            </div>
-
-            {/* Password Reset Section */}
-            <div className="p-5 bg-[#F6F2EA] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="font-bold text-xs text-[#13301B] uppercase tracking-wider">Account Password</h4>
-                <p className="text-xs text-[#5A5A5A] mt-0.5">
-                  Request a secure password reset link to be sent to your registered email address.
-                </p>
-              </div>
-
-              <button
-                onClick={handleRequestPasswordReset}
-                disabled={passwordResetSent}
-                className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-              >
-                {passwordResetSent ? 'Reset Email Sent' : 'Send Password Reset Email'}
-              </button>
-            </div>
-
-            {/* Notifications Preferences */}
-            <div className="space-y-4">
-              <h4 className="font-bold text-xs text-[#13301B] uppercase tracking-wider">Communication Preferences</h4>
-
-              <div className="p-4 border border-[#ECE6DA] rounded-xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Bell className="w-5 h-5 text-[#2D6A4F]" />
-                  <div>
-                    <p className="text-xs font-bold text-[#13301B]">WhatsApp Order & Delivery Tracking Alerts</p>
-                    <p className="text-[11px] text-[#6B6B6B]">Receive instant delivery notifications on your phone.</p>
-                  </div>
-                </div>
-
-                <input
-                  type="checkbox"
-                  checked={whatsappAlerts}
-                  onChange={(e) => setWhatsappAlerts(e.target.checked)}
-                  className="w-4 h-4 accent-[#2D4A27] cursor-pointer"
-                />
-              </div>
-
-              <div className="p-4 border border-[#ECE6DA] rounded-xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Sparkles className="w-5 h-5 text-[#2D6A4F]" />
-                  <div>
-                    <p className="text-xs font-bold text-[#13301B]">Seasonal Plant Care Reminders & Guides</p>
-                    <p className="text-[11px] text-[#6B6B6B]">Get monthly watering & organic fertilizing tips.</p>
-                  </div>
-                </div>
-
-                <input
-                  type="checkbox"
-                  checked={careReminders}
-                  onChange={(e) => setCareReminders(e.target.checked)}
-                  className="w-4 h-4 accent-[#2D4A27] cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-        )}
 
             <button
+              type="button"
               onClick={promptSignOut}
-              className="lg:hidden flex w-full items-center justify-center gap-2 rounded-full border border-[#E3D4D4] bg-white py-3 text-sm font-semibold text-[#B42318]"
+              className="lg:hidden flex w-full items-center justify-center gap-2 rounded-xl border border-[#DFD1BC] bg-[#FDF7EE] py-3 text-sm font-semibold text-rose-700 cursor-pointer"
             >
               <LogOut className="w-4 h-4" /> Sign out
             </button>

@@ -24,7 +24,7 @@ export const AboutUsPage: React.FC = () => {
   const title = c.aboutTitle || 'Cultivating Calm in Indian Living Spaces';
   const subtitle =
     c.aboutSubtitle ||
-    'Buddy4Plant is a Lucknow nursery and landscaping company growing healthy plants and green spaces for homes, offices and campuses.';
+    'DeCorea is a Lucknow nursery and landscaping company growing healthy plants and green spaces for homes, offices and campuses.';
   const storyHeading = c.aboutStoryHeading || 'From Our Nursery to Your Space';
   const story =
     c.aboutStoryContent ||
@@ -199,7 +199,7 @@ export const PlantDoctorPage: React.FC = () => {
 export const ContactUsPage: React.FC = () => {
   const { settings } = useStoreSettings();
   const wa = (settings.whatsappSupportNumber || settings.contactPhone || '918004881668').replace(/\D/g, '');
-  const email = settings.contactEmail || 'contactus@buddy4plant.in';
+  const email = settings.contactEmail || 'concierge@decorea.in';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -210,7 +210,7 @@ export const ContactUsPage: React.FC = () => {
 
   const handleSendWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Hi Buddy4Plant Team, my name is ${formData.name || 'a customer'}.\n\nTopic: ${formData.topic}\nPhone: ${formData.phone || 'N/A'}\nMessage: ${formData.message}`;
+    const text = `Hi DeCorea Team, my name is ${formData.name || 'a customer'}.\n\nTopic: ${formData.topic}\nPhone: ${formData.phone || 'N/A'}\nMessage: ${formData.message}`;
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -274,7 +274,7 @@ export const ContactUsPage: React.FC = () => {
             </div>
             <div className="pt-4 border-t border-[#EFE8DD] space-y-3">
               <a
-                href={`https://wa.me/${wa}?text=Hi%20Buddy4Plant%20Team,%20I%20would%20like%20assistance`}
+                href={`https://wa.me/${wa}?text=Hi%20DeCorea%20Team,%20I%20would%20like%20assistance`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full pill-btn-dark py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
@@ -511,7 +511,7 @@ export const ReviewsPage: React.FC<{ navigate?: (path: string) => void }> = ({ n
             Customer Reviews
           </h1>
           <p className="text-xs sm:text-[15px] text-[#5C554B] mt-3">
-            Real reviews and photo feedback from plant lovers across India whose spaces have blossomed with buddy4plant.
+            Real reviews and photo feedback from plant lovers across India whose spaces have blossomed with decorea.
           </p>
         </div>
 
@@ -636,9 +636,9 @@ export const CareGuidePage: React.FC<{ navigate?: (path: string) => void }> = ({
 
 export const TermsAndConditionsPage: React.FC<{ navigate?: (path: string) => void }> = ({ navigate }) => {
   const { settings } = useStoreSettings();
-  const email = settings.contactEmail || 'contactus@buddy4plant.in';
+  const email = settings.contactEmail || 'concierge@decorea.in';
   const phone = settings.contactPhone || '+91 80048 81668';
-  const address = settings.storeAddress || 'Buddy4Plant Nursery, Lucknow, Uttar Pradesh, India';
+  const address = settings.storeAddress || 'DeCorea Nursery, Lucknow, Uttar Pradesh, India';
 
   return (
     <div className="bg-[#FAF5EE] min-h-screen py-12 font-sans text-[#182018]">
@@ -659,7 +659,7 @@ export const TermsAndConditionsPage: React.FC<{ navigate?: (path: string) => voi
           <div>
             <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#141C14] mb-3">1. Agreement to Terms</h2>
             <p>
-              Welcome to Buddy4Plant (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). These Terms &amp; Conditions govern your access to and use of our website, living plants catalog, gardening services, and online checkout portal. By accessing our platform or placing an order, you agree to be bound by these terms.
+              Welcome to DeCorea (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). These Terms &amp; Conditions govern your access to and use of our website, living plants catalog, gardening services, and online checkout portal. By accessing our platform or placing an order, you agree to be bound by these terms.
             </p>
           </div>
 
@@ -694,7 +694,7 @@ export const TermsAndConditionsPage: React.FC<{ navigate?: (path: string) => voi
           <div className="pt-6 border-t border-[#EFE8DD]">
             <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#141C14] mb-3">6. Intellectual Property &amp; Brand Rights</h2>
             <p>
-              All proprietary botanical imagery, text, brand marks, logos, care guides, and design layouts are the exclusive property of Buddy4Plant. Unauthorized commercial reproduction or harvesting of site assets is strictly prohibited.
+              All proprietary botanical imagery, text, brand marks, logos, care guides, and design layouts are the exclusive property of DeCorea. Unauthorized commercial reproduction or harvesting of site assets is strictly prohibited.
             </p>
           </div>
 
@@ -708,7 +708,7 @@ export const TermsAndConditionsPage: React.FC<{ navigate?: (path: string) => voi
           <div className="pt-6 border-t border-[#EFE8DD] bg-[#FAF5EE] p-5 rounded-2xl border border-[#E8DFD3]">
             <h3 className="font-editorial font-bold text-base text-[#141C14] mb-2">Merchant Contact Information</h3>
             <p className="text-xs text-[#5C554B]">
-              <strong>Entity Name:</strong> Buddy4Plant Botanical Nursery<br />
+              <strong>Entity Name:</strong> DeCorea Botanical Nursery<br />
               <strong>Operating Address:</strong> {address}<br />
               <strong>Support Email:</strong> <a href={`mailto:${email}`} className="text-[#1A3824] underline">{email}</a><br />
               <strong>WhatsApp:</strong> <a href={`https://wa.me/${phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="text-[#1A3824] underline">Chat with us</a>
@@ -722,8 +722,8 @@ export const TermsAndConditionsPage: React.FC<{ navigate?: (path: string) => voi
 
 export const PrivacyPolicyPage: React.FC<{ navigate?: (path: string) => void }> = ({ navigate }) => {
   const { settings } = useStoreSettings();
-  const email = settings.contactEmail || 'contactus@buddy4plant.in';
-  const address = settings.storeAddress || 'Buddy4Plant Nursery, Lucknow, Uttar Pradesh, India';
+  const email = settings.contactEmail || 'concierge@decorea.in';
+  const address = settings.storeAddress || 'DeCorea Nursery, Lucknow, Uttar Pradesh, India';
 
   return (
     <div className="bg-[#FAF5EE] min-h-screen py-12 font-sans text-[#182018]">
@@ -770,7 +770,7 @@ export const PrivacyPolicyPage: React.FC<{ navigate?: (path: string) => void }> 
           <div className="pt-6 border-t border-[#EFE8DD]">
             <h2 className="font-editorial font-bold text-lg sm:text-xl text-[#141C14] mb-3">3. Payment Gateway Security (PCI-DSS Compliance)</h2>
             <p>
-              All online card payments and UPI transactions are processed through our payment partner Razorpay. Buddy4Plant does NOT store, log, or have access to your full credit/debit card numbers, CVVs, or bank PINs.
+              All online card payments and UPI transactions are processed through our payment partner Razorpay. DeCorea does NOT store, log, or have access to your full credit/debit card numbers, CVVs, or bank PINs.
             </p>
           </div>
 
@@ -791,7 +791,7 @@ export const PrivacyPolicyPage: React.FC<{ navigate?: (path: string) => void }> 
           <div className="pt-6 border-t border-[#EFE8DD] bg-[#FAF5EE] p-5 rounded-2xl border border-[#E8DFD3]">
             <h3 className="font-editorial font-bold text-base text-[#141C14] mb-2">Grievance &amp; Privacy Officer</h3>
             <p className="text-xs text-[#5C554B]">
-              <strong>Buddy4Plant Data Protection Team</strong><br />
+              <strong>DeCorea Data Protection Team</strong><br />
               {address}<br />
               Email: <a href={`mailto:${email}`} className="text-[#1A3824] underline">{email}</a>
             </p>
@@ -804,7 +804,7 @@ export const PrivacyPolicyPage: React.FC<{ navigate?: (path: string) => void }> 
 
 export const RefundPolicyPage: React.FC<{ navigate?: (path: string) => void }> = ({ navigate }) => {
   const { settings } = useStoreSettings();
-  const email = settings.contactEmail || 'contactus@buddy4plant.in';
+  const email = settings.contactEmail || 'concierge@decorea.in';
   const phone = settings.contactPhone || '+91 80048 81668';
 
   return (
@@ -888,7 +888,7 @@ export const ShippingPolicyPage: React.FC<{ navigate?: (path: string) => void }>
             Shipping &amp; Delivery Policy
           </h1>
           <p className="text-xs sm:text-[15px] text-[#5C554B] mt-3">
-            Every buddy4plant order is dispatched in moisture-lock eco packaging designed to withstand up to 7 days of transit.
+            Every decorea order is dispatched in moisture-lock eco packaging designed to withstand up to 7 days of transit.
           </p>
         </div>
 
@@ -909,7 +909,7 @@ export const ShippingPolicyPage: React.FC<{ navigate?: (path: string) => void }>
               Zero-Risk Transit Guarantee
             </h2>
             <p>
-              If your plant arrives damaged, snapped, or excessively wilted during transit, send a photo to our WhatsApp Helpline (+91 80048 81668) or email contactus@buddy4plant.in within 7 days of delivery. We will immediately dispatch a fresh replacement plant free of cost—no questions asked!
+              If your plant arrives damaged, snapped, or excessively wilted during transit, send a photo to our WhatsApp Helpline (+91 80048 81668) or email concierge@decorea.in within 7 days of delivery. We will immediately dispatch a fresh replacement plant free of cost—no questions asked!
             </p>
           </div>
 

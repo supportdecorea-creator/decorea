@@ -1,72 +1,14 @@
-import React from 'react';
-import { useStoreSettings } from '../../context/StoreSettingsContext';
+import React, { useState } from 'react';
+import { useCurrency, CURRENCIES, CurrencyCode } from '../../context/CurrencyContext';
+import { DeCoreaFooterArt } from './DeCoreaFooterArt';
 
 interface FooterProps {
   navigate: (path: string) => void;
 }
 
-type LinkItem = { label: string; path: string };
-
-const COLUMNS: { title: string; links: LinkItem[] }[] = [
-  {
-    title: 'Shop',
-    links: [
-      { label: 'All Plants', path: '/plants' },
-      { label: 'Indoor Plants', path: '/plants/indoor-plants' },
-      { label: 'Pots & Planters', path: '/plants/pots-planters' },
-      { label: 'Plant Care & Soil', path: '/plants/plant-care' },
-      { label: 'Gifting Plants', path: '/gifting' },
-    ],
-  },
-  {
-    title: 'Services & Care',
-    links: [
-      { label: 'Gardening Services', path: '/garden-services' },
-      { label: 'Landscaping Projects', path: '/projects' },
-      { label: 'Plant Care Blog', path: '/blog' },
-      { label: 'Customer Reviews', path: '/reviews' },
-    ],
-  },
-  {
-    title: 'Legal & Policies',
-    links: [
-      { label: 'Privacy Policy', path: '/privacy-policy' },
-      { label: 'Terms & Conditions', path: '/terms-and-conditions' },
-      { label: 'Refund & Cancellation', path: '/refund-policy' },
-      { label: 'Shipping & Delivery', path: '/shipping-policy' },
-      { label: 'About Us', path: '/about' },
-    ],
-  },
-];
-
 export const Footer: React.FC<FooterProps> = ({ navigate }) => {
-  const { settings } = useStoreSettings();
-  const phone = settings.contactPhone || settings.whatsappSupportNumber || '+91 80048 81668';
-  const wa = (settings.whatsappSupportNumber || phone).replace(/\D/g, '') || '918004881668';
-  const email = settings.contactEmail || 'contactus@buddy4plant.in';
-  const address = settings.storeAddress || 'Buddy4Plant Nursery, Lucknow, Uttar Pradesh, India';
-
-  // Social & contact channels with reliable fallbacks
-  const socials = [
-    {
-      key: 'instagram',
-      icon: 'fa-brands fa-instagram',
-      label: 'Instagram',
-      url: 'https://www.instagram.com/buddy4plant',
-    },
-    {
-      key: 'whatsapp-channel',
-      icon: 'fa-brands fa-whatsapp',
-      label: 'WhatsApp Channel',
-      url: 'https://whatsapp.com/channel/0029VaPulYg7IUYYvXmx4w0L',
-    },
-    {
-      key: 'mail',
-      icon: 'fa-regular fa-envelope',
-      label: 'Email Us',
-      url: `mailto:${email}`,
-    },
-  ];
+  const { currency, setCurrency } = useCurrency();
+  const [cityQuery, setCityQuery] = useState('');
 
   const go = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,164 +16,162 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  return (
-    <>
-    {/* help band, half over the page and half over the footer */}
-    <div className="b4p-fixed-theme relative bg-[linear-gradient(to_bottom,transparent_50%,#13301B_50%)] px-4 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-7xl rounded-3xl bg-[#3E9F5B] px-6 py-10 sm:py-12 text-center">
-        <p className="font-serif text-[1.65rem] sm:text-4xl font-bold leading-tight text-[#0E2716]">
-          Want to turn your garden or balcony
-          <br className="hidden sm:block" /> into a green escape?
-        </p>
-        <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-[#123A20]">
-          Tell us about your space - we&apos;ll pick the plants, pots and design that fit it.
-        </p>
-        <a
-          href={`https://wa.me/${wa}?text=${encodeURIComponent('Hi Buddy4Plant, I want to decorate my garden / balcony')}`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#13301B] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0C2213]"
-        >
-          <i className="fa-brands fa-whatsapp" aria-hidden="true" /> Chat with us
-        </a>
-      </div>
-    </div>
-    <footer className="b4p-fixed-theme relative overflow-hidden bg-[#13301B] text-[#D5E2D0]">
-      <div className="mx-auto max-w-7xl px-5 pt-14 pb-12 sm:px-8 sm:pt-16 lg:px-10 lg:pt-20 lg:pb-16">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-4">
-            <a href="/" onClick={go('/')} className="inline-flex items-center gap-4">
-              <span className="rounded-[22px] bg-[#F4EFE3] p-2.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)]">
-                <img src="/logo.png" alt="" className="h-16 sm:h-20 w-auto object-contain" />
-              </span>
-              <span>
-                <span className="block font-serif text-3xl sm:text-4xl font-semibold leading-none text-white">buddy4plant</span>
-                <span className="mt-2 block text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#9CCB8F]">Nursery &amp; Landscaping</span>
-              </span>
-            </a>
-            <p className="mt-7 max-w-md text-base leading-relaxed text-[#B9CBB3]">
-              A Lucknow nursery and landscaping company - healthy living plants, pots, organic nutrition, and turnkey garden landscaping across Uttar Pradesh and Delhi.
-            </p>
+  const handleLocator = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate('/store-locator');
+  };
 
-            {/* Social & Contact Icons in a single line */}
-            <div className="mt-8 flex items-center gap-3">
-              {socials.map((x) => (
-                <a
-                  key={x.key}
-                  href={x.url}
-                  target={x.url.startsWith('mailto:') ? undefined : '_blank'}
-                  rel="noreferrer"
-                  aria-label={x.label}
-                  title={x.label}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-base text-white transition-all hover:bg-white hover:text-[#13301B] hover:scale-105"
+  const countryLabel: Record<CurrencyCode, string> = {
+    INR: 'India',
+    USD: 'United States',
+    GBP: 'United Kingdom',
+    EUR: 'Europe',
+  };
+
+  return (
+    <footer className="relative bg-[#0D1B2A] text-[#FAF0E2] overflow-hidden border-t border-[#9C6823]/40">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Col 1 */}
+          <div className="lg:col-span-3 space-y-6">
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">
+                Find Us On
+              </h4>
+              <div className="flex items-center gap-4 text-[#FAF0E2]/85">
+                {[
+                  ['https://facebook.com', 'fa-brands fa-facebook-f', 'Facebook'],
+                  ['https://instagram.com', 'fa-brands fa-instagram', 'Instagram'],
+                  ['https://pinterest.com', 'fa-brands fa-pinterest-p', 'Pinterest'],
+                  ['https://youtube.com', 'fa-brands fa-youtube', 'YouTube'],
+                ].map(([href, icon, label]) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={label}
+                    className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:border-[#C49652] hover:bg-[#9C6823] hover:text-white transition-all duration-300"
+                  >
+                    <i className={`${icon} text-xs`} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 text-xs text-[#FAF0E2]/90">
+              <i className="fa-solid fa-globe text-[#C49652]" aria-hidden="true" />
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                aria-label="Select region and currency"
+                className="bg-transparent text-[#FAF0E2] text-xs focus:outline-none cursor-pointer pr-1"
+              >
+                {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
+                  <option key={code} value={code} className="text-[#0D1B2A] bg-[#FAF0E2]">
+                    {countryLabel[code]} ({CURRENCIES[code].symbol})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-3">
+                Showroom Locator
+              </h4>
+              <form onSubmit={handleLocator} className="flex items-center bg-[#FAF0E2] text-[#0D1B2A] max-w-[260px] transition-shadow focus-within:shadow-[0_0_0_2px_#9C6823]">
+                <span className="pl-3.5 text-[#9C6823]">
+                  <i className="fa-solid fa-location-dot text-xs" aria-hidden="true" />
+                </span>
+                <input
+                  type="text"
+                  value={cityQuery}
+                  onChange={(e) => setCityQuery(e.target.value)}
+                  placeholder="City, Country"
+                  className="w-full h-11 px-2.5 text-xs text-[#0D1B2A] placeholder-[#7C6F5E] bg-transparent focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Find showroom"
+                  className="px-3.5 h-11 text-[#0D1B2A] hover:text-[#9C6823] transition-colors cursor-pointer"
                 >
-                  <i className={x.icon} aria-hidden="true" />
-                </a>
-              ))}
+                  <i className="fa-solid fa-chevron-right text-xs" aria-hidden="true" />
+                </button>
+              </form>
             </div>
           </div>
 
-          {/* Link columns */}
-          <nav className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-5" aria-label="Footer Navigation">
-            {COLUMNS.map((col) => (
-              <div key={col.title}>
-                <h4 className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#9CCB8F]">{col.title}</h4>
-                <ul className="space-y-3.5">
-                  {col.links.map((l) => (
-                    <li key={l.path}>
-                      <a href={l.path} onClick={go(l.path)} className="text-sm sm:text-base text-[#D5E2D0] transition-colors hover:text-white">
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
+          <div className="lg:col-span-2">
+            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">About Us</h4>
+            <ul className="space-y-3 text-[13px] text-[#FAF0E2]/80">
+              <li><a href="/about" onClick={go('/about')} className="hover:text-[#E5CAA0] transition-colors">Our Story</a></li>
+              <li><a href="/projects" onClick={go('/projects')} className="hover:text-[#E5CAA0] transition-colors">Interior Projects</a></li>
+              <li><a href="/blog" onClick={go('/blog')} className="hover:text-[#E5CAA0] transition-colors">The Journal</a></li>
+              <li><a href="/contact" onClick={go('/contact')} className="hover:text-[#E5CAA0] transition-colors">Careers</a></li>
+            </ul>
+          </div>
 
-          {/* Contact */}
+          <div className="lg:col-span-2">
+            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">Collections</h4>
+            <ul className="space-y-3 text-[13px] text-[#FAF0E2]/80">
+              <li><a href="/collections/home-decor" onClick={go('/collections/home-decor')} className="hover:text-[#E5CAA0] transition-colors">Home Decor</a></li>
+              <li><a href="/collections/wall-art" onClick={go('/collections/wall-art')} className="hover:text-[#E5CAA0] transition-colors">Wall Art &amp; Mirrors</a></li>
+              <li><a href="/collections/genz-edit" onClick={go('/collections/genz-edit')} className="hover:text-[#E5CAA0] transition-colors">Gen-Z Edit</a></li>
+              <li><a href="/gifting" onClick={go('/gifting')} className="hover:text-[#E5CAA0] transition-colors">Bespoke Gifting</a></li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2">
+            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">Help</h4>
+            <ul className="space-y-3 text-[13px] text-[#FAF0E2]/80">
+              <li><a href="/shipping-policy" onClick={go('/shipping-policy')} className="hover:text-[#E5CAA0] transition-colors">Shipping &amp; Payment</a></li>
+              <li><a href="/track-order" onClick={go('/track-order')} className="hover:text-[#E5CAA0] transition-colors">Track Order</a></li>
+              <li><a href="/refund-policy" onClick={go('/refund-policy')} className="hover:text-[#E5CAA0] transition-colors">Returns &amp; Exchanges</a></li>
+              <li><a href="/terms-and-conditions" onClick={go('/terms-and-conditions')} className="hover:text-[#E5CAA0] transition-colors">Terms of Use</a></li>
+              <li><a href="/privacy-policy" onClick={go('/privacy-policy')} className="hover:text-[#E5CAA0] transition-colors">Privacy Policy</a></li>
+            </ul>
+          </div>
+
           <div className="lg:col-span-3">
-            <h4 className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#9CCB8F]">Get in touch</h4>
-            <ul className="space-y-4 text-sm sm:text-base">
-              {wa && (
-                <li>
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="flex items-start gap-3.5 transition-colors hover:text-white">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#9CCB8F]">
-                      <i className="fa-brands fa-whatsapp text-base" aria-hidden="true" />
-                    </span>
-                    <span className="pt-1.5">Chat on WhatsApp</span>
-                  </a>
-                </li>
-              )}
-              {email && (
-                <li>
-                  <a href={`mailto:${email}`} className="flex items-start gap-3.5 break-all transition-colors hover:text-white">
-                    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#9CCB8F]">
-                      <i className="fa-regular fa-envelope text-sm" aria-hidden="true" />
-                    </span>
-                    <span className="pt-1.5">{email}</span>
-                  </a>
-                </li>
-              )}
+            <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">Connect</h4>
+            <ul className="space-y-3 text-[13px] text-[#FAF0E2]/80">
               <li>
-                <a href="/store-locator" onClick={go('/store-locator')} className="flex items-start gap-3.5 transition-colors hover:text-white">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#9CCB8F]">
-                    <i className="fa-solid fa-location-dot text-sm" aria-hidden="true" />
-                  </span>
-                  <span className="whitespace-pre-line pt-1.5">{address}</span>
+                <a href="mailto:concierge@decorea.in" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
+                  <i className="fa-regular fa-envelope text-[#C49652]" aria-hidden="true" />
+                  <span>concierge@decorea.in</span>
                 </a>
               </li>
-              {settings.storeHours && (
-                <li className="flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#9CCB8F]">
-                    <i className="fa-regular fa-clock text-sm" aria-hidden="true" />
-                  </span>
-                  <span className="whitespace-pre-line pt-1.5">{settings.storeHours}</span>
-                </li>
-              )}
+              <li>
+                <a href="https://wa.me/919800012345" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
+                  <i className="fa-brands fa-whatsapp text-[#C49652]" aria-hidden="true" />
+                  <span>+91 98000 12345</span>
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-2.5 text-[#FAF0E2]/70">
+                <i className="fa-solid fa-phone text-[#C49652] text-xs" aria-hidden="true" />
+                <span>+91 11 4567 8900 / 8901</span>
+              </li>
+              <li className="text-[#FAF0E2]/65 pt-1 text-xs flex items-start gap-2.5">
+                <i className="fa-regular fa-clock text-[#C49652] mt-0.5" aria-hidden="true" />
+                <span>Monday – Saturday<br />10:00 am – 7:00 pm IST</span>
+              </li>
             </ul>
           </div>
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="relative bg-[#0C2213]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-7 pb-28 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:pb-7">
-          <p className="text-sm text-[#A9BFA3]">
-            &copy; {new Date().getFullYear()} Buddy4Plant, Lucknow. All rights reserved.
-          </p>
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
-            {[
-              { label: 'Privacy Policy', path: '/privacy-policy' },
-              { label: 'Terms & Conditions', path: '/terms-and-conditions' },
-              { label: 'Refund Policy', path: '/refund-policy' },
-              { label: 'Shipping & Delivery', path: '/shipping-policy' },
-              { label: 'Contact Us', path: '/contact' },
-              { label: 'Locate Store', path: '/store-locator' },
-              { label: 'Track Order', path: '/track-order' },
-            ].map((l) => (
-              <li key={l.path}>
-                <a href={l.path} onClick={go(l.path)} className="text-[#D5E2D0] transition-colors hover:text-white">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              aria-label="Back to top"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4EFE3] text-[#13301B] transition-transform hover:-translate-y-0.5 cursor-pointer"
-            >
-              <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-            </button>
-          </div>
+      <DeCoreaFooterArt />
+
+      <div className="border-t border-[#9C6823]/30 bg-[#070D15] py-3">
+        <div className="flex items-center justify-center gap-6 text-[9.5px] sm:text-[10px] tracking-[0.26em] uppercase text-[#E5CAA0]/85 px-4">
+          <span>Est. 2026</span>
+          <i className="fa-solid fa-diamond text-[5px] text-[#9C6823]" aria-hidden="true" />
+          <span>DeCorea Maison &amp; Atelier</span>
+          <i className="fa-solid fa-diamond text-[5px] text-[#9C6823] hidden sm:inline" aria-hidden="true" />
+          <span className="hidden sm:inline">&copy; {new Date().getFullYear()} All Rights Reserved</span>
         </div>
       </div>
     </footer>
-    </>
   );
 };
 

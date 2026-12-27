@@ -42,8 +42,8 @@ export function calculateLuminance(hexOrColor?: string): number {
  */
 export function storefrontBackground(saved?: string): string {
   const v = (saved || '').trim();
-  if (!v || !v.startsWith('#')) return '#FAF5EE';
-  return calculateLuminance(v) >= 200 ? v : '#FAF5EE';
+  if (!v || !v.startsWith('#')) return '#FAF0E2';
+  return calculateLuminance(v) >= 200 ? v : '#FAF0E2';
 }
 
 export function getAutoTextColor(backgroundColor?: string): string {
@@ -140,7 +140,7 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         getHomepageCMS(),
       ]);
       // Old placeholder / previous addresses -> current inbox
-      if (!s.contactEmail || /@buddy4plant\.com$/i.test(s.contactEmail) || /^buddy4plant@gmail\.com$/i.test(s.contactEmail)) s = { ...s, contactEmail: 'contactus@buddy4plant.in' };
+      if (!s.contactEmail || /@decorea\./i.test(s.contactEmail) || /^decorea@gmail\.com$/i.test(s.contactEmail)) s = { ...s, contactEmail: 'concierge@decorea.in' };
       setSettings(s);
       setPaymentSettings(p);
       setHomepageCMS(h);

@@ -1,10 +1,10 @@
 import { Product } from '../types';
 
-/** Buddy4Plant pot photo (public/editorial). Used for the Buddy4Plant pot product. */
-export const BUDDY4PLANT_POT_IMAGE = '/editorial/buddy4plant-pot.jpg';
+/** DeCorea pot photo (public/editorial). Used for the DeCorea pot product. */
+export const DECOREA_POT_IMAGE = '/editorial/decorea-pot.jpg';
 
 /**
- * Store catalogue: all indoor plants + the Buddy4Plant plastic pot.
+ * Store catalogue: all indoor plants + the DeCorea plastic pot.
  * Descriptions are written simply for Indian customers.
  * Extra menus (XL, Low Light, Hanging, Bundles, Shop by Location) come from `tags`.
  * Images are royalty-free placeholders - replace them with your own photos in the admin panel.
@@ -6599,9 +6599,9 @@ export const PLANT_CATALOGUE: Product[] = [
     },
   },
   {
-    id: 'b4p-buddy4plant-square-plastic-pot-white',
-    name: 'Buddy4Plant Square Table Pot - White',
-    slug: 'buddy4plant-square-plastic-pot-white',
+    id: 'b4p-decorea-square-plastic-pot-white',
+    name: 'DeCorea Square Table Pot - White',
+    slug: 'decorea-square-plastic-pot-white',
     shortDescription: 'Our signature white square table pot - light, strong and with drainage holes.',
     description: 'The same clean white square pot our plants come in. Made of sturdy, UV-resistant plastic that does not crack in Indian summers. It has drainage holes at the bottom so roots stay healthy. Light enough to move around, neat enough for any desk, shelf or balcony.',
     price: 149,
@@ -6610,7 +6610,7 @@ export const PLANT_CATALOGUE: Product[] = [
     sku: 'B4P-POT-SQ-WHT',
     category: 'plastic-pots',
     subCategory: 'Plastic Pots',
-    images: ['/editorial/b4p-square-table-pot-1.jpg', BUDDY4PLANT_POT_IMAGE],
+    images: ['/editorial/b4p-square-table-pot-1.jpg', DECOREA_POT_IMAGE],
     rating: 4.7,
     reviewCount: 38,
     plantType: 'Pots & Planters',
@@ -6632,12 +6632,12 @@ export const PLANT_CATALOGUE: Product[] = [
     bestseller: true,
     newArrival: true,
     active: true,
-    tags: ['pots-planters', 'plastic-pots', 'buddy4plant-pot', 'table-pot'],
+    tags: ['pots-planters', 'plastic-pots', 'decorea-pot', 'table-pot'],
   },
   {
-    id: 'b4p-buddy4plant-side-self-watering-planter',
-    name: 'Buddy4Plant Side Self-Watering Planter',
-    slug: 'buddy4plant-side-self-watering-planter',
+    id: 'b4p-decorea-side-self-watering-planter',
+    name: 'DeCorea Side Self-Watering Planter',
+    slug: 'decorea-side-self-watering-planter',
     shortDescription: 'Two-part self-watering planter with a slanted top pot and a water reservoir below.',
     description: 'Our Side Self-Watering Planter has a tilted inner pot that sits in a white water reservoir. Fill the reservoir and the soil soaks up water as it needs it, so you water less often and roots never sit in water. Compact and light weight, durable plastic, large soil capacity and an ergonomic slanted design that looks great on desks, shelves and windows. Perfect for jade, money plant, succulents and small indoor plants.',
     price: 149,
@@ -6664,12 +6664,12 @@ export const PLANT_CATALOGUE: Product[] = [
     bestseller: false,
     newArrival: true,
     active: true,
-    tags: ['pots-planters', 'plastic-pots', 'buddy4plant-pot', 'self-watering'],
+    tags: ['pots-planters', 'plastic-pots', 'decorea-pot', 'self-watering'],
   },
   {
-    id: 'b4p-buddy4plant-ambience-pot-6-inch',
-    name: 'Buddy4Plant Ambience Pot - 6 inch',
-    slug: 'buddy4plant-ambience-pot-6-inch',
+    id: 'b4p-decorea-ambience-pot-6-inch',
+    name: 'DeCorea Ambience Pot - 6 inch',
+    slug: 'decorea-ambience-pot-6-inch',
     shortDescription: 'A round 6 inch pot with a dimpled texture and a smooth wide rim.',
     description: 'The Ambience Pot is a rounded 6 inch planter with a stylish dimpled (golf-ball) texture and a smooth, wide rim. Available in classic white and matt black, it suits both modern and traditional interiors. Great for peace lily, aglaonema, snake plant and other medium indoor plants.',
     price: 199,
@@ -6696,12 +6696,12 @@ export const PLANT_CATALOGUE: Product[] = [
     bestseller: false,
     newArrival: true,
     active: true,
-    tags: ['pots-planters', 'plastic-pots', 'buddy4plant-pot', 'table-pot'],
+    tags: ['pots-planters', 'plastic-pots', 'decorea-pot', 'table-pot'],
   },
   {
-    id: 'b4p-buddy4plant-flower-table-pot',
-    name: 'Buddy4Plant Flower Table Pot',
-    slug: 'buddy4plant-flower-table-pot',
+    id: 'b4p-decorea-flower-table-pot',
+    name: 'DeCorea Flower Table Pot',
+    slug: 'decorea-flower-table-pot',
     shortDescription: 'A small white table pot with a pretty wavy, flower-shaped rim.',
     description: 'The Flower Table Pot has a soft wavy rim shaped like flower petals, in a clean glossy white finish. Small and light, it is perfect for desks, study tables and windowsills - and makes a lovely gift with a succulent, jade or small money plant. Raised feet at the bottom help extra water drain out.',
     price: 99,
@@ -6728,6 +6728,6 @@ export const PLANT_CATALOGUE: Product[] = [
     bestseller: false,
     newArrival: true,
     active: true,
-    tags: ['pots-planters', 'plastic-pots', 'buddy4plant-pot', 'table-pot'],
+    tags: ['pots-planters', 'plastic-pots', 'decorea-pot', 'table-pot'],
   },
 ];

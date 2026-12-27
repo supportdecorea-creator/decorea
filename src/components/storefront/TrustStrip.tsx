@@ -19,7 +19,7 @@ const Pill: React.FC<{ icon: string; label: string }> = ({ icon, label }) => (
 );
 
 export const TrustStrip: React.FC = () => (
-  <section className="b4p-fixed-theme px-3 sm:px-5 lg:px-8 pb-0 sm:pb-4" aria-label="Why shop with Buddy4Plant">
+  <section className="b4p-fixed-theme px-3 sm:px-5 lg:px-8 pb-0 sm:pb-4" aria-label="Why shop with DeCorea">
     {/* Phones: slim strip that scrolls slowly so every point can be read */}
     <div className="sm:hidden overflow-hidden rounded-xl bg-[#FFD54A] py-2">
       <div className="flex w-max animate-[b4pTicker_26s_linear_infinite] motion-reduce:animate-none">

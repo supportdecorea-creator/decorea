@@ -79,7 +79,7 @@ export const AdminReviews: React.FC = () => {
         productName,
         userId: 'admin_created',
         userName,
-        userEmail: 'customer@buddy4plant.com',
+        userEmail: 'customer@decorea.com',
         rating,
         title,
         comment,

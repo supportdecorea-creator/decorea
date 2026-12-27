@@ -7,7 +7,7 @@ export const BLOG_SECTIONS: Record<string, string> = {
   "projects": "Projects & Nursery"
 };
 
-/** The 10 SEO pillar articles (Buddy4Plant SEO + AI Search Blog Strategy, Month 1). */
+/** The 10 SEO pillar articles (DeCorea SEO + AI Search Blog Strategy, Month 1). */
 export const PILLAR_ARTICLES: BlogPost[] = [
   {
     "id": "pillar-01",
@@ -26,13 +26,13 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/plant-photos/areca-palm-plant.jpg",
     "imageAlt": "Areca palm in a white and black ceramic pot on a wooden table",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
     "content": [
       "**Quick answer:** The best plants for most Indian homes are the ones that match your light. For low-light rooms choose snake plant, ZZ plant, money plant, peace lily or aglaonema. For bright indoor spots choose areca palm, rubber plant, monstera or fiddle leaf fig. For sunny balconies and terraces choose hibiscus, bougainvillea, jasmine, tulsi, adenium and curry leaf.",
-      "At Buddy4Plant we grow and sell plants for homes, offices and campuses across Lucknow and Uttar Pradesh. The list below is based on what survives real Indian conditions - 45°C summers, heavy monsoon humidity, cold winter nights and busy owners.",
+      "At DeCorea we grow and sell plants for homes, offices and campuses across Lucknow and Uttar Pradesh. The list below is based on what survives real Indian conditions - 45°C summers, heavy monsoon humidity, cold winter nights and busy owners.",
       "## How do I choose the right plant for my home?",
       "Check three things before you buy:",
       "- **Light:** How many hours of direct sun does the spot get? Direct sun means the sun itself falls on the leaves.\n- **Space:** Table top, floor corner, hanging, railing or ground bed?\n- **Your time:** Can you water every 2-3 days, or only once a week?",
@@ -108,7 +108,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/plant-photos/lemon-plant-with-grow-bag.jpg",
     "imageAlt": "Young lemon plant in a black grow bag on a wooden floor",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -179,7 +179,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "section": "plant-care",
     "category": "Plants & Plant Care",
     "title": "Complete Plant Care Guide for Indian Weather",
-    "seoTitle": "Complete Plant Care Guide for Indian Weather | Buddy4Plant",
+    "seoTitle": "Complete Plant Care Guide for Indian Weather | DeCorea",
     "metaDescription": "How to care for plants in Indian weather: watering, sunlight, soil, fertilizer, pruning, propagation, pests and fixes for yellow leaves and root rot.",
     "primaryKeyword": "plant care",
     "excerpt": "Most plants die from too much water, not too little. This guide covers watering, light, soil, feeding, pests and common problems through Indian seasons.",
@@ -190,7 +190,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/plant-photos/peace-lily-plant.jpg",
     "imageAlt": "Peace lily with white flowers in a white and black pot",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -208,7 +208,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "## When and how should I fertilize?",
       "| Season | Feeding |\n|---|---|\n| February - October (growing season) | Organic compost every 30-45 days; liquid feed every 2-3 weeks for fast growers |\n| November - January (slow growth) | Feed lightly or pause, especially indoors |\n| Just after repotting | Wait 3-4 weeks before feeding |",
       "- **Vermicompost:** 1-2 handfuls around the plant, mixed into the top soil.\n- **Neem cake:** 1 tablespoon per medium pot monthly - feeds and deters soil pests.\n- **Flowering plants:** a phosphorus/potash-rich feed before and during bloom.\n- **Never** feed a dry plant - water first, then feed.",
-      "Our [Buddy4Plant Plant Food](/product/buddy4plant-plant-food) and [vermicompost](/product/buddy4plant-vermicompost-50kg) are made for this routine.",
+      "Our [DeCorea Plant Food](/product/decorea-plant-food) and [vermicompost](/product/decorea-vermicompost-50kg) are made for this routine.",
       "## How do I prune plants?",
       "- Remove yellow, dry or diseased leaves at the base with clean scissors.\n- Pinch the tips of trailing plants (money plant, syngonium) to make them bushy.\n- Prune flowering shrubs such as hibiscus and bougainvillea right after a flowering flush, or in late winter (February).\n- Never remove more than a third of a plant at once.",
       "## How do I propagate my plants?",
@@ -270,9 +270,9 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "isoDate": "2026-09-29",
     "updatedDate": "2026-09-29",
     "image": "/editorial/b4p-vermicompost-50kg.jpg",
-    "imageAlt": "Buddy4Plant vermicompost bag",
+    "imageAlt": "DeCorea vermicompost bag",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -292,7 +292,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "Mix it into the top inch of soil and water afterwards. Vermicompost does not burn roots, so it is the safest feed for beginners.",
       "## What is the difference between compost, manure and plant food?",
       "- **Compost / vermicompost:** improves soil and feeds slowly. The base of every routine.\n- **Cow manure:** good soil conditioner; always use well-rotted, dry manure, never fresh.\n- **Plant food (fertilizer):** a concentrated nutrient boost for growth or flowering. Use it on top of compost, not instead of it.",
-      "A simple routine for most home plants: vermicompost every 30-45 days, plus a plant food during active growth. Our [Buddy4Plant Plant Food](/product/buddy4plant-plant-food) is made for exactly this.",
+      "A simple routine for most home plants: vermicompost every 30-45 days, plus a plant food during active growth. Our [DeCorea Plant Food](/product/decorea-plant-food) is made for exactly this.",
       "## How do I fix bad soil?",
       "| Problem | Sign | Fix |\n|---|---|---|\n| Hard, cracked soil | Water runs off the top | Loosen with a fork; add compost and cocopeat |\n| Waterlogged soil | Stays wet for days, sour smell | Repot with perlite/sand; check drainage holes |\n| White crust on top | Salt build-up from hard water or fertilizer | Scrape off; flush with plain water |\n| Soil pulling away from the pot | Mix has dried out completely | Soak the pot in a bucket for 20 minutes |\n| Alkaline (usar) soil in UP | Poor growth, pale leaves | Add plenty of compost; gypsum for ground beds |",
       "## When should I change the soil?",
@@ -346,7 +346,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/projects/up112-landscaping.jpg",
     "imageAlt": "Illustration of a landscaped institutional campus with lawns, hedges and trees",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -368,7 +368,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "1. **Start with younger plants.** A 3-4 foot tree establishes faster and costs a fraction of a mature one.\n2. **Choose native and hardy species.** Neem, amaltas, kadam, duranta, hibiscus and bougainvillea cope with UP summers on less water.\n3. **Use less lawn.** Lawns need the most water and labour; replace some with groundcover, gravel or mulched beds.\n4. **Install drip irrigation early.** It saves water and labour every month after.\n5. **Phase the work.** Do soil, irrigation and trees first; add décor, lighting and seasonal beds later.\n6. **Sign an AMC from day one.** It protects the investment you just made.",
       "## What does the process look like?",
       "| Step | What happens |\n|---|---|\n| 1. Site visit | Measure the area, check sunlight, soil, water source and drainage |\n| 2. Design & quotation | Layout, plant list, materials and a line-item quote |\n| 3. Soil preparation | Clearing, excavation if needed, fresh soil and compost |\n| 4. Hardscape & irrigation | Paths, edging, pipes and drip lines |\n| 5. Plantation & lawn | Trees, shrubs, hedges, groundcover, grass |\n| 6. Handover & AMC | Care schedule and regular maintenance |",
-      "Buddy4Plant has carried out landscaping and AMC work for government offices, training institutes, a defence-corridor manufacturing unit and fuel stations across Lucknow, Kanpur and Uttar Pradesh. See our [project case studies](/blog/projects/buddy4plant-landscaping-projects-case-studies) or [plan your garden with us](/garden-services).",
+      "DeCorea has carried out landscaping and AMC work for government offices, training institutes, a defence-corridor manufacturing unit and fuel stations across Lucknow, Kanpur and Uttar Pradesh. See our [project case studies](/blog/projects/decorea-landscaping-projects-case-studies) or [plan your garden with us](/garden-services).",
       "*Cost ranges are indicative, based on [published 2026 Indian landscaping cost guides](https://www.studiomatrx.org/guides/landscape-cost-guide-india), and vary by city, site and specification.*"
     ],
     "tags": [
@@ -394,7 +394,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     ],
     "related": [
       "garden-design-ideas-indian-homes",
-      "buddy4plant-landscaping-projects-case-studies",
+      "decorea-landscaping-projects-case-studies",
       "miyawaki-plantation-india-guide"
     ],
     "cta": {
@@ -419,7 +419,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/plant-photos/bird-of-paradise-plant-xl.jpg",
     "imageAlt": "Bird of paradise plant in a white and black pot",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -448,7 +448,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "- Water less, at midday.\n- Move areca palms, anthuriums, crotons and other tropicals away from cold, foggy winds.\n- Cover delicate plants with cloth or a plastic sheet on the coldest nights (late December - mid January).\n- Stop heavy fertilizing until February.",
       "## When is the best time to plant in Lucknow?",
       "| Plant type | Best planting time |\n|---|---|\n| Trees and shrubs | July - September (monsoon) or February - March |\n| Winter flowers | Sow September - October, transplant October - November |\n| Summer flowers | February - March |\n| Lawns | February - April or July - August |\n| Indoor plants | Any time except peak winter |",
-      "Buddy4Plant is based in Lucknow and has landscaped campuses across the city, including UP 112, Van Nigam, the State Archaeology Department and Nagar Nigam projects. If you are planning a garden in Lucknow or nearby districts, [plan your garden with us](/garden-services)."
+      "DeCorea is based in Lucknow and has landscaped campuses across the city, including UP 112, Van Nigam, the State Archaeology Department and Nagar Nigam projects. If you are planning a garden in Lucknow or nearby districts, [plan your garden with us](/garden-services)."
     ],
     "tags": [
       "Lucknow",
@@ -498,7 +498,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/projects/namami-gange-jal-nigam.jpg",
     "imageAlt": "Illustration of a dense green plantation site",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -525,7 +525,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "| Cost head | Share of budget (typical) |\n|---|---|\n| Soil excavation and biomass | Highest |\n| Saplings (3-5 per sq m) | High |\n| Mulch, stakes, tools | Low |\n| Irrigation setup | Medium |\n| Fencing | Medium |\n| 2-3 years of maintenance | Medium |",
       "## What are common mistakes?",
       "- Using a few fast-growing exotic species instead of many natives.\n- Skipping soil preparation to save money.\n- No mulch, or mulch that is too thin.\n- Stopping watering after the first monsoon.\n- Removing leaf litter to \"keep it clean\".",
-      "Buddy4Plant does large-scale plantation and landscaping for government departments and institutions in Uttar Pradesh. If you are planning a Miyawaki forest for a campus, factory green belt or CSR project, [talk to our team](/garden-services).",
+      "DeCorea does large-scale plantation and landscaping for government departments and institutions in Uttar Pradesh. If you are planning a Miyawaki forest for a campus, factory green belt or CSR project, [talk to our team](/garden-services).",
       "*Cost figures are indicative, based on [published Indian Miyawaki cost estimates](https://www.crowdforesting.org/expense-of-miyawaki-forests), and vary by site.*"
     ],
     "tags": [
@@ -552,7 +552,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "related": [
       "best-plants-for-lucknow",
       "landscaping-cost-india",
-      "buddy4plant-landscaping-projects-case-studies"
+      "decorea-landscaping-projects-case-studies"
     ],
     "cta": {
       "label": "Plan a Miyawaki plantation",
@@ -576,7 +576,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/projects/state-archaeology-department.jpg",
     "imageAlt": "Illustration of a landscaped garden with lawn, path and flower beds",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
@@ -596,7 +596,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "| Question | Why it matters |\n|---|---|\n| Where does the sun fall in summer and winter? | Decides which plants go where |\n| Where is the water source? | Plans irrigation and saves pipe cost |\n| How does rain water drain? | Avoids monsoon waterlogging |\n| How will the space be used? | Seating, play, parking, kitchen garden |\n| Who will maintain it and how often? | Decides lawn size and plant choice |\n| What is the budget? | See our [landscaping cost guide](/blog/landscaping/landscaping-cost-india) |",
       "## Which plants suit each design style?",
       "| Style | Plants |\n|---|---|\n| Traditional Indian | Tulsi, mogra, hibiscus, marigold, champa, mango, kamini |\n| Modern | Foxtail palm, snake plant, ZZ, ornamental grasses, ficus panda hedges |\n| Tropical | Areca palm, monstera, heliconia, bird of paradise, ferns |\n| Dry / low water | Bougainvillea, adenium, agave, aloe, kaner, portulaca |\n| Edible | Lemon, guava, curry leaf, chillies, herbs, gourds on trellis |",
-      "Want a garden like this for your home, office or campus? Buddy4Plant designs and builds gardens across Lucknow and Uttar Pradesh. [Plan your garden with us](/garden-services)."
+      "Want a garden like this for your home, office or campus? DeCorea designs and builds gardens across Lucknow and Uttar Pradesh. [Plan your garden with us](/garden-services)."
     ],
     "tags": [
       "Garden Design",
@@ -644,16 +644,16 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "isoDate": "2026-09-29",
     "updatedDate": "2026-09-29",
     "image": "/editorial/b4p-plant-food-1.jpg",
-    "imageAlt": "Buddy4Plant plant food pack",
+    "imageAlt": "DeCorea plant food pack",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
     "content": [
       "**Quick answer:** A beginner in India needs only a short list to start: pots with drainage holes, a good potting mix (soil, compost and cocopeat), vermicompost or plant food, a trowel, a pair of pruning scissors, a watering can or spray bottle, gloves, and neem oil for pests. Buy these first; add everything else as your garden grows.",
       "## What should I buy first?",
-      "| Item | Why you need it | Buddy4Plant pick |\n|---|---|---|\n| Pots with drainage holes | Prevents root rot | [Square Table Pot](/product/buddy4plant-square-plastic-pot-white), [Self-Watering Planter](/product/buddy4plant-side-self-watering-planter) |\n| Potting mix | Loose, draining soil | [Garden soil mix](/product/garden-soil-mix) |\n| Cocopeat | Keeps the mix light and moist | [Cocopeat block](/product/cocopeat-block) |\n| Vermicompost | Safe, slow organic food | [Vermicompost](/product/vermicompost) |\n| Plant food | Extra boost during growth | [Buddy4Plant Plant Food](/product/buddy4plant-plant-food) |\n| Trowel | Potting and digging | [Trowel with PVC handle](/product/trowel-with-pvc-handle) |\n| Pruner / scissors | Removing dead leaves, shaping | [Handy bypass pruner](/product/handy-bypass-pruner) |\n| Spray bottle | Misting and neem spray | [Hand trigger pump](/product/hand-trigger-pump-500-ml) |\n| Neem oil | Organic pest control | [Neem oil 100 ml](/product/neem-oil-100-ml) |\n| Gloves | Protects hands | [Gardening gloves](/product/gardening-hand-gloves) |",
+      "| Item | Why you need it | DeCorea pick |\n|---|---|---|\n| Pots with drainage holes | Prevents root rot | [Square Table Pot](/product/decorea-square-plastic-pot-white), [Self-Watering Planter](/product/decorea-side-self-watering-planter) |\n| Potting mix | Loose, draining soil | [Garden soil mix](/product/garden-soil-mix) |\n| Cocopeat | Keeps the mix light and moist | [Cocopeat block](/product/cocopeat-block) |\n| Vermicompost | Safe, slow organic food | [Vermicompost](/product/vermicompost) |\n| Plant food | Extra boost during growth | [DeCorea Plant Food](/product/decorea-plant-food) |\n| Trowel | Potting and digging | [Trowel with PVC handle](/product/trowel-with-pvc-handle) |\n| Pruner / scissors | Removing dead leaves, shaping | [Handy bypass pruner](/product/handy-bypass-pruner) |\n| Spray bottle | Misting and neem spray | [Hand trigger pump](/product/hand-trigger-pump-500-ml) |\n| Neem oil | Organic pest control | [Neem oil 100 ml](/product/neem-oil-100-ml) |\n| Gloves | Protects hands | [Gardening gloves](/product/gardening-hand-gloves) |",
       "## Which pots should beginners choose?",
       "- **Plastic pots:** light, cheap, hold moisture longer - good for most indoor plants and balconies. [Browse plastic pots](/plants/plastic-pots).\n- **Ceramic pots:** heavy and decorative - choose ones with drainage holes. [Browse ceramic pots](/plants/ceramic-pots).\n- **Self-watering pots:** a water reservoir below the soil - ideal if you travel or forget to water.\n- **Grow bags:** best for vegetables and fruit plants on terraces.",
       "Choose a pot 1-2 inches wider than the plant's current root ball. A pot that is too big stays wet and causes rot.",
@@ -706,12 +706,12 @@ export const PILLAR_ARTICLES: BlogPost[] = [
   },
   {
     "id": "pillar-10",
-    "slug": "buddy4plant-landscaping-projects-case-studies",
+    "slug": "decorea-landscaping-projects-case-studies",
     "section": "projects",
     "category": "Projects & Nursery",
-    "title": "Buddy4Plant Landscaping Projects: Real Project Case Studies",
-    "seoTitle": "Buddy4Plant Landscaping Projects & Case Studies | Lucknow",
-    "metaDescription": "Real landscaping, gardening and AMC projects by Buddy4Plant for UP 112, GITI campuses, BrahMos unit, Van Nigam, Nagar Nigam Lucknow and more across Uttar Pradesh.",
+    "title": "DeCorea Landscaping Projects: Real Project Case Studies",
+    "seoTitle": "DeCorea Landscaping Projects & Case Studies | Lucknow",
+    "metaDescription": "Real landscaping, gardening and AMC projects by DeCorea for UP 112, GITI campuses, BrahMos unit, Van Nigam, Nagar Nigam Lucknow and more across Uttar Pradesh.",
     "primaryKeyword": "landscaping company Lucknow",
     "excerpt": "Government offices, training institutes, a defence-corridor unit and fuel stations: a look at the landscaping and maintenance work we've done across Uttar Pradesh.",
     "readTime": "4 min read",
@@ -721,13 +721,13 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     "image": "/projects/giti-campuses.jpg",
     "imageAlt": "Illustration of a landscaped campus with lawns and trees",
     "author": {
-      "name": "Buddy4Plant Gardening Team",
+      "name": "DeCorea Gardening Team",
       "role": "Nursery & landscaping experts, Lucknow",
       "avatar": "/logo.png"
     },
     "content": [
-      "**Quick answer:** Buddy4Plant is a Lucknow-based nursery and landscaping company. We have delivered landscaping, gardening and Annual Maintenance Contract (AMC) work for government departments, training institutes, a defence-corridor manufacturing unit, municipal bodies and fuel stations across Lucknow, Kanpur and other districts of Uttar Pradesh.",
-      "## Which projects has Buddy4Plant completed?",
+      "**Quick answer:** DeCorea is a Lucknow-based nursery and landscaping company. We have delivered landscaping, gardening and Annual Maintenance Contract (AMC) work for government departments, training institutes, a defence-corridor manufacturing unit, municipal bodies and fuel stations across Lucknow, Kanpur and other districts of Uttar Pradesh.",
+      "## Which projects has DeCorea completed?",
       "| # | Project | Location | Type of work |\n|---|---|---|---|\n| 1 | UP 112 | Lucknow | Landscaping |\n| 2 | UP Sahkari Gram Vikas Bank | Lucknow | AMC + landscaping |\n| 3 | GITI campuses (8 sites) | Hardoi, Atroli, Mohanlalganj, Sidhauli, Charbagh, Mahila Aliganj, Sandila, Gondlamau | Gardening + landscaping |\n| 4 | BrahMos manufacturing unit | UP Defence Corridor, Lucknow node | Landscaping |\n| 5 | SSTRC ITOT | Lucknow | Landscaping |\n| 6 | Van Vibhag head office | Narahi, Lucknow | Gardening + landscaping |\n| 7 | Van Nigam head office | Lucknow | Gardening + landscaping |\n| 8 | Indian Oil and HPCL petrol pumps | Uttar Pradesh | Forecourt landscaping |\n| 9 | Centurion Defence Academy | Lucknow | Campus landscaping |\n| 10 | State Archaeology Department | Lucknow | Gardening + landscaping |\n| 11 | GITI Kanpur, Pandu Nagar | Kanpur | Gardening + landscaping |\n| 12 | MDDIT Railway Training Institute | Kanpur | Landscaping |\n| 13 | GB Pant Polytechnic | Lucknow | Campus landscaping |\n| 14 | Namami Gange - Jal Nigam | Uttar Pradesh | Landscaping + plantation |\n| 15 | Nagar Nigam Lucknow | Lucknow | Public landscaping + plantation |",
       "## What kind of sites do we work on?",
       "- **Government offices and departments** - UP 112, Van Vibhag, Van Nigam, State Archaeology, Nagar Nigam, Jal Nigam.\n- **Training and education campuses** - GITI campuses, SSTRC ITOT, MDDIT, GB Pant Polytechnic, Centurion Defence Academy.\n- **Defence and industrial** - the BrahMos manufacturing unit in the UP Defence Corridor.\n- **Commercial** - Indian Oil and HPCL fuel stations.\n- **Banking** - UP Sahkari Gram Vikas Bank (AMC).",
@@ -735,7 +735,7 @@ export const PILLAR_ARTICLES: BlogPost[] = [
       "The GITI contract covers eight campuses in different towns. Running work across many sites needs:",
       "- One consistent standard of care at every campus\n- Seasonal plantation plans for each site\n- Regular gardener visits and supervision\n- Replacement of plants lost to heat, flooding or damage\n- Reporting to the client",
       "This is the same approach we bring to any institution with more than one location.",
-      "## What does every Buddy4Plant project include?",
+      "## What does every DeCorea project include?",
       "| Stage | What we do |\n|---|---|\n| Site survey | Area, sunlight, soil, water source, drainage |\n| Plan & quote | Layout, plant palette, materials, costing |\n| Soil preparation | Clearing, excavation, compost and new soil where needed |\n| Execution | Lawns, hedges, green belts, trees, flower beds, irrigation |\n| Handover | Care schedule for the client |\n| AMC | Mowing, pruning, manuring, pest control, seasonal flowers, replacements |",
       "## How do we choose plants for institutional sites?",
       "Large campuses in UP need plants that survive 45°C summers, monsoon waterlogging and cold winter nights with limited daily care. Our usual palette includes neem, amaltas, kadam, arjun and jamun for trees; foxtail and royal palms for avenues; duranta, ficus panda and murraya for hedges; and bougainvillea, hibiscus, kaner and seasonal flowers for colour. Read more in [Best Plants for Lucknow](/blog/plant-care/best-plants-for-lucknow).",
@@ -755,11 +755,11 @@ export const PILLAR_ARTICLES: BlogPost[] = [
     ],
     "faqs": [
       {
-        "q": "Does Buddy4Plant take government landscaping contracts?",
+        "q": "Does DeCorea take government landscaping contracts?",
         "a": "Yes. We have delivered landscaping and AMC work for UP 112, Van Nigam, Van Vibhag, Nagar Nigam Lucknow, the State Archaeology Department, Namami Gange - Jal Nigam and several training institutes."
       },
       {
-        "q": "Which areas does Buddy4Plant serve?",
+        "q": "Which areas does DeCorea serve?",
         "a": "Across Uttar Pradesh and Delhi - Lucknow, Kanpur and nearby districts such as Hardoi, Sitapur and Barabanki, plus Delhi NCR."
       },
       {

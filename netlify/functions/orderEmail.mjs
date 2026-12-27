@@ -1,14 +1,14 @@
 // "You got a new order!" email to the shop, sent with Cloudflare Email Routing (free).
 //
-// Setup (once): Cloudflare > buddy4plant.in > Email > Email Routing: turn it on and add + verify the address
+// Setup (once): Cloudflare > decorea.in > Email > Email Routing: turn it on and add + verify the address
 // that should receive the alerts. Then in wrangler.jsonc the "send_email" binding ORDER_EMAIL is enabled and
-// these variables are set (Workers > buddy4plant > Settings > Variables):
+// these variables are set (Workers > decorea > Settings > Variables):
 //   ORDER_EMAIL_TO    - where alerts go (a verified Email Routing destination; several: comma-separated)
-//   ORDER_EMAIL_FROM  - optional, default orders@buddy4plant.in (must be on the domain)
+//   ORDER_EMAIL_FROM  - optional, default orders@decorea.in (must be on the domain)
 // The worker passes the binding in as globalThis.B4P_ORDER_EMAIL (+ the EmailMessage class) - see worker/index.mjs.
 
 const env = (name) => String((typeof process !== 'undefined' && process.env && process.env[name]) || '').trim();
-const SITE = 'https://buddy4plant.in';
+const SITE = 'https://decorea.in';
 
 const recipients = () => env('ORDER_EMAIL_TO').split(/[,\s;]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(x)).slice(0, 5);
 export const emailReady = () => !!(globalThis.B4P_ORDER_EMAIL && globalThis.B4P_EmailMessage && recipients().length);
@@ -37,7 +37,7 @@ export function buildOrderEmail(o) {
   const phone = a.phone || o.customerPhone || '';
 
   const text = [
-    `New order on buddy4plant.in`,
+    `New order on decorea.in`,
     ``,
     `Order: ${o.orderNumber}${o.invoiceNumber ? `   Invoice: ${o.invoiceNumber}` : ''}`,
     `Placed: ${istTime(o.createdAt)}`,
@@ -64,7 +64,7 @@ export function buildOrderEmail(o) {
   const html = `<!doctype html><html><body style="margin:0;background:#f4f1ea;font-family:Segoe UI,Roboto,Arial,sans-serif;font-size:14px;color:#1c231d">
 <div style="max-width:560px;margin:0 auto;padding:20px">
  <div style="background:#13301b;color:#fff;border-radius:14px 14px 0 0;padding:18px 22px">
-  <div style="font-size:12px;letter-spacing:.12em;opacity:.8">BUDDY4PLANT</div>
+  <div style="font-size:12px;letter-spacing:.12em;opacity:.8">DECOREA</div>
   <div style="font-size:20px;font-weight:700;margin-top:4px">🌿 You got a new order!</div>
  </div>
  <div style="background:#fff;border-radius:0 0 14px 14px;padding:20px 22px">
@@ -88,16 +88,16 @@ export function buildOrderEmail(o) {
   ${o.notes ? `<p style="margin:14px 0 0;color:#5a6457"><b>Notes:</b> ${esc(o.notes)}</p>` : ''}
   <p style="margin:22px 0 4px;text-align:center"><a href="${SITE}/b4padmin" style="display:inline-block;background:#1f6b3a;color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:700">Open in Admin</a></p>
  </div>
- <p style="text-align:center;color:#8a8f86;font-size:11px;margin-top:12px">Sent automatically by buddy4plant.in</p>
+ <p style="text-align:center;color:#8a8f86;font-size:11px;margin-top:12px">Sent automatically by decorea.in</p>
 </div></body></html>`;
   return { subject, text, html };
 }
 
 function mime(from, to, { subject, text, html }) {
   const boundary = `b4p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  const id = `<${Date.now().toString(36)}.${Math.random().toString(36).slice(2)}@buddy4plant.in>`;
+  const id = `<${Date.now().toString(36)}.${Math.random().toString(36).slice(2)}@decorea.in>`;
   return [
-    `From: Buddy4Plant Orders <${from}>`,
+    `From: DeCorea Orders <${from}>`,
     `To: <${to}>`,
     `Subject: ${header(subject)}`,
     `Message-ID: ${id}`,
@@ -123,7 +123,7 @@ function mime(from, to, { subject, text, html }) {
 /** Sends the alert to every ORDER_EMAIL_TO address. Returns { ok, sent, error? }. */
 export async function sendOrderEmail(order) {
   if (!emailReady()) return { ok: false, skipped: 'Email not set up' };
-  const from = (env('ORDER_EMAIL_FROM') || 'orders@buddy4plant.in').toLowerCase();
+  const from = (env('ORDER_EMAIL_FROM') || 'orders@decorea.in').toLowerCase();
   const msg = buildOrderEmail(order);
   let sent = 0;
   const errors = [];

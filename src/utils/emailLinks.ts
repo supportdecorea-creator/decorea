@@ -1,5 +1,5 @@
 /**
- * Email links (contactus@buddy4plant.in is filled in as the recipient).
+ * Email links (concierge@decorea.in is filled in as the recipient).
  *
  * Every email link is a normal "mailto:" link, so the device decides what opens:
  *  - phones go straight to the mail app (or show the phone's own app chooser)

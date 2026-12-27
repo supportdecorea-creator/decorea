@@ -7,7 +7,7 @@
 //  2. Reminder      -> a signed-in customer who added something to the cart (or looked at products) and did
 //     not order gets ONE reminder a few hours later (only 9am-9pm IST, at most one every 3 days).
 //
-// Environment variables (Cloudflare > Workers > buddy4plant > Settings > Variables and secrets):
+// Environment variables (Cloudflare > Workers > decorea > Settings > Variables and secrets):
 //   WHATSAPP_TOKEN            - permanent access token of a Meta "system user" (secret)
 //   WHATSAPP_PHONE_NUMBER_ID  - "Phone number ID" from Meta > WhatsApp > API Setup
 //   WHATSAPP_LANG             - template language code (default en)
@@ -27,8 +27,8 @@ import { fsFetch, rateLimit, tooMany, requestAuth } from './firebaseServer.mjs';
 import { assignInvoiceNumber, needsInvoice } from './invoiceServer.mjs';
 import { emailReady, sendOrderEmail } from './orderEmail.mjs';
 
-const SITE = 'https://buddy4plant.in';
-const FIREBASE_PROJECT = 'buddy4plant-24f6f';
+const SITE = 'https://decorea.in';
+const FIREBASE_PROJECT = 'decorea-24f6f';
 const FS_DOCS = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents`;
 const GRAPH = 'https://graph.facebook.com/v21.0';
 

@@ -1,129 +1,151 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IMG } from '../../data/decoreaCatalogue';
 
 interface HeroBannerProps {
   navigate: (path: string) => void;
 }
 
-type Slide = { src: string; alt: string; link: string };
+interface Slide {
+  src: string;
+  eyebrow: string;
+  italicTitle: string;
+  capsTitle: string;
+  subtitle: string;
+  cta: string;
+  link: string;
+}
 
-/** Home page banner slides. Pictures only - the banners carry their own wording. */
 const SLIDES: Slide[] = [
-  { src: '/editorial/home-slide-1.jpg', alt: 'Buddy4Plant - Green homes, brighter tomorrows', link: '/plants' },
-  { src: '/editorial/home-slide-plant-food.jpg', alt: 'Buddy4Plant organic Plant Food - healthy plants, happier homes', link: '/plants/fertilizers' },
-  { src: '/editorial/home-slide-gardening-shop.jpg', alt: 'Buddy4Plant - your one-stop gardening shop', link: '/plants' },
+  {
+    src: IMG.heroDining,
+    eyebrow: 'Autumn / Winter Edition · 2026',
+    italicTitle: 'Timeless',
+    capsTitle: 'IMPRESSIONS',
+    subtitle: 'Fine bone china chargers, mouth-blown crystal & heirloom table linens curated for unhurried gatherings.',
+    cta: 'EXPLORE DINING',
+    link: '/collections/dining',
+  },
+  {
+    src: IMG.artGallery,
+    eyebrow: 'Atelier Gallery Acquisition',
+    italicTitle: 'Curated',
+    capsTitle: 'WALL ART',
+    subtitle: 'Hand-textured cotton rag triptychs, mineral oils on Belgian linen, and aged brass arched mirrors.',
+    cta: 'DISCOVER GALLERY',
+    link: '/collections/wall-art',
+  },
+  {
+    src: IMG.heroLiving,
+    eyebrow: 'Maison & Sanctuary',
+    italicTitle: 'Quiet',
+    capsTitle: 'LUXURY LIVING',
+    subtitle: 'Architectural stoneware vessels, sculptural brass lighting, and tactile linen crafted to endure.',
+    cta: 'SHOP HOME DECOR',
+    link: '/collections/home-decor',
+  },
 ];
 
-const INTERVAL = 5000;
-
-/**
- * Home page hero: a rounded, auto-swiping 3-slide banner.
- * Slides automatically every 5 seconds; supports swipe on phones,
- * arrow buttons, dots and the keyboard arrows.
- */
 export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const touchX = useRef<number | null>(null);
   const count = SLIDES.length;
 
-  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + count) % count), [count]);
 
-  // Always slides on its own; it only waits while a finger is on it (phones) or the tab is in the background.
   useEffect(() => {
-    if (paused) return;
     const t = window.setInterval(() => {
       if (!document.hidden) next();
-    }, INTERVAL);
+    }, 6200);
     return () => window.clearInterval(t);
-  }, [paused, next, index]);
+  }, [next]);
 
   return (
-    <section className="b4p-fixed-theme px-1.5 sm:px-5 lg:px-8 pt-1 pb-4 sm:pb-8" aria-roledescription="carousel" aria-label="Featured">
-      <div
-        className="group relative mx-auto max-w-7xl overflow-hidden rounded-2xl sm:rounded-[28px] bg-[#EFE8DA] shadow-[0_18px_40px_-24px_rgba(19,48,27,0.45)]"
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') next();
-          if (e.key === 'ArrowLeft') prev();
-        }}
-        onTouchStart={(e) => {
-          touchX.current = e.touches[0].clientX;
-          setPaused(true);
-        }}
-        onTouchEnd={(e) => {
-          const start = touchX.current;
-          touchX.current = null;
-          setPaused(false);
-          if (start === null) return;
-          const dx = e.changedTouches[0].clientX - start;
-          if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
-        }}
-      >
-        {/* Track */}
-        <div
-          className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          style={{ transform: `translate3d(-${index * 100}%,0,0)` }}
-        >
-          {SLIDES.map((s, i) => (
-            <a
-              key={s.src}
-              href={s.link}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(s.link);
-              }}
-              className="relative block w-full shrink-0 aspect-[1672/940] max-h-[640px]"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${count}: ${s.alt}`}
-              aria-hidden={i !== index}
-              tabIndex={i === index ? 0 : -1}
-            >
-              <img
-                src={s.src}
-                srcSet={`${s.src.replace(/\.jpg$/, '-800.webp')} 800w, ${s.src.replace(/\.jpg$/, '.webp')} 1600w`}
-                sizes="(max-width: 1280px) 100vw, 1280px"
-                width={1600}
-                height={900}
-                alt={s.alt}
-                draggable={false}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover select-none"
-              />
-            </a>
-          ))}
-        </div>
+    <section
+      className="bg-[#FAF0E2] px-2.5 sm:px-5 lg:px-8 pt-2.5 sm:pt-3 pb-4 sm:pb-7"
+      aria-roledescription="carousel"
+      aria-label="Featured Collections"
+    >
+      <div className="relative mx-auto max-w-[1400px] h-[60vh] min-h-[420px] sm:h-[66vh] sm:min-h-[500px] max-h-[700px] overflow-hidden rounded-2xl sm:rounded-[28px] bg-[#0D1B2A] shadow-[0_24px_52px_-26px_rgba(13,27,42,0.4)] group">
+        {SLIDES.map((slide, i) => (
+          <div
+            key={slide.capsTitle}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+              i === index ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+            }`}
+          >
+            <img
+              src={slide.src}
+              alt={`${slide.italicTitle} ${slide.capsTitle}`}
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070D15]/55 via-[#070D15]/48 to-[#070D15]/70" />
 
-        {/* Arrows (desktop) */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+              <p className="text-[11px] sm:text-xs font-semibold tracking-[0.32em] uppercase text-[#F5DFB8] mb-4 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+                {slide.eyebrow}
+              </p>
+              <h1 className="text-white drop-shadow-[0_6px_26px_rgba(0,0,0,0.65)]">
+                <span className="block font-serif italic font-normal text-4xl sm:text-6xl lg:text-[68px] leading-none text-[#F7E5C4]">
+                  {slide.italicTitle}
+                </span>
+                <span className="block font-display font-semibold text-3xl sm:text-5xl lg:text-[58px] tracking-[0.2em] uppercase mt-2 text-white">
+                  {slide.capsTitle}
+                </span>
+              </h1>
+              <p className="mt-5 max-w-xl text-sm sm:text-[15.5px] text-[#FAF0E2] font-normal leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+                {slide.subtitle}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate(slide.link)}
+                  className="w-[162px] sm:w-[200px] h-[46px] sm:h-[50px] whitespace-nowrap rounded-xl bg-[#FAF0E2] hover:bg-[#9C6823] text-[#0D1B2A] hover:text-[#FAF0E2] text-[11px] sm:text-[12px] font-semibold tracking-[0.08em] uppercase shadow-[0_12px_28px_-8px_rgba(7,13,21,0.45)] transition-all duration-250 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{slide.cta}</span>
+                  <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/collections')}
+                  className="w-[162px] sm:w-[200px] h-[46px] sm:h-[50px] whitespace-nowrap rounded-xl bg-[#0D1B2A]/60 backdrop-blur-xs hover:bg-[#0D1B2A] border border-[#E5CAA0]/80 text-[#FAF0E2] text-[11px] sm:text-[12px] font-semibold tracking-[0.08em] uppercase transition-all duration-250 hover:-translate-y-0.5 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span>View Catalog</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Arrows */}
         <button
           type="button"
           onClick={prev}
           aria-label="Previous slide"
-          className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#FDFCF9]/90 text-[#13301B] shadow-md opacity-0 transition-opacity duration-300 hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 sm:flex"
+          className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 flex items-center justify-center rounded-full bg-[#1C2A3A]/45 backdrop-blur-xs text-white opacity-0 group-hover:opacity-100 hover:bg-[#A67C46] transition-all cursor-pointer"
         >
-          <i className="fa-solid fa-chevron-left text-sm" aria-hidden="true" />
+          <ChevronLeft className="w-5 h-5 stroke-[2]" />
         </button>
         <button
           type="button"
           onClick={next}
           aria-label="Next slide"
-          className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#FDFCF9]/90 text-[#13301B] shadow-md opacity-0 transition-opacity duration-300 hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 sm:flex"
+          className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 w-11 h-11 flex items-center justify-center rounded-full bg-[#1C2A3A]/45 backdrop-blur-xs text-white opacity-0 group-hover:opacity-100 hover:bg-[#A67C46] transition-all cursor-pointer"
         >
-          <i className="fa-solid fa-chevron-right text-sm" aria-hidden="true" />
+          <ChevronRight className="w-5 h-5 stroke-[2]" />
         </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-3 sm:bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/15 px-2.5 py-1.5 backdrop-blur-sm">
+        {/* Bottom Progress Bars */}
+        <div className="absolute bottom-7 sm:bottom-9 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
           {SLIDES.map((s, i) => (
             <button
-              key={s.src}
+              key={s.capsTitle}
               type="button"
-              onClick={() => go(i)}
+              onClick={() => setIndex(i)}
               aria-label={`Go to slide ${i + 1}`}
-              aria-current={i === index}
-              className={`h-2 rounded-full transition-all duration-300 ${i === index ? 'w-6 bg-white' : 'w-2 bg-white/60 hover:bg-white/85'}`}
+              className={`h-[3px] transition-all duration-300 cursor-pointer ${
+                i === index ? 'w-12 bg-[#D4BA92]' : 'w-6 bg-white/45 hover:bg-white/80'
+              }`}
             />
           ))}
         </div>

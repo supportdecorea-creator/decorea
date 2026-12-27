@@ -45,6 +45,32 @@ export interface Product {
   newArrival: boolean;
   active: boolean;
   tags: string[];
+  /** Collections this product belongs to (e.g. maison-collection, heritage-edit, genz-edit, living-room, bedroom, dining-room) */
+  collections?: string[];
+  /** True when the listing uses indicative demo pricing/images pending supplier confirmation */
+  isDemo?: boolean;
+  /** Made-to-order flag & lead time for furniture */
+  madeToOrder?: boolean;
+  leadTime?: string;
+  dimensions?: string;
+  weight?: string;
+  /** Category-specific structured specifications (no invented values) */
+  specs?: { label: string; value: string }[];
+  warrantyInfo?: string;
+  installationInfo?: string;
+  shippingInfo?: string;
+  /** Internal admin-only sourcing fields — NEVER displayed to customers */
+  internal?: {
+    supplierName?: string;
+    supplierContact?: string;
+    wholesaleCost?: number;
+    moq?: number;
+    sampleStatus?: 'Pending' | 'Requested' | 'Approved' | 'Rejected';
+    imagePermission?: 'Demo Only' | 'Pending' | 'Approved' | 'Owned';
+    qualityStatus?: 'Unchecked' | 'Sample Verified' | 'Production Ready';
+    purchaseStatus?: 'Not Started' | 'Negotiating' | 'Ordered' | 'Stocked';
+    expectedDispatch?: string;
+  };
   careInstructions?: {
     light: string;
     water: string;

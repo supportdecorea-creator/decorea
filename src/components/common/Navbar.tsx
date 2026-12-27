@@ -1,4 +1,3 @@
-import { useTypingPlaceholder } from '../../hooks/useTypingPlaceholder';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
@@ -8,493 +7,618 @@ import {
   Menu,
   X,
   ChevronDown,
-  ChevronRight,
-  ShieldCheck,
-  Truck,
-  Sparkles,
-  MapPin,
-  ExternalLink,
-  LogOut,
-  LayoutDashboard,
-  MessageCircle,
-  Phone,
-  Home,
-  Grid,
-  Gift,
-  Sun,
-  Moon
-} from './Icons';
+} from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
-import { useStoreSettings } from '../../context/StoreSettingsContext';
-import { Category, Product } from '../../types';
-import { getAllCategories } from '../../services/categoryService';
+import { useCurrency, CURRENCIES, CurrencyCode } from '../../context/CurrencyContext';
+import { Product } from '../../types';
 import { getAllProducts } from '../../services/productService';
 import { PlantImage } from '../../utils/imageFallback';
-import { Buddy4PlantLogo } from './Buddy4PlantLogo';
+import { DeCoreaLogo } from './DeCoreaLogo';
 import { AnnouncementTicker } from './AnnouncementTicker';
-import CardNav, { CardNavItem } from './CardNav';
-
-/** Curated neutral palette in the natural botanical theme of the site. */
-const NAV_CARDS: CardNavItem[] = [
-  {
-    label: 'Plants',
-    bgColor: '#1F3B22', // Deep Forest Green
-    textColor: '#FAF7F2',
-    links: [
-      { label: 'All Plants', href: '/plants' },
-      { label: 'Indoor Plants', href: '/plants/indoor-plants' },
-      { label: 'Low-Light Plants', href: '/plants/low-light-plants' },
-      { label: 'Balcony Plants', href: '/plants/location-balcony' },
-      { label: 'Fruit Plants', href: '/plants/fruit-plants' },
-    ],
-  },
-  {
-    label: 'Pots & Care',
-    bgColor: '#EFE6D8', // Warm Ceramic Sand
-    textColor: '#2A2621',
-    links: [
-      { label: 'Pots & Planters', href: '/plants/pots-planters' },
-      { label: 'Ceramic Pots', href: '/plants/ceramic-pots' },
-      { label: 'Plant Care & Soil', href: '/plants/plant-care' },
-      { label: 'Fertilizers', href: '/plants/fertilizers' },
-      { label: 'Gifting', href: '/gifting' },
-    ],
-  },
-  {
-    label: 'Gardening',
-    bgColor: '#36533A', // Muted Olive Pine
-    textColor: '#FAF7F2',
-    links: [
-      { label: 'Gardening Services', href: '/garden-services' },
-      { label: 'Inquire Now', href: '/garden-services?enquire=1' },
-      { label: 'Our Projects', href: '/projects' },
-      { label: 'Plant Care Guide', href: '/care-guide' },
-    ],
-  },
-  {
-    label: 'Company',
-    bgColor: '#E3EBE1', // Soft Herbal Sage
-    textColor: '#192B1C',
-    links: [
-      { label: 'About Us', href: '/about' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'Locate Our Store', href: '/store-locator' },
-      { label: 'Contact Us', href: '/contact' },
-      { label: 'Track Your Order', href: '/track-order' },
-    ],
-  },
-];
+import { IMG } from '../../data/decoreaCatalogue';
 
 interface NavbarProps {
   currentPath?: string;
   navigate: (path: string) => void;
 }
 
+type MegaId = 'home' | 'wall-art' | 'genz' | 'gifting' | 'world' | null;
+
+const TOP_LINKS: { id: Exclude<MegaId, null>; label: string; href: string; accent?: boolean }[] = [
+  { id: 'home', label: 'HOME', href: '/collections/home-decor' },
+  { id: 'wall-art', label: 'WALL ART & MIRRORS', href: '/collections/wall-art' },
+  { id: 'genz', label: 'GEN-Z EDIT', href: '/collections/genz-edit' },
+  { id: 'gifting', label: 'GIFTING', href: '/gifting' },
+  { id: 'world', label: 'OUR WORLD', href: '/about', accent: true },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) => {
   const { itemCount, setIsCartDrawerOpen } = useCart();
   const { wishlistCount } = useWishlist();
-  const { user, profile, isAdmin, openAuthModal, promptSignOut } = useAuth();
-  const { settings, isDarkMode, toggleDarkMode } = useStoreSettings();
+  const { user, openAuthModal, promptSignOut } = useAuth();
+  const { currency, setCurrency, formatPrice } = useCurrency();
 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const on = () => setIsDesktop(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
+  const [openMega, setOpenMega] = useState<MegaId>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchSuggestions, setSearchSuggestions] = useState<Product[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
-  const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
-  const [mobileExpandedCat, setMobileExpandedCat] = useState<string | null>(null);
-  const POT_SLUGS = ['pots-planters', 'ceramic-pots', 'plastic-pots', 'hanging-planters', 'planter-stands', 'terracotta-pots', 'self-watering', 'metal-planters'];
-  const isPotsPath = (p: string) => POT_SLUGS.some((slug) => p.includes(slug));
-  const CARE_SLUGS = ['plant-care', 'fertilizers', 'potting-soil', 'pest-control', 'garden-tools', 'watering-tools', 'garden-decor', 'growth-boosters'];
-  const isCarePath = (p: string) => CARE_SLUGS.some((slug) => p.includes(slug));
-
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
-  const accountMenuRef = useRef<HTMLDivElement>(null);
-
-  const loadNavData = () => {
-    getAllCategories().then(setCategories);
-    getAllProducts().then(setAllProducts);
-  };
+  const accountRef = useRef<HTMLDivElement>(null);
+  const currencyRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    loadNavData();
-    const handleDataChanged = () => {
-      loadNavData();
-    };
-    window.addEventListener('b4p_store_data_changed', handleDataChanged);
-    return () => {
-      window.removeEventListener('b4p_store_data_changed', handleDataChanged);
-    };
+    const load = () => getAllProducts().then(setAllProducts);
+    load();
+    window.addEventListener('b4p_store_data_changed', load);
+    return () => window.removeEventListener('b4p_store_data_changed', load);
   }, []);
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
+    const onDocClick = (e: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) setIsAccountOpen(false);
+      if (currencyRef.current && !currencyRef.current.contains(e.target as Node)) setIsCurrencyOpen(false);
     };
-  }, [isMobileMenuOpen]);
-
-  useEffect(() => {
-    if (searchQuery.trim().length > 1) {
-      const q = searchQuery.toLowerCase();
-      const filtered = allProducts
-        .filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.category.toLowerCase().includes(q) ||
-            p.plantType.toLowerCase().includes(q) ||
-            p.tags.some((t) => t.toLowerCase().includes(q))
-        )
-        .slice(0, 5);
-      setSearchSuggestions(filtered);
-    } else {
-      setSearchSuggestions([]);
-    }
-  }, [searchQuery, allProducts]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
-        setIsAccountMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setIsSearchOpen(false);
-      setIsMobileMenuOpen(false);
-      setSearchQuery('');
+  useEffect(() => {
+    document.body.style.overflow = isMobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileOpen]);
+
+  const cancelClose = () => {
+    if (closeTimer.current) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
     }
   };
 
-  const handleProductSelect = (slug: string) => {
-    navigate(`/product/${slug}`);
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpenMega(null), 160);
+  };
+
+  const suggestions =
+    searchQuery.trim().length > 1
+      ? allProducts
+          .filter((p) => {
+            const q = searchQuery.toLowerCase();
+            return (
+              p.name.toLowerCase().includes(q) ||
+              p.category.toLowerCase().includes(q) ||
+              (p.subCategory || '').toLowerCase().includes(q) ||
+              (p.sku || '').toLowerCase().includes(q) ||
+              (p.material || '').toLowerCase().includes(q) ||
+              (p.plantType || '').toLowerCase().includes(q)
+            );
+          })
+          .slice(0, 6)
+      : [];
+
+  const go = (path: string) => {
+    cancelClose();
+    setOpenMega(null);
+    setIsMobileOpen(false);
     setIsSearchOpen(false);
-    setIsMobileMenuOpen(false);
-    setSearchQuery('');
+    setIsAccountOpen(false);
+    navigate(path);
   };
 
-  // Search placeholder types out what customers can look for
-  const [searchFocused, setSearchFocused] = useState(false);
-  const typedPlaceholder = useTypingPlaceholder(
-    isDesktop
-      ? ['indoor plants...', 'ceramic pots...', 'organic plant food...', 'balcony plants...', 'gardening services...']
-      : ['plants...', 'pots...', 'plant food...'],
-    searchFocused || searchQuery.length > 0,
-    'Search '
-  );
+  const renderMegaContent = (id: Exclude<MegaId, null>) => {
+    if (id === 'home') {
+      return (
+        <div className="max-w-[1440px] mx-auto px-8 xl:px-12 py-10 grid grid-cols-12 gap-7">
+          {/* Col 1: Featured Tall Collection Card + Featured Links */}
+          <div className="col-span-2 space-y-5 border-r border-[#ECE6DC] pr-5">
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-3">
+                Featured
+              </h4>
+              <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/new-arrivals')} className="hover:text-[#B08956] cursor-pointer">New Arrivals</button></li>
+                <li><button type="button" onClick={() => go('/collections/bestsellers')} className="hover:text-[#B08956] cursor-pointer">Bestsellers</button></li>
+                <li><button type="button" onClick={() => go('/collections/shop-all')} className="hover:text-[#B08956] cursor-pointer">Shop All</button></li>
+                <li><button type="button" onClick={() => go('/collections/maison-collection')} className="hover:text-[#B08956] cursor-pointer">The Maison Collection</button></li>
+                <li><button type="button" onClick={() => go('/collections/heritage-edit')} className="hover:text-[#B08956] cursor-pointer">The Heritage Edit</button></li>
+              </ul>
+            </div>
+            <button type="button" onClick={() => go('/collections/maison-collection')} className="group block text-left cursor-pointer w-full">
+              <div className="aspect-[3/2.6] overflow-hidden bg-[#F5F2EC]">
+                <img src={IMG.sofaCurved} alt="The Maison Collection" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span className="block mt-2 text-xs text-[#4A443D] group-hover:text-[#B08956]">Discover Maison</span>
+            </button>
+          </div>
 
-  // Store search box - in the header on desktop, in its own row on phones and tablets
-  const searchBox = (
-    <div className="relative">
-      <form onSubmit={handleSearchSubmit} role="search">
-        <Search className="w-4 h-4 text-[#7A7A7A] absolute left-2.5 lg:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            document.documentElement.style.setProperty('--b4p-search-top', `${Math.round(e.currentTarget.getBoundingClientRect().bottom + 8)}px`);
-          }}
-          onKeyDown={(e) => e.key === 'Escape' && setSearchQuery('')}
-          data-b4p-typing=""
-          placeholder={searchFocused ? (isDesktop ? 'Search plants, pots, plant care...' : 'Search') : typedPlaceholder}
-          onFocus={() => setSearchFocused(true)}
-          onBlur={() => setSearchFocused(false)}
-          aria-label="Search the store"
-          className="w-full h-10 lg:h-11 pl-7 lg:pl-11 pr-1.5 lg:pr-4 rounded-full bg-[#F1ECE2] border border-transparent text-[13px] lg:text-sm text-[#1A1A1A] placeholder-[#7A7A7A] focus:outline-none focus:bg-white focus:border-[#2D4A27] focus:ring-2 focus:ring-[#2D4A27]/15 transition-colors"
-        />
-      </form>
-      {searchQuery.trim().length > 1 && !isSearchOpen && (
-        <div className="max-lg:fixed max-lg:inset-x-3 max-lg:top-[var(--b4p-search-top,112px)] lg:absolute lg:left-0 lg:right-0 lg:top-full lg:mt-2 z-50 overflow-hidden rounded-2xl border border-[#E5E2D9] bg-white shadow-xl">
-          {searchSuggestions.length > 0 ? (
-            searchSuggestions.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleProductSelect(item.slug)}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-[#F7F4EC]"
-              >
-                <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-[#F0EDE6]">
-                  <PlantImage src={item.images[0]} alt="" className="h-full w-full object-cover" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#1A1A1A]">{item.name}</span>
-                  <span className="block truncate text-[11px] text-[#7A7A7A]">{item.category.replace(/-/g, ' ')}</span>
-                </span>
-                <span className="text-sm font-semibold text-[#13301B]">₹{item.price}</span>
+          {/* Col 2: Furniture */}
+          <div className="col-span-2 space-y-2">
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-3">
+              Furniture
+            </h4>
+            <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer font-medium">All Furniture</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">Sofas &amp; Curved Sofas</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">2 &amp; 3-Seater Sofas</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">Accent &amp; Lounge Chairs</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">Coffee &amp; Side Tables</button></li>
+              <li><button type="button" onClick={() => go('/collections/bedroom')} className="hover:text-[#B08956] cursor-pointer">Beds &amp; King-Size Beds</button></li>
+              <li><button type="button" onClick={() => go('/collections/bedroom')} className="hover:text-[#B08956] cursor-pointer">Headboards &amp; Benches</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">Console Tables</button></li>
+              <li><button type="button" onClick={() => go('/collections/dining-room')} className="hover:text-[#B08956] cursor-pointer">Dining Tables &amp; Chairs</button></li>
+              <li><button type="button" onClick={() => go('/collections/living-room')} className="hover:text-[#B08956] cursor-pointer">Living Room Edit</button></li>
+            </ul>
+          </div>
+
+          {/* Col 3: Dining + Lighting */}
+          <div className="col-span-2 space-y-5">
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">Dining</h4>
+              <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/dining')} className="hover:text-[#B08956] cursor-pointer">Dinnerware &amp; Serveware</button></li>
+                <li><button type="button" onClick={() => go('/collections/dining')} className="hover:text-[#B08956] cursor-pointer">Serving Platters &amp; Boards</button></li>
+                <li><button type="button" onClick={() => go('/collections/tea-coffee')} className="hover:text-[#B08956] cursor-pointer">Tea &amp; Coffee Sets</button></li>
+                <li><button type="button" onClick={() => go('/collections/glassware')} className="hover:text-[#B08956] cursor-pointer">Crystal Glassware &amp; Barware</button></li>
+                <li><button type="button" onClick={() => go('/collections/dining')} className="hover:text-[#B08956] cursor-pointer">Cutlery &amp; Table Accessories</button></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">Lighting</h4>
+              <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/genz-edit')} className="hover:text-[#B08956] cursor-pointer">Mushroom &amp; Opal Lamps</button></li>
+                <li><button type="button" onClick={() => go('/collections/lighting')} className="hover:text-[#B08956] cursor-pointer">Table &amp; Floor Lamps</button></li>
+                <li><button type="button" onClick={() => go('/collections/lighting')} className="hover:text-[#B08956] cursor-pointer">Pendant Lights &amp; Sconces</button></li>
+                <li><button type="button" onClick={() => go('/collections/lighting')} className="hover:text-[#B08956] cursor-pointer">Portable Lamps</button></li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Col 4: Home Decor + Home Textiles */}
+          <div className="col-span-2 space-y-5">
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">Home Decor</h4>
+              <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/vases')} className="hover:text-[#B08956] cursor-pointer">Vases &amp; Vessels</button></li>
+                <li><button type="button" onClick={() => go('/collections/sculptures')} className="hover:text-[#B08956] cursor-pointer">Sculptures &amp; Figurines</button></li>
+                <li><button type="button" onClick={() => go('/collections/home-decor')} className="hover:text-[#B08956] cursor-pointer">Decorative Bowls &amp; Trays</button></li>
+                <li><button type="button" onClick={() => go('/collections/candles')} className="hover:text-[#B08956] cursor-pointer">Candle Holders &amp; Stands</button></li>
+                <li><button type="button" onClick={() => go('/collections/lanterns')} className="hover:text-[#B08956] cursor-pointer">Lanterns &amp; Votives</button></li>
+                <li><button type="button" onClick={() => go('/collections/sculptures')} className="hover:text-[#B08956] cursor-pointer">Bookends &amp; Table Objects</button></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">Home Textiles</h4>
+              <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/textiles')} className="hover:text-[#B08956] cursor-pointer">Cushion Covers &amp; Throws</button></li>
+                <li><button type="button" onClick={() => go('/collections/textiles')} className="hover:text-[#B08956] cursor-pointer">Hand-Knotted Rugs</button></li>
+                <li><button type="button" onClick={() => go('/collections/table-linen')} className="hover:text-[#B08956] cursor-pointer">Table &amp; Bed Linen</button></li>
+                <li><button type="button" onClick={() => go('/collections/textiles')} className="hover:text-[#B08956] cursor-pointer">Linen Curtains</button></li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Col 5: Room & Edit Photo Cards */}
+          <div className="col-span-2 space-y-4">
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">
+              Shop By Room
+            </h4>
+            {[
+              { label: 'Living Room', img: IMG.livingWarm, href: '/collections/living-room' },
+              { label: 'Bedroom Sanctuary', img: IMG.bedKing, href: '/collections/bedroom' },
+              { label: 'Dining Room', img: '/dining/dc-dn-22-1.jpg', href: '/collections/dining-room' },
+            ].map((card) => (
+              <button key={card.label} type="button" onClick={() => go(card.href)} className="group block text-left w-full cursor-pointer">
+                <div className="aspect-[16/9.5] overflow-hidden bg-[#F5F2EC]">
+                  <img src={card.img} alt={card.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                </div>
+                <span className="block mt-1 text-[12px] text-[#4A443D] group-hover:text-[#B08956]">{card.label}</span>
               </button>
-            ))
-          ) : (
-            <p className="px-4 py-3 text-sm text-[#7A7A7A]">No products found</p>
-          )}
-          <button type="button" onClick={handleSearchSubmit} className="block w-full bg-[#F7F4EC] px-4 py-2.5 text-center text-xs font-semibold text-[#2D4A27] hover:underline">
-            View all results for &ldquo;{searchQuery.trim()}&rdquo;
-          </button>
+            ))}
+          </div>
+
+          {/* Col 6: Fragrance & Rituals */}
+          <div className="col-span-2 space-y-4">
+            <div>
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2.5">
+                Fragrance &amp; Rituals
+              </h4>
+              <button type="button" onClick={() => go('/collections/rituals')} className="group block w-full text-left cursor-pointer">
+                <div className="aspect-[4/3.2] overflow-hidden bg-[#F5F2EC]">
+                  <img src={IMG.incenseOil} alt="Fragrance and Rituals" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                </div>
+              </button>
+              <ul className="mt-3 space-y-1.5 text-[12.5px] text-[#4A443D]">
+                <li><button type="button" onClick={() => go('/collections/rituals')} className="hover:text-[#B08956] cursor-pointer">Scented Candles</button></li>
+                <li><button type="button" onClick={() => go('/collections/rituals')} className="hover:text-[#B08956] cursor-pointer">Reed Diffusers</button></li>
+                <li><button type="button" onClick={() => go('/collections/rituals')} className="hover:text-[#B08956] cursor-pointer">Room Sprays</button></li>
+                <li><button type="button" onClick={() => go('/collections/rituals')} className="hover:text-[#B08956] cursor-pointer">Incense &amp; Dhoop</button></li>
+                <li><button type="button" onClick={() => go('/collections/rituals')} className="hover:text-[#B08956] cursor-pointer">Aromatherapy</button></li>
+              </ul>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
-  );
+      );
+    }
+
+    if (id === 'wall-art') {
+      return (
+        <div className="max-w-[1440px] mx-auto px-8 xl:px-12 py-10 grid grid-cols-12 gap-8">
+          <div className="col-span-3 space-y-3">
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-3">Wall Art</h4>
+            <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">All Wall Art</button></li>
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">Framed Art Prints &amp; Triptychs</button></li>
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">Original Oil Paintings</button></li>
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">Gallery Wall Sets</button></li>
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">Botanical &amp; Indian-Inspired Art</button></li>
+              <li><button type="button" onClick={() => go('/collections/wall-art')} className="hover:text-[#B08956] cursor-pointer">Abstract &amp; Sculptural Wall Art</button></li>
+            </ul>
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] pt-3 mb-2">Mirrors</h4>
+            <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+              <li><button type="button" onClick={() => go('/collections/mirrors')} className="hover:text-[#B08956] cursor-pointer">Arched Brass Mirrors</button></li>
+              <li><button type="button" onClick={() => go('/collections/mirrors')} className="hover:text-[#B08956] cursor-pointer">Full-Length Floor Mirrors</button></li>
+              <li><button type="button" onClick={() => go('/collections/mirrors')} className="hover:text-[#B08956] cursor-pointer">Round &amp; Scalloped Mirrors</button></li>
+            </ul>
+          </div>
+          {[
+            { label: 'Framed Triptychs', img: IMG.artGallery, href: '/collections/wall-art' },
+            { label: 'Oil Studies on Linen', img: IMG.artPainting, href: '/collections/wall-art' },
+            { label: 'Arched Brass Mirrors', img: IMG.mirrorCorner, href: '/collections/mirrors' },
+          ].map((c) => (
+            <button key={c.label} type="button" onClick={() => go(c.href)} className="col-span-3 group text-left cursor-pointer">
+              <div className="aspect-[4/3.2] overflow-hidden bg-[#F5F2EC]">
+                <img src={c.img} alt={c.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span className="block mt-2.5 text-sm font-serif text-[#1E2B3A] group-hover:text-[#B08956]">{c.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (id === 'genz') {
+      return (
+        <div className="max-w-[1440px] mx-auto px-8 xl:px-12 py-10 grid grid-cols-12 gap-8">
+          <div className="col-span-3 space-y-2.5">
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-2">Gen-Z Edit</h4>
+            <p className="text-xs text-[#726A60] leading-relaxed">Sculptural lighting, bouclé seating, colourful glassware &amp; playful statement objects for modern spaces.</p>
+            <ul className="space-y-1.5 pt-1 text-[12.5px] text-[#4A443D]">
+              <li><button type="button" onClick={() => go('/collections/genz-edit')} className="hover:text-[#B08956] cursor-pointer">Mushroom &amp; Opal Lamps</button></li>
+              <li><button type="button" onClick={() => go('/collections/genz-edit')} className="hover:text-[#B08956] cursor-pointer">Sculptural Lighting</button></li>
+              <li><button type="button" onClick={() => go('/collections/furniture')} className="hover:text-[#B08956] cursor-pointer">Bouclé Furniture</button></li>
+              <li><button type="button" onClick={() => go('/collections/textiles')} className="hover:text-[#B08956] cursor-pointer">Statement Cushions</button></li>
+              <li><button type="button" onClick={() => go('/collections/vases')} className="hover:text-[#B08956] cursor-pointer">Quirky Vases &amp; Sculptures</button></li>
+              <li><button type="button" onClick={() => go('/collections/glassware')} className="hover:text-[#B08956] cursor-pointer">Colourful Glassware</button></li>
+              <li><button type="button" onClick={() => go('/collections/mirrors')} className="hover:text-[#B08956] cursor-pointer">Statement Mirrors</button></li>
+            </ul>
+          </div>
+          {[
+            { label: 'Opal Mushroom Lamps', img: '/lighting/dc-lt-05-1.jpg', href: '/collections/lighting' },
+            { label: 'Bouclé Sculptural Seating', img: IMG.chairBoucle, href: '/collections/furniture' },
+            { label: 'Full-Length Floor Mirrors', img: IMG.mirrorArch, href: '/collections/mirrors' },
+          ].map((c) => (
+            <button key={c.label} type="button" onClick={() => go(c.href)} className="col-span-3 group text-left cursor-pointer">
+              <div className="aspect-[4/3.2] overflow-hidden bg-[#F5F2EC]">
+                <img src={c.img} alt={c.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span className="block mt-2.5 text-sm font-serif text-[#1E2B3A] group-hover:text-[#B08956]">{c.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (id === 'gifting') {
+      return (
+        <div className="max-w-[1440px] mx-auto px-8 xl:px-12 py-10 grid grid-cols-12 gap-8">
+          <div className="col-span-3 space-y-2">
+            <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#1E2B3A] mb-3">Bespoke Gifting</h4>
+            <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+              <li><button type="button" onClick={() => go('/gifting')} className="hover:text-[#B08956] cursor-pointer">Housewarming Gifts</button></li>
+              <li><button type="button" onClick={() => go('/gifting')} className="hover:text-[#B08956] cursor-pointer">Wedding &amp; Anniversary Gifts</button></li>
+              <li><button type="button" onClick={() => go('/gifting')} className="hover:text-[#B08956] cursor-pointer">Luxury Gift Sets &amp; Boxes</button></li>
+              <li><button type="button" onClick={() => go('/gifting')} className="hover:text-[#B08956] cursor-pointer">Curated Gift Hampers</button></li>
+              <li><button type="button" onClick={() => go('/gifting')} className="hover:text-[#B08956] cursor-pointer">Festive &amp; Personalised Gifts</button></li>
+              <li><button type="button" onClick={() => go('/collections/corporate-gifting')} className="hover:text-[#B08956] cursor-pointer">Corporate Gifting</button></li>
+            </ul>
+          </div>
+          {[
+            { label: 'Housewarming Gift Boxes', img: IMG.giftBox, href: '/gifting' },
+            { label: 'Corporate Gift Collections', img: IMG.giftRibbon, href: '/collections/corporate-gifting' },
+            { label: 'Home Decor Hampers', img: IMG.giftHamper, href: '/gifting' },
+          ].map((c) => (
+            <button key={c.label} type="button" onClick={() => go(c.href)} className="col-span-3 group text-left cursor-pointer">
+              <div className="aspect-[4/3.2] overflow-hidden bg-[#F5F2EC]">
+                <img src={c.img} alt={c.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <span className="block mt-2.5 text-sm font-serif text-[#1E2B3A] group-hover:text-[#B08956]">{c.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="max-w-[1440px] mx-auto px-8 xl:px-12 py-10 grid grid-cols-12 gap-8">
+        <div className="col-span-3 space-y-2">
+          <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#B08956] mb-3">Our World</h4>
+          <ul className="space-y-1.5 text-[12.5px] text-[#4A443D]">
+            <li><button type="button" onClick={() => go('/about')} className="hover:text-[#B08956] cursor-pointer">About DeCorea &amp; Our Story</button></li>
+            <li><button type="button" onClick={() => go('/about')} className="hover:text-[#B08956] cursor-pointer">Indian Craftsmanship</button></li>
+            <li><button type="button" onClick={() => go('/collections/shop-all')} className="hover:text-[#B08956] cursor-pointer">Our Collections</button></li>
+            <li><button type="button" onClick={() => go('/projects')} className="hover:text-[#B08956] cursor-pointer">Interior Inspiration</button></li>
+            <li><button type="button" onClick={() => go('/blog')} className="hover:text-[#B08956] cursor-pointer">The Journal</button></li>
+            <li><button type="button" onClick={() => go('/contact')} className="hover:text-[#B08956] cursor-pointer">Contact Us</button></li>
+            <li><button type="button" onClick={() => go('/track-order')} className="hover:text-[#B08956] cursor-pointer">Track Your Order</button></li>
+          </ul>
+        </div>
+        {[
+          { label: 'Mehrauli Design Flagship', img: IMG.decorA, href: '/store-locator' },
+          { label: 'Architectural Commissions', img: IMG.decorD, href: '/projects' },
+          { label: 'Craft & Materials', img: IMG.vasePottery, href: '/about' },
+        ].map((c) => (
+          <button key={c.label} type="button" onClick={() => go(c.href)} className="col-span-3 group text-left cursor-pointer">
+            <div className="aspect-[4/3.2] overflow-hidden bg-[#F5F2EC]">
+              <img src={c.img} alt={c.label} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <span className="block mt-2.5 text-sm font-serif text-[#1E2B3A] group-hover:text-[#B08956]">{c.label}</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <>
-      <header id="navbar-main" className="b4p-fixed-theme sticky top-0 z-40 bg-white max-lg:border-b max-lg:border-[#ECE7DD] lg:bg-[#FAF5EE]/95 lg:backdrop-blur-md transition-all">
-        {/* Dynamic News Motion Announcement Ticker */}
-        <AnnouncementTicker />
+      <header
+        className="sticky top-0 z-40 bg-[#FAF0E2]/98 backdrop-blur-md border-b border-[#DFD1BC]"
+        onMouseLeave={scheduleClose}
+      >
+        <AnnouncementTicker navigate={navigate} />
 
-        {/* Main navigation: CardNav (React Bits) */}
-        <div className="lg:px-8 lg:py-3">
-          <div className="max-w-6xl mx-auto">
-            <CardNav
-              items={NAV_CARDS}
-              onNavigate={navigate}
-              onLogoClick={() => navigate('/')}
-              closeKey={currentPath}
-              logo={<Buddy4PlantLogo size={39} showText={false} />}
-              center={searchBox}
-              baseColor="#FAF5EE"
-              menuColor="#1F341C"
-              buttonBgColor="#13301B"
-              buttonTextColor="#F4EFE3"
-              buttonLabel={<><i className="fa-regular fa-paper-plane" aria-hidden="true" /> <span>Inquire Now</span></>}
-              onButtonClick={() => navigate('/garden-services?enquire=1')}
-              ease="power3.out"
-              actions={
-                <>
-                  {/* Locate our store */}
-                  <button
-                    id="store-locator-btn"
-                    type="button"
-                    onClick={() => navigate('/store-locator')}
-                    className="hidden sm:inline-flex p-2 text-[#1F341C] hover:text-[#182319] hover:bg-[#EBF3EC] rounded-full transition-colors"
-                    aria-label="Locate our store"
-                    title="Locate our store"
-                  >
-                    <MapPin className="w-5 h-5" />
-                  </button>
+        {/* Main Header Bar — Mobile: strictly centered logo + minimal icons | Desktop (lg+): untouched */}
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[68px] lg:h-[90px] flex items-center justify-between gap-4 relative z-20 bg-[#FAF0E2]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(true)}
+              aria-label="Open menu"
+              className="lg:hidden p-2 -ml-2 text-[#0D1B2A] cursor-pointer"
+            >
+              <i className="fa-solid fa-bars text-lg" aria-hidden="true" />
+            </button>
+            {/* Desktop logo (unchanged position) */}
+            <div className="hidden lg:flex">
+              <DeCoreaLogo size={68} onClick={() => go('/')} />
+            </div>
+          </div>
 
-                  {/* Search Button */}
-                  <button
-                    id="search-btn"
-                    type="button"
-                    onClick={() => {
-                      setIsSearchOpen(!isSearchOpen);
-                      setTimeout(() => searchInputRef.current?.focus(), 100);
-                    }}
-                    className="p-2 text-[#1F341C] hover:text-[#182319] hover:bg-[#EBF3EC] rounded-full transition-colors hidden"
-                    aria-label="Search nursery catalogue"
-                  >
-                    <Search className="w-5 h-5" />
-                  </button>
+          {/* Mobile strictly centered logo */}
+          <div className="lg:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
+            <DeCoreaLogo size={50} onClick={() => go('/')} />
+          </div>
 
-                  {/* Wishlist Icon */}
-                  <button
-                    id="wishlist-btn"
-                    type="button"
-                    onClick={() => navigate('/wishlist')}
-                    className="hidden sm:flex p-2 text-[#1F341C] hover:text-[#182319] hover:bg-[#EBF3EC] rounded-full relative transition-colors"
-                    aria-label="Wishlist"
-                  >
-                    <Heart className="w-5 h-5" />
-                    {wishlistCount > 0 && (
-                      <span
-                        id="wishlist-badge"
-                        className="absolute -top-0.5 -right-0.5 bg-[#2D4A27] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs"
-                      >
-                        {wishlistCount}
-                      </span>
-                    )}
-                  </button>
+          {/* Centered Uppercase Nav */}
+          <nav className="hidden lg:flex items-center gap-7 xl:gap-9 h-full" aria-label="Primary Navigation">
+            {TOP_LINKS.map((item) => {
+              const isOpen = openMega === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => {
+                    cancelClose();
+                    setOpenMega(item.id);
+                  }}
+                  onClick={() => go(item.href)}
+                  className={`relative h-full inline-flex items-center text-[11.5px] font-semibold tracking-[0.15em] uppercase transition-colors cursor-pointer ${
+                    item.accent
+                      ? 'text-[#9C6823] hover:text-[#0D1B2A]'
+                      : isOpen
+                      ? 'text-[#9C6823]'
+                      : 'text-[#0D1B2A] hover:text-[#9C6823]'
+                  }`}
+                >
+                  {item.label}
+                  {isOpen && <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#9C6823]" />}
+                </button>
+              );
+            })}
+          </nav>
 
-                  {/* Cart Icon */}
-                  <button
-                    id="cart-btn"
-                    type="button"
-                    onClick={() => setIsCartDrawerOpen(true)}
-                    className="max-lg:order-2 p-2 text-[#1F341C] hover:text-[#182319] hover:bg-[#EBF3EC] rounded-full relative transition-colors"
-                    aria-label="Shopping Cart"
-                  >
-                    <ShoppingBag className="w-5 h-5" />
-                    {itemCount > 0 && (
-                      <span
-                        id="cart-badge"
-                        className="absolute -top-0.5 -right-0.5 bg-[#2D6A4F] text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs animate-bounce"
-                      >
-                        {itemCount}
-                      </span>
-                    )}
-                  </button>
+          {/* Right Utilities — Minimal on mobile (Search + Bag), full on desktop (lg+) */}
+          <div className="flex items-center gap-3 lg:gap-5">
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMega(null);
+                setIsSearchOpen((v) => !v);
+                setTimeout(() => searchInputRef.current?.focus(), 80);
+              }}
+              className="flex items-center gap-1.5 text-[#0D1B2A] hover:text-[#9C6823] text-[12px] p-1 lg:p-0 cursor-pointer"
+              aria-label="Search"
+            >
+              <Search className="w-[18px] h-[18px] lg:w-[17px] lg:h-[17px] stroke-[1.5]" />
+              <span className="hidden xl:inline text-[#6B655D]">Search</span>
+            </button>
 
-                  {/* Account Icon & Dropdown */}
-                  <div className="relative max-lg:order-1" ref={accountMenuRef}>
+            <div className="relative hidden lg:block" ref={currencyRef}>
+              <button
+                type="button"
+                onClick={() => setIsCurrencyOpen((v) => !v)}
+                className="flex items-center gap-1 text-[12px] text-[#2B2621] hover:text-[#B08956] cursor-pointer"
+              >
+                <span>{CURRENCIES[currency].label}</span>
+                <ChevronDown className="w-3.5 h-3.5 stroke-[1.5]" />
+              </button>
+              {isCurrencyOpen && (
+                <div className="absolute right-0 top-full mt-3 w-32 bg-white border border-[#E6E0D6] shadow-lg py-1.5 z-50">
+                  {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => (
                     <button
-                      id="account-menu-btn"
+                      key={code}
                       type="button"
                       onClick={() => {
-                        if (!user && !isAdmin) {
-                          openAuthModal('login');
-                        } else {
-                          setIsAccountMenuOpen(!isAccountMenuOpen);
-                        }
+                        setCurrency(code);
+                        setIsCurrencyOpen(false);
                       }}
-                      className="flex items-center gap-1.5 p-2 text-[#1F341C] hover:text-[#182319] hover:bg-[#EBF3EC] rounded-full transition-colors"
-                      aria-label="Account options"
+                      className={`w-full text-left px-4 py-2 text-xs hover:bg-[#F8F5EF] cursor-pointer ${
+                        currency === code ? 'text-[#1E2B3A] font-semibold' : 'text-[#5C554B]'
+                      }`}
                     >
-                      <UserIcon className="w-5 h-5" />
-                      {isAdmin && (
-                        <span className="hidden xl:inline-block text-[9px] font-bold uppercase tracking-wider bg-[#2D4A27] text-white px-2 py-0.5 rounded-xs">
-                          Admin
-                        </span>
-                      )}
+                      {CURRENCIES[code].label}
                     </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-                    {/* Account Dropdown Menu */}
-                    {isAccountMenuOpen && (user || isAdmin) && (
-                      <div
-                        id="account-dropdown"
-                        className="absolute right-0 top-full mt-2 w-56 bg-[#FDFCF9] border border-[#E5E2D9] shadow-2xl py-2 z-50 rounded-lg animate-fadeIn"
-                      >
-                        <div className="px-4 py-2.5 border-b border-[#E5E2D9]">
-                          <p className="text-xs font-bold text-[#1A1A1A] truncate">
-                            {profile?.displayName || user?.displayName || (isAdmin ? 'Admin User' : 'Valued Customer')}
-                          </p>
-                          <p className="text-[11px] text-[#7A7A7A] truncate">{user?.email || (isAdmin ? 'admin@buddy4plant.com' : '')}</p>
-                        </div>
-
-                        <button
-                          onClick={() => {
-                            setIsAccountMenuOpen(false);
-                            navigate('/profile');
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-[#4A4A4A] hover:bg-[#F5F2EB] flex items-center gap-2"
-                        >
-                          <UserIcon className="w-4 h-4" />
-                          My Profile
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setIsAccountMenuOpen(false);
-                            navigate('/orders');
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-[#4A4A4A] hover:bg-[#F5F2EB] flex items-center gap-2"
-                        >
-                          <ShoppingBag className="w-4 h-4" />
-                          My Orders
-                        </button>
-
-                        <div className="border-t border-[#E5E2D9] my-1"></div>
-
-                        <button
-                          onClick={() => {
-                            setIsAccountMenuOpen(false);
-                            promptSignOut();
-                          }}
-                          className="w-full text-left px-4 py-2 text-xs text-rose-700 hover:bg-rose-50 flex items-center gap-2 font-medium"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          Sign Out
-                        </button>
+            <div className="relative hidden lg:block" ref={accountRef}>
+              <button
+                type="button"
+                onClick={() => setIsAccountOpen((v) => !v)}
+                className="text-[#2B2621] hover:text-[#B08956] p-1 cursor-pointer"
+                aria-label="Account"
+              >
+                <UserIcon className="w-[18px] h-[18px] stroke-[1.5]" />
+              </button>
+              {isAccountOpen && (
+                <div className="absolute right-0 top-full mt-3 w-52 bg-white border border-[#E6E0D6] shadow-xl py-2 z-50 animate-fadeIn">
+                  {user ? (
+                    <>
+                      <div className="px-4 py-2 border-b border-[#EFEAE1]">
+                        <p className="text-xs font-medium text-[#1B1917] truncate">{user.displayName}</p>
+                        <p className="text-[11px] text-[#726A60] truncate">{user.email}</p>
                       </div>
-                    )}
-                  </div>
-                </>
-              }
-            />
+                      <button type="button" onClick={() => go('/profile')} className="w-full text-left px-4 py-2.5 text-xs hover:bg-[#F8F5EF] cursor-pointer">My Profile</button>
+                      <button type="button" onClick={() => go('/orders')} className="w-full text-left px-4 py-2.5 text-xs hover:bg-[#F8F5EF] cursor-pointer">My Orders</button>
+                      <button type="button" onClick={() => go('/track-order')} className="w-full text-left px-4 py-2.5 text-xs hover:bg-[#F8F5EF] cursor-pointer">Track Order</button>
+                      <div className="border-t border-[#EFEAE1] my-1" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAccountOpen(false);
+                          promptSignOut();
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs text-rose-700 hover:bg-rose-50 cursor-pointer"
+                      >
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAccountOpen(false);
+                          openAuthModal('login');
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs font-medium text-[#1E2B3A] hover:bg-[#F8F5EF] cursor-pointer"
+                      >
+                        Sign In / Register
+                      </button>
+                      <button type="button" onClick={() => go('/track-order')} className="w-full text-left px-4 py-2.5 text-xs text-[#5C554B] hover:bg-[#F8F5EF] cursor-pointer">Track Order</button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => go('/wishlist')}
+              className="hidden lg:inline-flex relative text-[#2B2621] hover:text-[#B08956] p-1 cursor-pointer"
+              aria-label="Wishlist"
+            >
+              <Heart className="w-[18px] h-[18px] stroke-[1.5]" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 text-[10px] font-medium text-[#1E2B3A] leading-none">
+                  {wishlistCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCartDrawerOpen(true)}
+              className="relative text-[#2B2621] hover:text-[#B08956] p-1 cursor-pointer flex items-center"
+              aria-label="Bag"
+            >
+              <ShoppingBag className="w-[18px] h-[18px] stroke-[1.5]" />
+              <span className="absolute -top-1.5 -right-2 text-[10px] font-medium text-[#1B1917] leading-none min-w-[12px] text-center">
+                {itemCount}
+              </span>
+            </button>
           </div>
-          {/* Phones & tablets: full-width search bar under the logo row */}
-          <div className="lg:hidden px-4 pb-3 pt-0.5 b4p-mobile-search">{searchBox}</div>
         </div>
 
-        {/* Global Search Pop-Down Panel */}
-        {isSearchOpen && (
+        {/* Full-Width Luxury Mega-Menu Dropdown */}
+        {openMega && (
           <div
-            id="search-popdown"
-            className="mx-3 sm:mx-5 lg:mx-auto lg:max-w-6xl mb-3 rounded-2xl border border-[#E3DED1] bg-[#FDFCF9] shadow-xl p-4 animate-fadeIn"
+            onMouseEnter={cancelClose}
+            onMouseLeave={scheduleClose}
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FDF7EE] border-t border-[#DFD1BC] border-b border-b-[#CBB89A] shadow-[0_32px_64px_-22px_rgba(13,27,42,0.22)] z-50 animate-fadeIn"
           >
+            {renderMegaContent(openMega)}
+          </div>
+        )}
+
+        {/* Search Drawer */}
+        {isSearchOpen && (
+          <div className="border-t border-[#ECE6DC] bg-[#FBF9F5] py-5 px-4 sm:px-8 animate-fadeIn">
             <div className="max-w-3xl mx-auto">
-              <form onSubmit={handleSearchSubmit} className="relative">
+              <div className="relative flex items-center border-b border-[#1E2B3A]/40 pb-2">
+                <Search className="w-4 h-4 text-[#726A60] mr-3 shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search botanical plants, air purifiers, ceramic planters, organic neem..."
-                  className="w-full pl-10 pr-10 py-3 bg-white border border-[#D5D2C9] rounded-lg text-sm text-[#1A1A1A] placeholder-[#7A7A7A] focus:outline-none focus:border-[#2D4A27] focus:ring-2 focus:ring-[#2D4A27]/20 transition-all shadow-inner"
+                  placeholder="Search wall art, mirrors, mushroom lamps, ceramic vases, dinnerware..."
+                  className="w-full bg-transparent text-sm focus:outline-none"
                 />
-                <Search className="w-5 h-5 text-[#7A7A7A] absolute left-3.5 top-3.5" />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3.5 top-3.5 text-[#7A7A7A] hover:text-[#1A1A1A]"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </form>
-
-              {/* Live search recommendations */}
-              {searchSuggestions.length > 0 && (
-                <div className="mt-3 bg-white border border-[#E5E2D9] rounded-lg shadow-lg overflow-hidden divide-y divide-[#F0EDE6]">
-                  {searchSuggestions.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => handleProductSelect(item.slug)}
-                      className="p-3 hover:bg-[#F9F7F2] cursor-pointer flex items-center justify-between transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded overflow-hidden bg-[#F0EDE6] shrink-0">
-                          <PlantImage
-                            src={item.images[0]}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-[#1A1A1A]">{item.name}</p>
-                          <p className="text-[10px] text-[#7A7A7A] uppercase tracking-wider">
-                            {item.category.replace('-', ' ')} • {item.plantType}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-serif font-bold text-[#2D4A27]">
-                        ₹{item.price}
-                      </span>
-                    </div>
-                  ))}
-                  <div className="p-2.5 bg-[#F9F7F2] text-center text-xs text-[#2D4A27] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setIsSearchOpen(false);
+                  }}
+                  className="text-[#726A60] p-1 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {suggestions.length > 0 && (
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {suggestions.map((p) => (
                     <button
+                      key={p.id}
                       type="button"
-                      onClick={handleSearchSubmit}
-                      className="hover:underline flex items-center justify-center gap-1 w-full"
+                      onClick={() => {
+                        setSearchQuery('');
+                        go(`/product/${p.slug}`);
+                      }}
+                      className="flex items-center gap-3 p-2.5 bg-white border border-[#ECE6DC] hover:border-[#B08956] text-left cursor-pointer"
                     >
-                      View all results for &ldquo;{searchQuery}&rdquo;
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <span className="w-14 h-14 bg-[#F5F2EC] shrink-0 overflow-hidden">
+                        <PlantImage src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-serif text-[#1B1917] truncate">{p.name}</span>
+                        <span className="block text-[10px] uppercase tracking-[0.12em] text-[#726A60]">
+                          {p.subCategory || p.category.replace('-', ' ')}
+                        </span>
+                        <span className="block text-xs text-[#1E2B3A] mt-0.5">{formatPrice(p.price)}</span>
+                      </span>
                     </button>
-                  </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -502,613 +626,71 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
         )}
       </header>
 
-      {/* Robust Mobile Navigation Drawer (Overlay) */}
-      {isMobileMenuOpen && (
-        <div id="mobile-nav-drawer" className="b4p-fixed-theme fixed inset-0 z-[100] lg:hidden flex">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-[#0F1710]/70 backdrop-blur-xs transition-opacity animate-fadeIn"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-
-          {/* Drawer Container */}
-          <div
-            id="mobile-drawer"
-            className="relative z-10 w-full max-w-xs sm:max-w-sm bg-[#FDFCF9] shadow-2xl flex flex-col justify-between h-full overflow-hidden animate-slideRight"
-          >
-            {/* Drawer Header */}
-            <div className="p-4 border-b border-[#E5E2D9] flex items-center justify-between bg-[#F7FBF8]">
-              <div onClick={() => { navigate('/'); setIsMobileMenuOpen(false); }}>
-                <Buddy4PlantLogo size={36} showText={true} />
-              </div>
-              <button
-                id="close-mobile-menu-btn"
-                type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="w-10 h-10 flex items-center justify-center text-[#4A4A4A] hover:text-[#182319] hover:bg-[#E4EDE6] rounded-full transition-colors focus:outline-none"
-                aria-label="Close navigation menu"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {/* Mobile Drawer */}
+      {isMobileOpen && (
+        <div className="fixed inset-0 z-[100] lg:hidden flex">
+          <div className="fixed inset-0 bg-[#141D28]/55 backdrop-blur-xs" onClick={() => setIsMobileOpen(false)} />
+          <div className="relative z-10 w-[86vw] max-w-xs bg-[#FBF9F5] h-full flex flex-col shadow-2xl">
+            <div className="px-5 py-4 border-b border-[#E6E0D6] flex items-center justify-between bg-white">
+              <DeCoreaLogo size={28} onClick={() => go('/')} />
+              <button type="button" onClick={() => setIsMobileOpen(false)} className="p-1.5"><X className="w-5 h-5" /></button>
             </div>
-
-            {/* Drawer Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-5">
-              {/* Quick Mobile Search */}
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <input
-                  ref={mobileSearchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search plants, pots & care..."
-                  className="w-full pl-9 pr-8 py-2.5 bg-white border border-[#D5D2C9] rounded-lg text-xs text-[#1A1A1A] placeholder-[#7A7A7A] focus:outline-none focus:border-[#2D4A27]"
-                />
-                <Search className="w-4 h-4 text-[#7A7A7A] absolute left-3 top-3" />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-3 text-[#7A7A7A]"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </form>
-
-              {/* Navigation Links with Drill-Down - Exact 7 Sections */}
-              <div className="space-y-1">
-                {/* 1. Plants Accordion */}
-                <div className="rounded-lg overflow-hidden border border-[#E8E5DC] bg-white">
-                  <div
-                    onClick={() => setMobileExpandedCat(mobileExpandedCat === 'plants' ? null : 'plants')}
-                    className="flex items-center justify-between px-3 py-2.5 cursor-pointer bg-[#F8FAF8] hover:bg-[#EBF3EC] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#1F341C]">
-                      <Grid className="w-4 h-4 text-[#2D6A4F]" />
-                      Plants
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#5A6E55] transition-transform ${mobileExpandedCat === 'plants' ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-
-                  {mobileExpandedCat === 'plants' && (
-                    <div className="p-2 space-y-1 bg-[#FCFDFD] border-t border-[#E8E5DC]">
-                      <button
-                        onClick={() => {
-                          navigate('/plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-bold text-[#2D6A4F] hover:bg-[#EBF3EC] rounded"
-                      >
-                        • View All Plants
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/indoor-plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-leaf text-emerald-700 w-4" />
-                        Indoor Plants
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/xl-plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-tree text-emerald-700 w-4" />
-                        XL Plants
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/plant-bundles');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-boxes-stacked text-emerald-700 w-4" />
-                        Bundles
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/low-light-plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-moon text-emerald-700 w-4" />
-                        Low Light Plants
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/cacti-succulents');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-sun text-emerald-700 w-4" />
-                        Cacti and Succulents
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/hanging-plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-link text-emerald-700 w-4" />
-                        Hanging Plants
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/fruit-plants');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-lemon text-emerald-700 w-4" />
-                        Fruit Plants
-                      </button>
-                      <div className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#6B6B6B] flex items-center gap-2">
-                        <i className="fa-solid fa-location-dot text-emerald-700 w-4" />
-                        Shop by Location
-                      </div>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/location-balcony');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left pl-9 pr-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded"
-                      >
-                        Balcony
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/location-workspace');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left pl-9 pr-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded"
-                      >
-                        Workspace
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/location-living-room');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left pl-9 pr-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded"
-                      >
-                        Living Room
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/location-bedroom');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left pl-9 pr-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded"
-                      >
-                        Bedroom
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Pots and Planters Accordion */}
-                <div className="rounded-lg overflow-hidden border border-[#E8E5DC] bg-white">
-                  <div
-                    onClick={() => setMobileExpandedCat(mobileExpandedCat === 'pots' ? null : 'pots')}
-                    className="flex items-center justify-between px-3 py-2.5 cursor-pointer bg-[#F8FAF8] hover:bg-[#EBF3EC] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#1F341C]">
-                      <i className="fa-solid fa-layer-group text-[#2D4A27]" />
-                      Pots &amp; Planters
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#5A6E55] transition-transform ${mobileExpandedCat === 'pots' ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-
-                  {mobileExpandedCat === 'pots' && (
-                    <div className="p-2 space-y-1 bg-[#FCFDFD] border-t border-[#E8E5DC]">
-                      <button
-                        onClick={() => {
-                          navigate('/plants/pots-planters');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-bold text-[#2D6A4F] hover:bg-[#EBF3EC] rounded"
-                      >
-                        • View All Pots &amp; Planters
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/ceramic-pots');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#4A4A4A] hover:text-[#2D4A27] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-mug-hot text-emerald-700" />
-                        Ceramic Pots
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/plastic-pots');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#4A4A4A] hover:text-[#2D4A27] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-box text-emerald-700" />
-                        Plastic Pots
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/hanging-planters');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#4A4A4A] hover:text-[#2D4A27] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-link text-emerald-700" />
-                        Hanging Planters
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/plants/planter-stands');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#4A4A4A] hover:text-[#2D4A27] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-table text-emerald-700" />
-                        Planter Stands
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. Plant care Accordion */}
-                <div className="rounded-lg overflow-hidden border border-[#E8E5DC] bg-white">
-                  <div
-                    onClick={() => setMobileExpandedCat(mobileExpandedCat === 'care' ? null : 'care')}
-                    className="flex items-center justify-between px-3 py-2.5 cursor-pointer bg-[#F8FAF8] hover:bg-[#EBF3EC] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#1F341C]">
-                      <i className="fa-solid fa-flask text-[#2D4A27]" />
-                      Plant Care
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#5A6E55] transition-transform ${mobileExpandedCat === 'care' ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-
-                  {mobileExpandedCat === 'care' && (
-                    <div className="p-2 space-y-1 bg-[#FCFDFD] border-t border-[#E8E5DC]">
-                      <button
-                        onClick={() => {
-                          navigate('/collections/plant-care');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-bold text-[#2D6A4F] hover:bg-[#EBF3EC] rounded"
-                      >
-                        • View All Plant Care
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/fertilizers');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-seedling text-emerald-700 w-4" />
-                        Fertilizers & Plant Food
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/potting-soil');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-mountain text-emerald-700 w-4" />
-                        Soil & Potting Mix
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/pest-control');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-bug-slash text-emerald-700 w-4" />
-                        Pest Control
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/garden-tools');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-trowel text-emerald-700 w-4" />
-                        Garden Tools
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/watering-tools');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-droplet text-emerald-700 w-4" />
-                        Watering Solutions
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/collections/garden-decor');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-gem text-emerald-700 w-4" />
-                        Gardening Decor
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* 4. Gifting Accordion */}
-                <div className="rounded-lg overflow-hidden border border-[#E8E5DC] bg-white">
-                  <div
-                    onClick={() => setMobileExpandedCat(mobileExpandedCat === 'gifting' ? null : 'gifting')}
-                    className="flex items-center justify-between px-3 py-2.5 cursor-pointer bg-[#EAF5EC] hover:bg-[#D8EEDB] transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                      <Gift className="w-4 h-4 text-[#2D6A4F]" />
-                      Gifting
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#5A6E55] transition-transform ${mobileExpandedCat === 'gifting' ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-
-                  {mobileExpandedCat === 'gifting' && (
-                    <div className="p-2 space-y-1 bg-[#FCFDFD] border-t border-[#E8E5DC]">
-                      <button
-                        onClick={() => {
-                          navigate('/gifting');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-bold text-[#2D6A4F] hover:bg-[#EBF3EC] rounded"
-                      >
-                        • View All Gifts
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/gifting/corporate');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-briefcase text-emerald-700 w-4" />
-                        Corporate Gifting
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/gifting/festive');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-gift text-emerald-700 w-4" />
-                        Festive Gifting
-                      </button>
-                      <button
-                        onClick={() => {
-                          navigate('/gifting/green');
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-[#1A1A1A] hover:bg-[#F5F2EB] rounded flex items-center gap-2"
-                      >
-                        <i className="fa-solid fa-leaf text-emerald-700 w-4" />
-                        Green Gifting
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* 5. blog */}
+            <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
+              {/* Quick mobile Account / Wishlist / Track links */}
+              <div className="grid grid-cols-3 gap-2 pb-4 border-b border-[#DFD1BC] text-center">
                 <button
+                  type="button"
                   onClick={() => {
-                    navigate('/blog');
-                    setIsMobileMenuOpen(false);
+                    setIsMobileOpen(false);
+                    if (user) go('/profile');
+                    else openAuthModal('login');
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1F341C] hover:bg-[#EBF3EC] transition-colors"
+                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
                 >
-                  <span className="flex items-center gap-2.5">
-                    <i className="fa-solid fa-book-open text-[#2D4A27]" />
-                    Blog
-                  </span>
+                  <i className="fa-regular fa-user text-sm text-[#9C6823]" aria-hidden="true" />
+                  <span>{user ? 'Profile' : 'Sign In'}</span>
                 </button>
-
-                {/* 6. Gardening Services */}
                 <button
-                  onClick={() => {
-                    navigate('/garden-services');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1F341C] hover:bg-[#EBF3EC] transition-colors"
+                  type="button"
+                  onClick={() => go('/wishlist')}
+                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
                 >
-                  <span className="flex items-center gap-2.5">
-                    <i className="fa-solid fa-tree text-[#2D4A27] w-4 text-center" aria-hidden="true" />
-                    Gardening Services
-                  </span>
-                  <span className="text-[9px] bg-[#1F3B22] text-white px-2 py-0.5 rounded-full font-bold">
-                    Turnkey
-                  </span>
+                  <i className="fa-regular fa-heart text-sm text-[#9C6823]" aria-hidden="true" />
+                  <span>Saved ({wishlistCount})</span>
                 </button>
-
-                {/* 7. About us */}
                 <button
-                  onClick={() => {
-                    navigate('/about');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1F341C] hover:bg-[#EBF3EC] transition-colors"
+                  type="button"
+                  onClick={() => go('/track-order')}
+                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
                 >
-                  <span className="flex items-center gap-2.5">
-                    <i className="fa-solid fa-circle-info text-[#2D4A27]" />
-                    About Us
-                  </span>
-                </button>
-
-                {/* 8. Locate our store */}
-                <button
-                  onClick={() => {
-                    navigate('/store-locator');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1F341C] hover:bg-[#EBF3EC] transition-colors"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <MapPin className="w-4 h-4 text-[#2D4A27]" />
-                    Locate Our Store
-                  </span>
-                </button>
-
-                {/* Track Order shifted into My Profile section */}
-                <button
-                  onClick={() => {
-                    navigate('/profile?tab=track-order');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-[#2D4A27] bg-[#F2F7F2] hover:bg-[#E2ECE0] border border-[#C5DAC3] transition-colors mt-2"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Truck className="w-4 h-4 text-[#2D4A27]" />
-                    Track Order &amp; Shipments
-                  </span>
-                  <span className="text-[9px] bg-[#2D4A27] text-white px-2 py-0.5 rounded-full font-bold">
-                    My Profile
-                  </span>
+                  <i className="fa-solid fa-truck-fast text-sm text-[#9C6823]" aria-hidden="true" />
+                  <span>Track</span>
                 </button>
               </div>
-
-              {/* WhatsApp Support Card */}
-              {settings.whatsappSupportNumber && (
-                <a
-                  href={`https://wa.me/${settings.whatsappSupportNumber.replace(/[^0-9]/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-3 p-3 bg-[#EBF7EE] border border-[#BDE8C6] rounded-lg text-xs font-bold text-[#1F4522] hover:bg-[#DCF2E0] transition-colors"
-                >
-                  <div className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
-                    <MessageCircle className="w-4 h-4" />
+              {[
+                { title: 'Furniture & Rooms', links: [['All Furniture', '/collections/furniture'], ['Living Room', '/collections/living-room'], ['Bedroom Sanctuary', '/collections/bedroom'], ['Dining Room', '/collections/dining-room']] },
+                { title: 'Collections & Edits', links: [['The Maison Collection', '/collections/maison-collection'], ['The Heritage Edit', '/collections/heritage-edit'], ['The Gen-Z Edit', '/collections/genz-edit'], ['New Arrivals', '/collections/new-arrivals'], ['Bestsellers', '/collections/bestsellers']] },
+                { title: 'Home Decor & Lighting', links: [['All Decor', '/collections/home-decor'], ['Vases & Vessels', '/collections/vases'], ['Sculptures & Objects', '/collections/sculptures'], ['Lanterns & Candles', '/collections/lanterns'], ['Lighting', '/collections/lighting'], ['Fragrance & Rituals', '/collections/rituals']] },
+                { title: 'Wall Art & Mirrors', links: [['Wall Art', '/collections/wall-art'], ['Mirrors', '/collections/mirrors']] },
+                { title: 'Dining & Textiles', links: [['Dinnerware & Serveware', '/collections/dining'], ['Glassware & Bar', '/collections/glassware'], ['Tea & Coffee', '/collections/tea-coffee'], ['Cushions, Rugs & Linen', '/collections/textiles']] },
+                { title: 'Gifting', links: [['All Gift Sets', '/gifting'], ['Corporate Gifting', '/collections/corporate-gifting']] },
+                { title: 'Our World', links: [['About Us', '/about'], ['Showrooms', '/store-locator'], ['Journal', '/blog'], ['Track Order', '/track-order']] },
+              ].map((sec) => (
+                <div key={sec.title} className="border-b border-[#ECE6DC] pb-4">
+                  <p className="text-[11px] tracking-[0.18em] uppercase font-semibold text-[#1E2B3A] mb-2.5">{sec.title}</p>
+                  <div className="space-y-2 pl-1">
+                    {sec.links.map(([label, href]) => (
+                      <button key={label} type="button" onClick={() => go(href)} className="block text-[13px] text-[#5C554B] hover:text-[#1E2B3A]">
+                        {label}
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <p className="font-bold leading-tight">Plant Doctor WhatsApp Helpline</p>
-                    <p className="text-[10px] text-[#3D7142] font-normal">Instant care advice & plant queries</p>
-                  </div>
-                </a>
-              )}
-            </div>
-
-            {/* Drawer Footer Actions */}
-            <div className="p-4 border-t border-[#E5E2D9] bg-[#F7FBF8] dark:bg-[#141E15] space-y-2">
-
-              {!user && !isAdmin ? (
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    openAuthModal('login');
-                  }}
-                  className="w-full py-2.5 border-2 border-[#2D4A27] text-[11px] uppercase tracking-wider font-extrabold text-[#2D4A27] hover:bg-[#2D4A27] hover:text-white rounded transition-colors"
-                >
-                  Sign In / Register
-                </button>
-              ) : (
-                <div className="flex items-center justify-between pt-1 text-xs">
-                  <span className="text-[#5A5A5A] truncate">
-                    Hi, <strong className="text-[#1A1A1A]">{profile?.displayName || user?.displayName || 'Gardener'}</strong>
-                  </span>
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      promptSignOut();
-                    }}
-                    className="text-rose-700 font-bold hover:underline"
-                  >
-                    Sign Out
-                  </button>
                 </div>
-              )}
+              ))}
             </div>
           </div>
         </div>
       )}
-
-      {/* Sleek Mobile Bottom Navigation Bar (High usability on phones) */}
-      <div
-        id="mobile-bottom-bar"
-        className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#FDFCF9]/98 backdrop-blur-md border-t border-[#E5E2D9] px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.06)]"
-      >
-        <button
-          onClick={() => navigate('/')}
-          className={`flex flex-col items-center justify-center p-1 min-w-[54px] ${currentPath === '/' ? 'text-[#2D4A27] font-bold' : 'text-[#6A7B6B]'
-            }`}
-        >
-          <Home className="w-5 h-5" />
-          <span className="text-[9px] uppercase tracking-tighter mt-0.5">Home</span>
-        </button>
-
-        <button
-          onClick={() => navigate('/plants')}
-          className={`flex flex-col items-center justify-center p-1 min-w-[54px] ${currentPath.startsWith('/plants') ? 'text-[#2D4A27] font-bold' : 'text-[#6A7B6B]'
-            }`}
-        >
-          <Grid className="w-5 h-5" />
-          <span className="text-[9px] uppercase tracking-tighter mt-0.5">Shop</span>
-        </button>
-
-        <button
-          onClick={() => navigate('/track-order')}
-          className={`flex flex-col items-center justify-center p-1 min-w-[54px] ${currentPath.includes('track-order') ? 'text-[#2D4A27] font-bold' : 'text-[#6A7B6B]'
-            }`}
-        >
-          <Truck className="w-5 h-5" />
-          <span className="text-[9px] uppercase tracking-tighter mt-0.5">Track</span>
-        </button>
-
-        <button
-          onClick={() => navigate('/wishlist')}
-          className={`flex flex-col items-center justify-center p-1 min-w-[54px] relative ${currentPath === '/wishlist' ? 'text-[#2D4A27] font-bold' : 'text-[#6A7B6B]'
-            }`}
-        >
-          <Heart className="w-5 h-5" />
-          {wishlistCount > 0 && (
-            <span className="absolute top-0 right-3 bg-[#2D4A27] text-white text-[8px] font-bold w-3.5 h-3.5 rounded-full flex items-center justify-center">
-              {wishlistCount}
-            </span>
-          )}
-          <span className="text-[9px] uppercase tracking-tighter mt-0.5">Wishlist</span>
-        </button>
-
-        {/* Account (the cart is already in the top bar on phones) */}
-        <button
-          onClick={() => (user || isAdmin ? navigate('/profile') : openAuthModal('login'))}
-          className={`flex flex-col items-center justify-center p-1 min-w-[54px] relative hover:text-[#2D4A27] ${currentPath.startsWith('/profile') || currentPath.startsWith('/orders') ? 'text-[#13301B] font-bold' : 'text-[#6A7B6B]'
-            }`}
-        >
-          <UserIcon className="w-5 h-5" />
-          <span className="text-[9px] uppercase tracking-tighter mt-0.5">{user || isAdmin ? 'Account' : 'Sign In'}</span>
-        </button>
-      </div>
     </>
   );
 };

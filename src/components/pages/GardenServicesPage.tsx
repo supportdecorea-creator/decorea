@@ -723,7 +723,7 @@ export const GardenServicesPage: React.FC<{ navigate: (path: string) => void }> 
   };
 
   const waText = encodeURIComponent(
-    `Hi Buddy4Plant team, I just sent an enquiry on your website.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nNeed: ${form.enquiryType}\nProperty: ${form.propertyType}\nCity: ${form.city}${
+    `Hi DeCorea team, I just sent an enquiry on your website.\n\nName: ${form.fullName}\nPhone: ${form.phone}\nNeed: ${form.enquiryType}\nProperty: ${form.propertyType}\nCity: ${form.city}${
       !isHelp ? `\nArea: ${form.area}` : ''
     }${form.organisation ? `\nOrganisation: ${form.organisation}` : ''}${form.message ? `\nDetails: ${form.message}` : ''}`
   );
@@ -777,7 +777,7 @@ export const GardenServicesPage: React.FC<{ navigate: (path: string) => void }> 
                 {noFreeVisit(C.hero.primaryButton, 'Plan My Dream Garden')}
               </button>
               <a
-                href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(C.hero.whatsappMessage || 'Hi Buddy4Plant, I want to book a gardening consultation')}`}
+                href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(C.hero.whatsappMessage || 'Hi DeCorea, I want to book a gardening consultation')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full sm:w-auto px-7 py-3.5 rounded-full border border-white/60 hover:bg-white/15 text-white text-sm font-semibold transition-colors text-center cursor-pointer"

@@ -1,5 +1,5 @@
 /**
- * Buddy4Plant SEO helpers: title, meta description, canonical URL, Open Graph / Twitter tags
+ * DeCorea SEO helpers: title, meta description, canonical URL, Open Graph / Twitter tags
  * and JSON-LD structured data for each page.
  *
  * The production server (server.ts) injects the same tags into the HTML for crawlers
@@ -9,11 +9,11 @@ import type { BlogPost } from '../services/blogService';
 import type { Product } from '../types';
 import { HOME_SEO } from '../data/seoCopy';
 
-export const SITE_URL = 'https://buddy4plant.in';
-export const SITE_NAME = 'Buddy4Plant';
-export const DEFAULT_TITLE = HOME_SEO.title;
-export const DEFAULT_DESCRIPTION = HOME_SEO.description;
-export const DEFAULT_IMAGE = '/plant-photos/areca-palm-plant.jpg';
+export const SITE_URL = 'https://decorea.in';
+export const SITE_NAME = 'DeCorea';
+export const DEFAULT_TITLE = 'DeCorea — Luxury Home Decor, Wall Art & Artisan Living';
+export const DEFAULT_DESCRIPTION = 'Discover DeCorea: museum-grade wall art, handcrafted ceramics, sculptural lighting, fine dining tableware, and heirloom home decor.';
+export const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85';
 
 export const absUrl = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path.startsWith('/') ? '' : '/'}${path}`);
 

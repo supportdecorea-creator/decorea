@@ -137,7 +137,7 @@ async function paidOnRazorpay(order) {
 }
 
 // ---- Cash on Delivery: read the order straight from the store database (never trust the browser's copy) ----
-const FIREBASE_PROJECT = 'buddy4plant-24f6f';
+const FIREBASE_PROJECT = 'decorea-24f6f';
 const fsValue = (v) => {
   if (!v || typeof v !== 'object') return undefined;
   if ('stringValue' in v) return v.stringValue;

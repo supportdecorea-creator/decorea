@@ -1,6 +1,6 @@
 import { BotanicalProject } from '../types';
 
-/** Landscaping & gardening projects completed by Buddy4Plant (shown on Gardening Services and Projects pages). */
+/** Landscaping & gardening projects completed by DeCorea (shown on Gardening Services and Projects pages). */
 export const LANDSCAPE_PROJECTS: BotanicalProject[] = [
   {
     id: "up112-landscaping",

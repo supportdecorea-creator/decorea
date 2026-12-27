@@ -79,7 +79,7 @@ export default async (req) => {
       const r = await rzpFetch('https://api.razorpay.com/v1/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: auth() },
-        body: JSON.stringify({ amount: Math.round(amount * 100), currency: 'INR', receipt, payment_capture: 1, notes: { receipt, store: 'Buddy4Plant' } }),
+        body: JSON.stringify({ amount: Math.round(amount * 100), currency: 'INR', receipt, payment_capture: 1, notes: { receipt, store: 'DeCorea' } }),
       });
       const order = await r.json();
       if (!r.ok) {

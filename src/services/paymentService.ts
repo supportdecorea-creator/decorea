@@ -103,12 +103,12 @@ export async function processRazorpayCheckout({
     order_id: order.orderId,
     amount: order.amount,
     currency: order.currency || 'INR',
-    name: 'Buddy4Plant',
+    name: 'DeCorea',
     description: `Order ${orderNumber}`,
     ...(logo ? { image: logo } : {}),
     prefill: { name: customerName, email: customerEmail, contact: phone },
     notes: { order_number: orderNumber },
-    theme: { color: '#13301B' },
+    theme: { color: '#1E2B3A' },
     // UPI and cards shown first; netbanking and wallets stay available below
     config: {
       display: {

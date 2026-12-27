@@ -1,5 +1,5 @@
 /**
- * Buddy4Plant - generates public/sitemap.xml, public/robots.txt and public/seo-routes.json.
+ * DeCorea - generates public/sitemap.xml, public/robots.txt and public/seo-routes.json.
  * seo-routes.json is used by server.ts (production) to put the right <title>, description,
  * canonical, Open Graph tags and JSON-LD into the HTML for each URL, so crawlers and link
  * previews see them without running JavaScript.
@@ -53,28 +53,28 @@ add('/about', ABOUT_SEO, '0.5');
 add('/store-locator', {
   ...STORE_SEO,
   jsonLd: [{
-    '@context': 'https://schema.org', '@type': 'GardenStore', '@id': `${SITE_URL}/#store`, name: 'Buddy4Plant',
+    '@context': 'https://schema.org', '@type': 'GardenStore', '@id': `${SITE_URL}/#store`, name: 'DeCorea',
     url: `${SITE_URL}/store-locator`, image: absUrl('/plant-photos/areca-palm-plant.jpg'), telephone: '+91-8004881668',
     address: { '@type': 'PostalAddress', addressLocality: 'Lucknow', addressRegion: 'Uttar Pradesh', addressCountry: 'IN' },
     geo: { '@type': 'GeoCoordinates', latitude: 26.9039826, longitude: 80.9602056 },
     hasMap: 'https://maps.app.goo.gl/kF5HbobUaLwzu3vu9', parentOrganization: { '@id': `${SITE_URL}/#organization` },
   }],
 }, '0.7');
-add('/contact', { title: 'Contact Buddy4Plant | Plants & Landscaping, Lucknow', description: 'Contact Buddy4Plant on WhatsApp or email for plant orders, bulk and corporate orders, and landscaping or garden maintenance enquiries.' }, '0.5');
-add('/care-guide', { title: 'Plant Care Guide | Buddy4Plant', description: 'Simple care guide for your new plants from Buddy4Plant: light, watering, soil, feeding and common problems.' }, '0.5');
-add('/plant-doctor', { title: 'Plant Doctor - Fix Common Plant Problems | Buddy4Plant', description: 'Yellow leaves, brown tips, drooping stems or pests? Find the likely cause and the fix with the Buddy4Plant plant doctor.' }, '0.5');
-add('/reviews', { title: 'Customer Reviews | Buddy4Plant', description: 'Read what customers say about Buddy4Plant plants, pots, delivery and landscaping services.' }, '0.5');
+add('/contact', { title: 'Contact DeCorea | Plants & Landscaping, Lucknow', description: 'Contact DeCorea on WhatsApp or email for plant orders, bulk and corporate orders, and landscaping or garden maintenance enquiries.' }, '0.5');
+add('/care-guide', { title: 'Plant Care Guide | DeCorea', description: 'Simple care guide for your new plants from DeCorea: light, watering, soil, feeding and common problems.' }, '0.5');
+add('/plant-doctor', { title: 'Plant Doctor - Fix Common Plant Problems | DeCorea', description: 'Yellow leaves, brown tips, drooping stems or pests? Find the likely cause and the fix with the DeCorea plant doctor.' }, '0.5');
+add('/reviews', { title: 'Customer Reviews | DeCorea', description: 'Read what customers say about DeCorea plants, pots, delivery and landscaping services.' }, '0.5');
 add('/collections', COLLECTIONS_SEO, '0.6');
-add('/shipping-policy', { title: 'Shipping Policy | Buddy4Plant', description: 'How Buddy4Plant packs and delivers plants and pots: delivery areas, timelines and charges.' }, '0.3');
-add('/refund-policy', { title: 'Refund & Cancellation Policy | Buddy4Plant', description: 'Buddy4Plant refund, return and cancellation policy for plants, pots and other orders.' }, '0.3');
-add('/privacy-policy', { title: 'Privacy Policy | Buddy4Plant', description: 'How Buddy4Plant collects, uses and protects your personal information.' }, '0.3');
-add('/terms-and-conditions', { title: 'Terms & Conditions | Buddy4Plant', description: 'Terms and conditions for using the Buddy4Plant website and placing orders.' }, '0.3');
+add('/shipping-policy', { title: 'Shipping Policy | DeCorea', description: 'How DeCorea packs and delivers plants and pots: delivery areas, timelines and charges.' }, '0.3');
+add('/refund-policy', { title: 'Refund & Cancellation Policy | DeCorea', description: 'DeCorea refund, return and cancellation policy for plants, pots and other orders.' }, '0.3');
+add('/privacy-policy', { title: 'Privacy Policy | DeCorea', description: 'How DeCorea collects, uses and protects your personal information.' }, '0.3');
+add('/terms-and-conditions', { title: 'Terms & Conditions | DeCorea', description: 'Terms and conditions for using the DeCorea website and placing orders.' }, '0.3');
 for (const [p, seo] of Object.entries(GIFTING_SEO)) add(p, seo, p === '/gifting' ? '0.7' : '0.6');
 
 // Blog
 add('/blog', BLOG_SEO, '0.8');
 for (const [id, label] of Object.entries(BLOG_SECTIONS)) {
-  add(`/blog/${id}`, { title: `${label} - Guides & Tips | Buddy4Plant`, description: `Buddy4Plant guides on ${label.toLowerCase()} for Indian homes, gardens and campuses.` }, '0.6');
+  add(`/blog/${id}`, { title: `${label} - Guides & Tips | DeCorea`, description: `DeCorea guides on ${label.toLowerCase()} for Indian homes, gardens and campuses.` }, '0.6');
 }
 for (const post of PILLAR_ARTICLES) {
   const path = blogPath(post);

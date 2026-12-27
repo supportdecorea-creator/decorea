@@ -3,11 +3,11 @@ import { Product } from '../types';
 /** Plant Care catalogue: fertilizers, soil, pest control, garden tools, watering and decor. */
 export const CARE_CATALOGUE: Product[] = [
   {
-    id: 'b4p-care-buddy4plant-plant-food',
-    name: 'Buddy4Plant Plant Food - Protection + Nutrition',
-    slug: 'buddy4plant-plant-food',
+    id: 'b4p-care-decorea-plant-food',
+    name: 'DeCorea Plant Food - Protection + Nutrition',
+    slug: 'decorea-plant-food',
     shortDescription: '100% organic plant food with vermicompost for nutrition and neem extract for natural protection.',
-    description: 'Our own Buddy4Plant Plant Food gives your plants two things in one pack: nutrition and protection. It is made with vermicompost that feeds the soil and roots, and neem extract that naturally keeps insects and fungus away - so there is no need for harmful chemicals. Safe for all indoor and outdoor plants, vegetables, herbs and flowering plants. How to use: mix 2-3 tablespoons into the top soil of a 8-10 inch pot every 15-20 days and water well. For bigger pots and garden beds, use 1-2 handfuls.',
+    description: 'Our own DeCorea Plant Food gives your plants two things in one pack: nutrition and protection. It is made with vermicompost that feeds the soil and roots, and neem extract that naturally keeps insects and fungus away - so there is no need for harmful chemicals. Safe for all indoor and outdoor plants, vegetables, herbs and flowering plants. How to use: mix 2-3 tablespoons into the top soil of a 8-10 inch pot every 15-20 days and water well. For bigger pots and garden beds, use 1-2 handfuls.',
     price: 299,
     compareAtPrice: 399,
     stock: 150,
@@ -30,7 +30,7 @@ export const CARE_CATALOGUE: Product[] = [
     bestseller: true,
     newArrival: true,
     active: true,
-    tags: ['plant-care', 'fertilizers', 'buddy4plant'],
+    tags: ['plant-care', 'fertilizers', 'decorea'],
     careInstructions: {
       light: 'Store in a cool, dry place away from direct sunlight.',
       water: 'Mix 2-3 tablespoons into the top soil of a 8-10 inch pot every 15-20 days and water well.',
@@ -40,11 +40,11 @@ export const CARE_CATALOGUE: Product[] = [
     },
   },
   {
-    id: 'b4p-care-buddy4plant-vermicompost-50kg',
-    name: 'Buddy4Plant Vermicompost (Kechua Khad) - 50 kg',
-    slug: 'buddy4plant-vermicompost-50kg',
+    id: 'b4p-care-decorea-vermicompost-50kg',
+    name: 'DeCorea Vermicompost (Kechua Khad) - 50 kg',
+    slug: 'decorea-vermicompost-50kg',
     shortDescription: 'Pure organic vermicompost (kechua khad) in a big 50 kg bag - for gardens, farms and nurseries.',
-    description: 'Buddy4Plant Vermicompost (kechua khad) is 100% organic compost made by earthworms. It makes soil soft, rich and full of good microbes, so plants grow greener and stronger. The big 50 kg bag is best value for home gardens, terrace farms, nurseries, farms and landscaping. How to use: mix 1 part vermicompost with 3 parts soil when potting, or add 2-3 handfuls on top of the soil of each pot every month and water well. For garden beds, spread 1-2 kg per square metre.',
+    description: 'DeCorea Vermicompost (kechua khad) is 100% organic compost made by earthworms. It makes soil soft, rich and full of good microbes, so plants grow greener and stronger. The big 50 kg bag is best value for home gardens, terrace farms, nurseries, farms and landscaping. How to use: mix 1 part vermicompost with 3 parts soil when potting, or add 2-3 handfuls on top of the soil of each pot every month and water well. For garden beds, spread 1-2 kg per square metre.',
     price: 1499,
     compareAtPrice: 1999,
     stock: 40,
@@ -67,7 +67,7 @@ export const CARE_CATALOGUE: Product[] = [
     bestseller: true,
     newArrival: false,
     active: true,
-    tags: ['plant-care', 'fertilizers', 'buddy4plant'],
+    tags: ['plant-care', 'fertilizers', 'decorea'],
     careInstructions: {
       light: 'Store in a cool, dry and shaded place.',
       water: 'Mix 1 part vermicompost with 3 parts soil when potting, or add 2-3 handfuls on top of each pot every month and water well.',
