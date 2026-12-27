@@ -164,6 +164,79 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
 
       <DeCoreaFooterArt />
 
+      {/* Legal links & accepted payment badges row (symmetrical single-line desktop, 5x2 grid mobile) */}
+      <div className="border-t border-[#9C6823]/25 bg-[#0B1724]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 space-y-5">
+          {/* Top line: Copyright + 10 uniform payment badges */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <p className="text-xs text-[#FAF0E2]/80 text-center lg:text-left whitespace-nowrap shrink-0">
+              &copy; {new Date().getFullYear()} DeCorea. All rights reserved.
+            </p>
+
+            <div
+              className="grid grid-cols-5 sm:grid-cols-5 lg:flex lg:flex-nowrap items-center gap-1.5 w-full max-w-[380px] sm:max-w-[440px] lg:max-w-none lg:w-auto mx-auto lg:mx-0"
+              aria-label="Accepted payment methods"
+            >
+              {/* Visa */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-white text-[#1A1F71] text-[9.5px] font-black italic tracking-tight border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                VISA
+              </span>
+              {/* Mastercard */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-[#1C2632] border border-[#E5CAA0]/25 shadow-xs" title="Mastercard">
+                <span className="w-3.5 h-3.5 rounded-full bg-[#EB001B] inline-block" />
+                <span className="w-3.5 h-3.5 rounded-full bg-[#F79E1B] inline-block -ml-1.5 opacity-95" />
+              </span>
+              {/* Amex */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-[#006FCF] text-white text-[8.5px] font-extrabold tracking-tight leading-none border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                AMEX
+              </span>
+              {/* RuPay */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-white text-[#0B3B8C] text-[9.5px] font-extrabold tracking-tight border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                Ru<span className="text-[#F37021]">Pay</span>
+              </span>
+              {/* UPI */}
+              <span className="inline-flex items-center justify-center gap-0.5 h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-white text-[#1F2937] text-[9.5px] font-extrabold tracking-tight border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                UPI
+                <span className="inline-block w-0 h-0 border-l-[4px] border-l-[#F37021] border-y-[3px] border-y-transparent" />
+              </span>
+              {/* G Pay */}
+              <span className="inline-flex items-center justify-center gap-0.5 h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-white text-[#3C4043] text-[9.5px] font-bold border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                <span className="font-extrabold text-[#4285F4]">G</span>Pay
+              </span>
+              {/* PhonePe */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[54px] rounded-[6px] bg-white text-[#5F259F] text-[9px] font-extrabold border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                PhonePe
+              </span>
+              {/* Paytm */}
+              <span className="inline-flex items-center justify-center h-7 lg:px-2.5 lg:min-w-[46px] rounded-[6px] bg-white text-[#002E6E] text-[9.5px] font-extrabold border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                pay<span className="text-[#00BAF2]">tm</span>
+              </span>
+              {/* Net Banking */}
+              <span className="inline-flex items-center justify-center gap-1 h-7 lg:px-2.5 lg:min-w-[58px] rounded-[6px] bg-white text-[#0D1B2A] text-[8.5px] font-bold border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                <i className="fa-solid fa-building-columns text-[8.5px] text-[#0D1B2A]" aria-hidden="true" />
+                <span className="hidden lg:inline">Net Banking</span>
+                <span className="lg:hidden">Bank</span>
+              </span>
+              {/* COD */}
+              <span className="inline-flex items-center justify-center gap-1 h-7 lg:px-2.5 lg:min-w-[48px] rounded-[6px] bg-white text-[#0D1B2A] text-[9px] font-bold border border-[#E5CAA0]/25 shadow-xs whitespace-nowrap">
+                <i className="fa-solid fa-money-bill-wave text-[8.5px] text-[#9C6823]" aria-hidden="true" />
+                COD
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom line: Symmetrical legal links */}
+          <div className="pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-nowrap lg:items-center lg:justify-center gap-x-6 gap-y-2.5 text-center text-[11px] tracking-[0.04em] text-[#FAF0E2]/70">
+            <a href="/privacy-policy" onClick={go('/privacy-policy')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Privacy Policy</a>
+            <a href="/refund-policy" onClick={go('/refund-policy')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Refund Policy</a>
+            <a href="/terms-and-conditions" onClick={go('/terms-and-conditions')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Terms of Service</a>
+            <a href="/shipping-policy" onClick={go('/shipping-policy')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Shipping Policy</a>
+            <a href="/contact" onClick={go('/contact')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Contact Information</a>
+            <a href="/terms-and-conditions" onClick={go('/terms-and-conditions')} className="hover:text-[#E5CAA0] transition-colors whitespace-nowrap">Legal Notice</a>
+          </div>
+        </div>
+      </div>
+
       <div className="border-t border-[#9C6823]/30 bg-[#070D15] py-3">
         <div className="flex items-center justify-center gap-6 text-[9.5px] sm:text-[10px] tracking-[0.26em] uppercase text-[#E5CAA0]/85 px-4">
           <span>Est. 2026</span>
