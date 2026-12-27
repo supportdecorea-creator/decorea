@@ -2,9 +2,9 @@ import {
   collection,
   doc,
   getDocs,
+  onSnapshot,
   query,
   setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore';
 import { db, auth, withTimeout } from '../config/firebase';
@@ -163,35 +163,176 @@ export async function getOrdersByCustomer(customerId: string, email?: string): P
   return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
 }
 
+export const ORDER_FLOW: OrderStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Processing',
+  'Packed',
+  'Shipped',
+  'Out for Delivery',
+  'Delivered',
+];
+
+export const isTerminalOrderStatus = (status: OrderStatus): boolean =>
+  status === 'Delivered' || status === 'Cancelled' || status === 'Refunded';
+
+export const getNextOrderStatus = (current: OrderStatus): OrderStatus | null => {
+  if (isTerminalOrderStatus(current)) return null;
+  const idx = ORDER_FLOW.indexOf(current);
+  if (idx < 0 || idx >= ORDER_FLOW.length - 1) return null;
+  return ORDER_FLOW[idx + 1];
+};
+
+export const canAdminCancelStatus = (status: OrderStatus): boolean =>
+  ['Pending', 'Confirmed', 'Processing', 'Packed'].includes(status);
+
+export const canTransitionOrderStatus = (from: OrderStatus, to: OrderStatus): boolean => {
+  if (from === to) return true; // allow tracking metadata/note updates at current step
+  if (isTerminalOrderStatus(from)) return false;
+  if (to === 'Cancelled') return canAdminCancelStatus(from);
+  return getNextOrderStatus(from) === to;
+};
+
 export async function getAllOrders(): Promise<Order[]> {
-  return readOrders().sort((a, b) => b.createdAt - a.createdAt);
+  const byId = new Map<string, Order>();
+  readOrders().forEach((o) => byId.set(o.id, o));
+  try {
+    const snap = await withTimeout(getDocs(collection(db, ORDERS_COLLECTION)), 4500);
+    snap.forEach((d) => {
+      const data = d.data() as Order;
+      if (data?.id) byId.set(data.id, data);
+    });
+  } catch {
+    /* fallback cleanly to local orders if Firestore rules restrict read */
+  }
+  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export const getOrders = getAllOrders;
 export const getOrdersByUser = getOrdersByCustomer;
 
 export function subscribeToOrderById(id: string, cb: (order: Order | null) => void): () => void {
-  const handler = () => {
-    const found = readOrders().find((o) => o.id === id || o.orderNumber === id) || null;
-    cb(found);
+  const cleanId = (id || '').trim();
+  const cleanUpper = cleanId.toUpperCase();
+  const matchLocal = (list: Order[]) =>
+    list.find(
+      (o) =>
+        o.id.toUpperCase() === cleanUpper ||
+        o.orderNumber.toUpperCase() === cleanUpper ||
+        (cleanId.replace(/\D/g, '').length >= 10 &&
+          (o.customerPhone || '').replace(/\D/g, '').endsWith(cleanId.replace(/\D/g, '').slice(-10)))
+    ) || null;
+
+  let cloudOrder: Order | null = null;
+  const emit = () => {
+    const local = matchLocal(readOrders());
+    if (cloudOrder && local) {
+      cb((cloudOrder.updatedAt || 0) >= (local.updatedAt || 0) ? cloudOrder : local);
+    } else {
+      cb(cloudOrder || local);
+    }
   };
-  handler();
-  window.addEventListener('vb_order_live_update', handler);
-  window.addEventListener('b4p_store_data_changed', handler);
+  emit();
+
+  // Real-time Firestore listener (mirrors updates from /decoreapanel instantly across devices)
+  let unsubFs: (() => void) | null = null;
+  try {
+    const q = query(collection(db, ORDERS_COLLECTION), where('orderNumber', '==', cleanId));
+    unsubFs = onSnapshot(
+      q,
+      (snap) => {
+        if (!snap.empty) {
+          cloudOrder = snap.docs[0].data() as Order;
+          const all = readOrders();
+          const idx = all.findIndex((o) => o.id === cloudOrder!.id);
+          if (idx >= 0) all[idx] = cloudOrder!;
+          else all.unshift(cloudOrder!);
+          try {
+            localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(all));
+          } catch {
+            /* ignore */
+          }
+        }
+        emit();
+      },
+      () => undefined
+    );
+  } catch {
+    /* ignore if Firestore unavailable */
+  }
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === ORDERS_STORAGE_KEY) emit();
+  };
+  window.addEventListener('vb_order_live_update', emit);
+  window.addEventListener('b4p_store_data_changed', emit);
+  window.addEventListener('storage', onStorage);
   return () => {
-    window.removeEventListener('vb_order_live_update', handler);
-    window.removeEventListener('b4p_store_data_changed', handler);
+    if (unsubFs) unsubFs();
+    window.removeEventListener('vb_order_live_update', emit);
+    window.removeEventListener('b4p_store_data_changed', emit);
+    window.removeEventListener('storage', onStorage);
   };
 }
 
 export function subscribeToAllOrders(cb: (orders: Order[]) => void): () => void {
-  const handler = () => cb(readOrders().sort((a, b) => b.createdAt - a.createdAt));
-  handler();
-  window.addEventListener('vb_order_live_update', handler);
-  window.addEventListener('b4p_store_data_changed', handler);
+  let cloudOrders: Order[] = [];
+  const mergeAndEmit = () => {
+    const byId = new Map<string, Order>();
+    readOrders().forEach((o) => byId.set(o.id, o));
+    cloudOrders.forEach((o) => {
+      const existing = byId.get(o.id);
+      if (!existing || (o.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        byId.set(o.id, o);
+      }
+    });
+    cb(Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+  };
+  mergeAndEmit();
+
+  // Real-time Firestore listener so ALL customer orders show up immediately on /decoreapanel
+  let unsubFs: (() => void) | null = null;
+  try {
+    unsubFs = onSnapshot(
+      collection(db, ORDERS_COLLECTION),
+      (snap) => {
+        const next: Order[] = [];
+        snap.forEach((d) => {
+          const data = d.data() as Order;
+          if (data?.id) next.push(data);
+        });
+        cloudOrders = next;
+        // Cache merged list locally so updateOrderStatus always finds cloud orders too
+        const byId = new Map<string, Order>();
+        readOrders().forEach((o) => byId.set(o.id, o));
+        next.forEach((o) => {
+          const ex = byId.get(o.id);
+          if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(o.id, o);
+        });
+        try {
+          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(Array.from(byId.values())));
+        } catch {
+          /* ignore */
+        }
+        mergeAndEmit();
+      },
+      () => undefined
+    );
+  } catch {
+    /* ignore */
+  }
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === ORDERS_STORAGE_KEY) mergeAndEmit();
+  };
+  window.addEventListener('vb_order_live_update', mergeAndEmit);
+  window.addEventListener('b4p_store_data_changed', mergeAndEmit);
+  window.addEventListener('storage', onStorage);
   return () => {
-    window.removeEventListener('vb_order_live_update', handler);
-    window.removeEventListener('b4p_store_data_changed', handler);
+    if (unsubFs) unsubFs();
+    window.removeEventListener('vb_order_live_update', mergeAndEmit);
+    window.removeEventListener('b4p_store_data_changed', mergeAndEmit);
+    window.removeEventListener('storage', onStorage);
   };
 }
 
@@ -209,7 +350,18 @@ export async function updateOrderStatus(
   if (idx < 0) return null;
 
   const current = orders[idx];
+  if (!canTransitionOrderStatus(current.orderStatus, status)) {
+    const next = getNextOrderStatus(current.orderStatus);
+    throw new Error(
+      isTerminalOrderStatus(current.orderStatus)
+        ? `Order is already ${current.orderStatus} and cannot be changed.`
+        : next
+        ? `Invalid status change. From "${current.orderStatus}", you can only advance to "${next}" (forward only, one step at a time).`
+        : `Cannot move order from "${current.orderStatus}" to "${status}".`
+    );
+  }
   const now = Date.now();
+  const statusChanged = status !== current.orderStatus;
   const updated: Order = {
     ...current,
     orderStatus: status,
@@ -219,6 +371,7 @@ export async function updateOrderStatus(
     currentLocation: location !== undefined ? location : current.currentLocation,
     estimatedDeliveryDate:
       estimatedDeliveryDate !== undefined ? estimatedDeliveryDate : current.estimatedDeliveryDate,
+    cancelReason: status === 'Cancelled' ? (note || current.cancelReason || 'Cancelled by admin') : current.cancelReason,
     updatedAt: now,
     statusHistory: [
       ...(current.statusHistory || []),
@@ -226,26 +379,16 @@ export async function updateOrderStatus(
         status,
         timestamp: now,
         location: location || current.currentLocation || 'DeCorea Atelier',
-        note: note || `Order status updated to ${status}.`,
+        note: note || (statusChanged ? `Order status updated to ${status}.` : 'Tracking details updated.'),
       },
     ],
   };
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(
-    updateDoc(doc(db, ORDERS_COLLECTION, updated.id), {
-      orderStatus: updated.orderStatus,
-      trackingNumber: updated.trackingNumber,
-      deliveryCourier: updated.deliveryCourier,
-      courierPartner: updated.courierPartner,
-      currentLocation: updated.currentLocation,
-      estimatedDeliveryDate: updated.estimatedDeliveryDate,
-      updatedAt: updated.updatedAt,
-      statusHistory: updated.statusHistory,
-    }),
-    4500
-  ).catch(() => undefined);
+  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), updated, { merge: true }), 4500).catch(
+    () => undefined
+  );
   return updated;
 }
 
@@ -287,17 +430,9 @@ export async function updatePaymentStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(
-    updateDoc(doc(db, ORDERS_COLLECTION, updated.id), {
-      paymentStatus: updated.paymentStatus,
-      orderStatus: updated.orderStatus,
-      razorpayPaymentId: updated.razorpayPaymentId,
-      razorpayOrderId: updated.razorpayOrderId,
-      updatedAt: updated.updatedAt,
-      statusHistory: updated.statusHistory,
-    }),
-    4500
-  ).catch(() => undefined);
+  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), updated, { merge: true }), 4500).catch(
+    () => undefined
+  );
   return updated;
 }
 
@@ -307,10 +442,12 @@ export async function cancelOrderByCustomer(
 ): Promise<{ success: boolean; error?: string }> {
   const updated = await updateOrderStatus(orderId, 'Cancelled', `Cancelled by customer: ${reason}`);
   if (!updated) return { success: false, error: 'Order not found' };
-  const orders = readOrders().map((o) =>
-    o.id === orderId ? { ...o, cancelledBy: 'user' as const, cancelReason: reason } : o
+  const patched: Order = { ...updated, cancelledBy: 'user', cancelReason: reason };
+  const orders = readOrders().map((o) => (o.id === orderId ? patched : o));
+  writeOrders(orders, patched);
+  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, patched.id), patched, { merge: true }), 4500).catch(
+    () => undefined
   );
-  writeOrders(orders);
   return { success: true };
 }
 
@@ -355,16 +492,10 @@ export const isCancelledByUser = (order: Partial<Order>): boolean =>
   order.orderStatus === 'Cancelled' && order.cancelledBy === 'user';
 
 export const getAllowedNextStatuses = (current: OrderStatus, _includeCancelled?: boolean): OrderStatus[] => {
-  const flow: OrderStatus[] = [
-    'Pending',
-    'Confirmed',
-    'Processing',
-    'Packed',
-    'Shipped',
-    'Out for Delivery',
-    'Delivered',
-  ];
-  const idx = flow.indexOf(current);
-  if (idx === -1) return [];
-  return [...flow.slice(idx), 'Cancelled'];
+  if (isTerminalOrderStatus(current)) return [current];
+  const next = getNextOrderStatus(current);
+  const out: OrderStatus[] = [current];
+  if (next) out.push(next);
+  if (canAdminCancelStatus(current)) out.push('Cancelled');
+  return out;
 };
