@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               <div className="flex items-center gap-4 text-[#FAF0E2]/85">
                 {[
                   ['https://facebook.com/decoreaa', 'fa-brands fa-facebook-f', 'Facebook'],
-                  ['https://instagram.com/decoreaa', 'fa-brands fa-instagram', 'Instagram'],
+                  ['https://instagram.com/indian.decorea', 'fa-brands fa-instagram', 'Instagram'],
                   ['https://pinterest.com/decoreaa', 'fa-brands fa-pinterest-p', 'Pinterest'],
                   ['https://youtube.com/@decoreaa', 'fa-brands fa-youtube', 'YouTube'],
                 ].map(([href, icon, label]) => (

@@ -20,7 +20,7 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   announcementBarText: 'Complimentary shipping on all orders across India.',
   announcementBarActive: true,
   socialLinks: {
-    instagram: 'https://instagram.com/decoreaa',
+    instagram: 'https://instagram.com/indian.decorea',
     facebook: 'https://facebook.com/decoreaa',
     pinterest: 'https://pinterest.com/decoreaa',
     youtube: 'https://youtube.com/@decoreaa',
