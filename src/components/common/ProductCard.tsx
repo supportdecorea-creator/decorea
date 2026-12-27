@@ -31,7 +31,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate }) =
   const isStudioPhoto = Boolean(
     product.images[0]?.startsWith('/dining/') ||
     product.images[0]?.startsWith('/lighting/') ||
-    product.images[0]?.startsWith('/decor/')
+    product.images[0]?.startsWith('/decor/') ||
+    product.images[0]?.startsWith('/mirrors/') ||
+    product.images[0]?.startsWith('/textiles/')
   );
 
   const sizeLabel =

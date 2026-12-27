@@ -210,7 +210,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
           images: [item.image],
           rating: 5,
           reviewCount: 1,
-          plantType: 'Botanical Plant',
+          plantType: 'Home Decor',
           plantSize: 'Medium (9-15")',
           lightRequirement: 'Bright Indirect Light',
           wateringFrequency: 'When topsoil is dry',
@@ -276,69 +276,69 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
   });
 
   return (
-    <div className="bg-[#FBFDFB] min-h-screen py-8 sm:py-12 font-sans">
+    <div className="bg-[#FAF0E2] min-h-screen py-8 sm:py-12 font-sans">
       {/* Toast Alert Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#182319] text-white px-5 py-3.5 rounded-xl shadow-2xl border border-[#2D4A27] flex items-center gap-3 animate-fadeIn text-xs font-medium">
-          <i className="fa-solid fa-circle-check text-emerald-400 text-sm" />
+        <div className="fixed bottom-6 right-6 z-50 bg-[#0D1B2A] text-[#FAF0E2] px-5 py-3.5 rounded-xl shadow-2xl border border-[#9C6823] flex items-center gap-3 animate-fadeIn text-xs font-medium">
+          <i className="fa-solid fa-circle-check text-[#E5CAA0] text-sm" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Amazon Page Header & Breadcrumb */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2ECE0] pb-6">
+        {/* Page Header & Breadcrumb */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFD1BC] pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs text-[#6B856B] mb-1">
-              <button onClick={() => navigate('/profile')} className="hover:underline text-[#2D6A4F] font-semibold">Your Account</button>
+            <div className="flex items-center gap-2 text-xs text-[#6C6052] mb-1">
+              <button onClick={() => navigate('/profile')} className="hover:underline text-[#9C6823] font-semibold cursor-pointer">Your Account</button>
               <span>›</span>
-              <span className="font-bold text-[#182319]">Your Orders</span>
+              <span className="font-bold text-[#0D1B2A]">Your Orders</span>
             </div>
-            <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#182319]">Your Orders</h1>
-            <p className="text-xs text-[#556955] mt-1">
-              Manage past purchases, track active packages, process cancellations, or request returns.
+            <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#0D1B2A]">Your Orders</h1>
+            <p className="text-xs text-[#5C5145] mt-1">
+              View order details, track active shipments, manage 2-step cancellations, or request replacements.
             </p>
           </div>
 
           <button
-            onClick={() => navigate('/plants')}
-            className="px-5 py-2.5 bg-[#2D4A27] hover:bg-[#1F341C] text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+            onClick={() => navigate('/collections')}
+            className="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-full text-xs font-bold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
           >
             <ShoppingBag className="w-4 h-4" />
-            Browse Botanical Store
+            Browse Collections
           </button>
         </div>
 
-        {/* Amazon-style Status Filter Tabs */}
-        <div className="flex border-b border-[#E2ECE0] gap-6 text-xs font-bold uppercase tracking-wider overflow-x-auto pb-1">
+        {/* Status Filter Tabs */}
+        <div className="flex border-b border-[#DFD1BC] gap-6 text-xs font-bold uppercase tracking-wider overflow-x-auto pb-1">
           <button
             onClick={() => setStatusTabFilter('all')}
             className={`pb-2.5 transition-colors cursor-pointer shrink-0 ${
               statusTabFilter === 'all'
-                ? 'border-b-2 border-[#2D4A27] text-[#2D4A27] font-extrabold'
-                : 'text-[#6B856B] hover:text-[#182319]'
+                ? 'border-b-2 border-[#0D1B2A] text-[#0D1B2A] font-extrabold'
+                : 'text-[#6C6052] hover:text-[#0D1B2A]'
             }`}
           >
-            Orders ({orders.length})
+            All Orders ({orders.length})
           </button>
 
           <button
             onClick={() => setStatusTabFilter('unshipped')}
             className={`pb-2.5 transition-colors cursor-pointer shrink-0 ${
               statusTabFilter === 'unshipped'
-                ? 'border-b-2 border-[#2D4A27] text-[#2D4A27] font-extrabold'
-                : 'text-[#6B856B] hover:text-[#182319]'
+                ? 'border-b-2 border-[#9C6823] text-[#9C6823] font-extrabold'
+                : 'text-[#6C6052] hover:text-[#0D1B2A]'
             }`}
           >
-            Not Yet Shipped ({orders.filter((o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.orderStatus)).length})
+            Active / In Progress ({orders.filter((o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.orderStatus)).length})
           </button>
 
           <button
             onClick={() => setStatusTabFilter('delivered')}
             className={`pb-2.5 transition-colors cursor-pointer shrink-0 ${
               statusTabFilter === 'delivered'
-                ? 'border-b-2 border-[#2D4A27] text-[#2D4A27] font-extrabold'
-                : 'text-[#6B856B] hover:text-[#182319]'
+                ? 'border-b-2 border-[#0D1B2A] text-[#0D1B2A] font-extrabold'
+                : 'text-[#6C6052] hover:text-[#0D1B2A]'
             }`}
           >
             Delivered ({orders.filter((o) => o.orderStatus === 'Delivered').length})
@@ -348,33 +348,33 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
             onClick={() => setStatusTabFilter('cancelled')}
             className={`pb-2.5 transition-colors cursor-pointer shrink-0 ${
               statusTabFilter === 'cancelled'
-                ? 'border-b-2 border-[#2D4A27] text-[#2D4A27] font-extrabold'
-                : 'text-[#6B856B] hover:text-[#182319]'
+                ? 'border-b-2 border-neutral-900 text-neutral-900 font-extrabold'
+                : 'text-[#6C6052] hover:text-neutral-900'
             }`}
           >
-            Cancelled Orders ({orders.filter((o) => ['Cancelled', 'Refunded'].includes(o.orderStatus)).length})
+            Cancelled ({orders.filter((o) => ['Cancelled', 'Refunded'].includes(o.orderStatus)).length})
           </button>
         </div>
 
-        {/* Amazon Search Bar & Time Filter */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E2ECE0]">
+        {/* Search Bar & Time Filter */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FDF7EE] p-4 rounded-2xl border border-[#DFD1BC]">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#6B856B] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-[#9C6823] absolute left-3.5 top-3" />
             <input
               type="text"
-              placeholder="Search all orders by Order # or plant name..."
+              placeholder="Search orders by Order # or product name..."
               value={orderSearchQuery}
               onChange={(e) => setOrderSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#F8FCF9] border border-[#E2ECE0] rounded-xl text-xs text-[#182319] placeholder:text-[#889C88] focus:outline-none focus:border-[#2D4A27]"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#DFD1BC] rounded-xl text-xs text-[#0D1B2A] placeholder:text-[#9A8E7F] focus:outline-none focus:border-[#9C6823]"
             />
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-[#6B856B] font-medium hidden sm:inline">Time Period:</span>
+            <span className="text-xs text-[#6C6052] font-medium hidden sm:inline">Time Period:</span>
             <select
               value={timeFilter}
               onChange={(e) => setTimeFilter(e.target.value as any)}
-              className="px-3 py-2 bg-white border border-[#E2ECE0] text-xs font-bold text-[#182319] rounded-xl focus:outline-none focus:border-[#2D4A27]"
+              className="px-3 py-2 bg-white border border-[#DFD1BC] text-xs font-bold text-[#0D1B2A] rounded-xl focus:outline-none focus:border-[#9C6823]"
             >
               <option value="all">Past Orders History</option>
               <option value="30days">Last 30 Days</option>
@@ -386,29 +386,29 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
 
         {/* Orders Listing */}
         {loadingOrders ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-[#E2ECE0]">
-            <RefreshCw className="w-8 h-8 text-[#2D4A27] animate-spin mx-auto mb-3" />
-            <p className="text-xs font-medium text-[#556955]">Loading orders...</p>
+          <div className="bg-[#FDF7EE] rounded-2xl p-12 text-center border border-[#DFD1BC]">
+            <RefreshCw className="w-8 h-8 text-[#9C6823] animate-spin mx-auto mb-3" />
+            <p className="text-xs font-medium text-[#5C5145]">Loading orders...</p>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-[#E2ECE0] space-y-4">
-            <div className="w-20 h-20 mx-auto rounded-full bg-[#EBF3EB] border border-[#C5E1C9] flex items-center justify-center text-[#2D4A27]">
-              <PackageOpen className="w-10 h-10 text-[#2D4A27]" />
+          <div className="bg-[#FDF7EE] rounded-2xl p-12 text-center border border-[#DFD1BC] space-y-4">
+            <div className="w-20 h-20 mx-auto rounded-full bg-[#F2E5D2] border border-[#DFD1BC] flex items-center justify-center text-[#9C6823]">
+              <PackageOpen className="w-10 h-10" />
             </div>
             <div className="space-y-1.5 max-w-sm mx-auto">
-              <h3 className="font-serif font-bold text-lg sm:text-xl text-[#182319]">
+              <h3 className="font-serif font-bold text-lg sm:text-xl text-[#0D1B2A]">
                 {orderSearchQuery ? 'No matching orders found' : 'No Orders Yet'}
               </h3>
-              <p className="text-xs sm:text-sm text-[#556955] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5C5145] leading-relaxed">
                 {orderSearchQuery
-                  ? 'Try searching with a different order ID or plant name.'
-                  : "You haven't placed any orders yet. Start browsing our live plant collection and bring green joy to your home."}
+                  ? 'Try searching with a different order ID or product name.'
+                  : "You haven't placed any orders yet. Explore DeCorea's home decor, lighting, mirrors, dining & textiles collections."}
               </p>
             </div>
             <div className="pt-2">
               <button
-                onClick={() => navigate('/plants')}
-                className="px-7 py-3 bg-[#13301B] hover:bg-[#1F4A2B] text-white rounded-full text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+                onClick={() => navigate('/collections')}
+                className="px-7 py-3 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-full text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Start Browsing</span>
                 <ArrowRight className="w-4 h-4" />
@@ -422,49 +422,62 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
             const isCancelled = ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded';
 
             return (
-              <div key={ord.id} className="bg-white rounded-2xl border border-[#E2ECE0] overflow-hidden shadow-xs animate-fadeIn space-y-0">
-                {/* Amazon Order Card Header */}
-                <div className="bg-[#F5F8F5] p-4 sm:p-5 border-b border-[#E2ECE0] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+              <div
+                key={ord.id}
+                className={`rounded-3xl border overflow-hidden shadow-xs animate-fadeIn space-y-0 ${
+                  isCancelled
+                    ? 'grayscale bg-neutral-50 border-neutral-300'
+                    : 'bg-[#FDF7EE] border-[#DFD1BC]'
+                }`}
+              >
+                {/* Order Card Header */}
+                <div
+                  className={`p-4 sm:p-5 border-b grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs ${
+                    isCancelled
+                      ? 'bg-neutral-100 border-neutral-300'
+                      : 'bg-[#F2E5D2] border-[#DFD1BC]'
+                  }`}
+                >
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B856B]">ORDER PLACED</span>
-                    <p className="font-medium text-[#182319] mt-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6C6052]">ORDER PLACED</span>
+                    <p className="font-medium text-[#0D1B2A] mt-0.5">
                       {new Date(ord.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </p>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B856B]">TOTAL PAID</span>
-                    <p className="font-serif font-bold text-[#2D4A27] text-sm mt-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6C6052]">TOTAL PAID</span>
+                    <p className="font-serif font-bold text-[#0D1B2A] text-sm mt-0.5">
                       ₹{ord.total.toLocaleString('en-IN')}
                     </p>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B856B]">SHIP TO</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6C6052]">SHIP TO</span>
                     <div className="group relative inline-block">
-                      <p className="font-bold text-[#2D6A4F] hover:underline cursor-pointer mt-0.5 truncate">
+                      <p className="font-bold text-[#9C6823] hover:underline cursor-pointer mt-0.5 truncate">
                         {ord.shippingAddress?.fullName || ord.customerName || 'Customer'} ▾
                       </p>
-                      <div className="hidden group-hover:block absolute left-0 top-full mt-1 w-64 bg-white p-3 border border-stone-200 shadow-xl rounded-xl z-20 text-[11px] text-stone-700">
-                        <p className="font-bold text-stone-900">{ord.shippingAddress?.fullName || ord.customerName || 'Customer'}</p>
+                      <div className="hidden group-hover:block absolute left-0 top-full mt-1 w-64 bg-white p-3 border border-[#DFD1BC] shadow-xl rounded-xl z-20 text-[11px] text-[#3F372E]">
+                        <p className="font-bold text-[#0D1B2A]">{ord.shippingAddress?.fullName || ord.customerName || 'Customer'}</p>
                         <p>{ord.shippingAddress?.street || ''}</p>
                         <p>{ord.shippingAddress?.city ? `${ord.shippingAddress.city}, ` : ''}{ord.shippingAddress?.state || ''}{ord.shippingAddress?.pincode ? ` - ${ord.shippingAddress.pincode}` : ''}</p>
                         {(ord.shippingAddress?.phone || ord.customerPhone) && (
-                          <p className="mt-1 text-stone-500"><i className="fa-solid fa-phone mr-1.5 text-[10px]" aria-hidden="true" />{ord.shippingAddress?.phone || ord.customerPhone}</p>
+                          <p className="mt-1 text-[#6C6052]"><i className="fa-solid fa-phone mr-1.5 text-[10px]" aria-hidden="true" />{ord.shippingAddress?.phone || ord.customerPhone}</p>
                         )}
                       </div>
                     </div>
                   </div>
 
                   <div className="sm:text-right">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B856B]">ORDER # {ord.orderNumber}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#6C6052]">ORDER # {ord.orderNumber}</span>
                     <div className="mt-0.5 flex items-center justify-start sm:justify-end gap-2 text-xs">
                       {isCancelled ? (
-                        <span className="font-bold text-rose-700">Cancelled</span>
+                        <span className="font-bold text-neutral-900">Cancelled</span>
                       ) : (
                         <button
                           onClick={() => handlePrintInvoice(ord)}
-                          className="text-[#2D6A4F] font-bold hover:underline"
+                          className="text-[#9C6823] font-bold hover:underline cursor-pointer"
                         >
                           View Invoice
                         </button>
@@ -601,12 +614,12 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                     </div>
 
                     <a
-                      href={`https://wa.me/918004881668?text=Hi%20decorea%20Support,%20I%20need%20help%20with%20my%20Order%20%23${ord.orderNumber}`}
+                      href={`https://wa.me/918700458551?text=${encodeURIComponent(`Hi DeCorea Concierge, I need help with my Order #${ord.orderNumber}`)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-[#2D6A4F] font-bold hover:underline flex items-center gap-1"
+                      className="text-xs text-[#9C6823] font-bold hover:underline flex items-center gap-1"
                     >
-                      <MessageCircle className="w-4 h-4 text-emerald-600" />
+                      <MessageCircle className="w-4 h-4 text-[#9C6823]" />
                       Get Order Support
                     </a>
                   </div>
@@ -652,11 +665,11 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                 <select
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-stone-300 rounded-xl text-xs focus:ring-1 focus:ring-amber-500 outline-none"
+                  className="w-full px-3 py-2.5 border border-[#DFD1BC] rounded-xl text-xs focus:ring-1 focus:ring-[#9C6823] outline-none"
                 >
-                  <option value="Plant damaged or leaves wilted on arrival">Plant damaged or leaves wilted on arrival</option>
-                  <option value="Broken ceramic pot during transport">Broken ceramic pot during transport</option>
-                  <option value="Wrong plant or planter size received">Wrong plant or planter size received</option>
+                  <option value="Item arrived damaged in transit">Item arrived damaged in transit</option>
+                  <option value="Broken glass, ceramic or mirror frame">Broken glass, ceramic or mirror frame</option>
+                  <option value="Wrong product or finish received">Wrong product or finish received</option>
                   <option value="Item not as described on store">Item not as described on store</option>
                 </select>
               </div>
@@ -667,7 +680,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Describe condition of plant upon unboxing..."
+                  placeholder="Describe the condition of your piece upon unboxing..."
                   value={returnComments}
                   onChange={(e) => setReturnComments(e.target.value)}
                   className="w-full px-3 py-2.5 border border-stone-300 rounded-xl text-xs focus:ring-1 focus:ring-amber-500 outline-none"
@@ -700,9 +713,9 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
         <div className="fixed inset-0 z-50 bg-[#0F1710]/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 border border-stone-200 shadow-2xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-              <h3 className="font-serif font-bold text-lg text-stone-900 flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                Write Plant Review
+              <h3 className="font-serif font-bold text-lg text-[#0D1B2A] flex items-center gap-2">
+                <Star className="w-5 h-5 text-[#9C6823] fill-[#9C6823]" />
+                Write Product Review
               </h3>
               <button onClick={() => setReviewItem(null)} className="text-stone-400 hover:text-stone-700">
                 <X className="w-5 h-5" />
@@ -746,7 +759,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                 <textarea
                   rows={3}
                   required
-                  placeholder="Tell other plant lovers how your plant is thriving..."
+                  placeholder="Share how this DeCorea piece looks in your space..."
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   className="w-full px-3 py-2.5 border border-stone-300 rounded-xl text-xs focus:ring-1 focus:ring-[#2D4A27] outline-none"
@@ -802,7 +815,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
               ) : (
                 <p className="text-[#556955]">{COURIER_PENDING_TEXT}</p>
               )}
-              <p className="text-[#556955]">Current Location: <strong className="text-[#182319]">{realShipping(trackingModalOrder).location || 'DeCorea Nursery, Lucknow'}</strong></p>
+              <p className="text-[#5C5145]">Current Location: <strong className="text-[#0D1B2A]">{realShipping(trackingModalOrder).location || 'DeCorea Dispatch Atelier'}</strong></p>
             </div>
 
             <div className="space-y-4 relative pl-4 border-l-2 border-[#2D4A27]">

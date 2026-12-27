@@ -5,9 +5,9 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   storeName: 'DeCorea',
   tagline: 'Maison & Atelier — Luxury Home Decor & Wall Art',
   logoText: 'DeCorea',
-  contactEmail: 'concierge@decorea.in',
-  contactPhone: '+91 98000 12345',
-  whatsappSupportNumber: '+91 98000 12345',
+  contactEmail: 'support.decorea@gmail.com',
+  contactPhone: '+91 87004 58551',
+  whatsappSupportNumber: '+91 87004 58551',
   storeAddress: 'Mehrauli Design District, New Delhi 110030, India',
   storeMapsUrl: 'https://maps.google.com',
   storeHours: 'Monday – Saturday, 10:00 am – 7:00 pm IST',
@@ -20,10 +20,10 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
   announcementBarText: 'Complimentary shipping on all orders across India.',
   announcementBarActive: true,
   socialLinks: {
-    instagram: 'https://instagram.com',
-    facebook: 'https://facebook.com',
-    pinterest: 'https://pinterest.com',
-    youtube: 'https://youtube.com',
+    instagram: 'https://instagram.com/decoreaa',
+    facebook: 'https://facebook.com/decoreaa',
+    pinterest: 'https://pinterest.com/decoreaa',
+    youtube: 'https://youtube.com/@decoreaa',
   },
 };
 
@@ -33,8 +33,8 @@ export const INITIAL_PAYMENT_SETTINGS: PaymentSettings = {
   upiEnabled: true,
   minCodAmount: 500,
   maxCodAmount: 25000,
-  razorpayKeyId: 'rzp_test_DeCoreaDemo',
-  sandboxMode: true,
+  razorpayKeyId: (import.meta as any).env?.VITE_RAZORPAY_KEY_ID || '',
+  sandboxMode: false,
 };
 
 export const INITIAL_HOMEPAGE_CMS: HomepageCMS = {

@@ -20,7 +20,6 @@ import { createOrder, updatePaymentStatus } from '../../services/orderService';
 import { pushOrderToShiprocket } from '../../services/shiprocketService';
 import { orderPlaced } from '../../services/notifyService';
 import { processRazorpayCheckout, getPaymentConfig, PaymentConfig } from '../../services/paymentService';
-import { RazorpayDemoModal } from './RazorpayDemoModal';
 import confetti from 'canvas-confetti';
 import { PlantImage } from '../../utils/imageFallback';
 
@@ -62,15 +61,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
   // second confirmation before an order is placed
   const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmedRef = useRef(false);
-  // Razorpay Online Payment is ALWAYS visible whenever enabled in Admin Settings.
-  // Uses live/server Razorpay when /api/razorpay/config returns enabled:true, otherwise opens seamless test-mode Razorpay modal.
+  // Razorpay Standard Checkout — always creates a real server order and verifies HMAC-SHA256 signature.
   const [payConfig, setPayConfig] = useState<PaymentConfig | null>(null);
-  const [rzpModalOpen, setRzpModalOpen] = useState(false);
-  const [pendingOrderData, setPendingOrderData] = useState<{
-    tempOrderNumber: string;
-    shippingAddress: Address;
-    orderItems: OrderItem[];
-  } | null>(null);
   useEffect(() => {
     getPaymentConfig().then(setPayConfig);
   }, []);
@@ -158,12 +150,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
           <i className="fa-solid fa-seedling text-[#2D4A27]" />
         </div>
         <h2 className="font-serif font-bold text-2xl text-[#1A1A1A]">Your Cart is Empty</h2>
-        <p className="text-xs text-[#5A5A5A] mt-2 font-light">Add your favorite plants before heading to checkout.</p>
+        <p className="text-xs text-[#5C5145] mt-2 font-light">Add your favourite DeCorea pieces before heading to checkout.</p>
         <button
-          onClick={() => navigate('/plants')}
-          className="mt-6 px-6 py-2.5 bg-[#2D4A27] hover:bg-[#1F341C] text-white text-[11px] font-bold uppercase tracking-wider transition-all"
+          onClick={() => navigate('/collections')}
+          className="mt-6 px-6 py-2.5 rounded-full bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer"
         >
-          Browse Catalogue &rarr;
+          Browse Collections &rarr;
         </button>
       </div>
     );
@@ -306,11 +298,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
       return;
     }
 
-    // If Online Payment via Razorpay - real server flow if keys configured, else interactive Razorpay test modal
+    // Online Payment via Razorpay Standard Checkout (server order creation + HMAC-SHA256 verification)
     if (paymentMethod === 'razorpay') {
       if (!serverRazorpayReady) {
-        setPendingOrderData({ tempOrderNumber, shippingAddress, orderItems });
-        setRzpModalOpen(true);
+        setErrorMsg('Online payment server is not ready right now. Please verify Razorpay backend configuration or choose Cash on Delivery.');
         setIsProcessing(false);
         return;
       }
@@ -432,7 +423,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                     <input
                       type="tel"
                       required
-                      placeholder="+91 80048 81668"
+                      placeholder="+91 87004 58551"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="w-full px-3.5 py-3 bg-white border border-[#E0D9CB] rounded-xl text-sm text-[#1A1A1A] placeholder:text-[#A5A29A] focus:outline-none focus:border-[#13301B] focus:ring-2 focus:ring-[#13301B]/10"
@@ -524,7 +515,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                     <input
                       type="text"
                       required
-                      placeholder="Lucknow"
+                      placeholder="New Delhi"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       className="w-full px-3.5 py-3 bg-white border border-[#E0D9CB] rounded-xl text-sm text-[#1A1A1A] placeholder:text-[#A5A29A] focus:outline-none focus:border-[#13301B] focus:ring-2 focus:ring-[#13301B]/10"
@@ -837,55 +828,6 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
           </div>
         </div>
       </div>
-
-      {/* Razorpay Interactive Test-Mode Modal (used automatically when live server keys are not set in .env) */}
-      <RazorpayDemoModal
-        open={rzpModalOpen}
-        amount={total}
-        orderNumber={pendingOrderData?.tempOrderNumber || ''}
-        customerName={fullName}
-        customerEmail={email}
-        customerPhone={phone}
-        keyId={paymentSettings.razorpayKeyId}
-        onDismiss={() => {
-          setRzpModalOpen(false);
-          setErrorMsg('Payment was cancelled. Your bag is saved — you can try again or choose COD.');
-        }}
-        onSuccess={async (payment) => {
-          setRzpModalOpen(false);
-          if (!pendingOrderData) return;
-          setIsProcessing(true);
-          try {
-            const paidOrder = await createOrder({
-              orderNumber: pendingOrderData.tempOrderNumber,
-              customerId: user?.uid || profile?.uid || 'guest',
-              customerName: fullName,
-              customerEmail: email,
-              customerPhone: phone,
-              items: pendingOrderData.orderItems,
-              subtotal,
-              discount,
-              shippingCharge,
-              tax,
-              total,
-              couponCode: appliedCoupon?.code,
-              shippingAddress: pendingOrderData.shippingAddress,
-              paymentMethod: 'razorpay',
-              paymentStatus: 'paid',
-              orderStatus: 'Confirmed',
-              razorpayOrderId: payment.orderId,
-              razorpayPaymentId: payment.paymentId,
-              notes: [orderNotes, `Paid online via Razorpay (${payment.method.toUpperCase()})`].filter(Boolean).join(' | '),
-            });
-            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-            clearCart();
-            navigate(`/order-success/${paidOrder.orderNumber}`);
-          } catch {
-            setErrorMsg(`Payment received (ID ${payment.paymentId}) but order could not be saved.`);
-            setIsProcessing(false);
-          }
-        }}
-      />
     </div>
   );
 };

@@ -59,14 +59,14 @@ export const AnnouncementTicker: React.FC<AnnouncementTickerProps> = ({ navigate
 
   return (
     <>
-      <div className="bg-[#0D1B2A] text-[#FAF0E2] h-9 sm:h-10 flex items-center text-[11px] sm:text-xs tracking-[0.05em] relative z-40 overflow-hidden">
+      <div className="bg-[#0D1B2A] text-[#FAF0E2] h-8 sm:h-10 flex items-center text-[10.5px] sm:text-xs tracking-[0.04em] sm:tracking-[0.05em] relative z-40 overflow-hidden">
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? 'Resume announcements' : 'Pause announcements'}
-          className="h-full px-3.5 bg-[#0D1B2A] border-r border-white/10 text-[#E5CAA0] hover:text-white transition-colors shrink-0 z-10 cursor-pointer"
+          className="h-full px-2.5 sm:px-3.5 bg-[#0D1B2A] border-r border-white/10 text-[#E5CAA0] hover:text-white transition-colors shrink-0 z-10 cursor-pointer"
         >
-          <i className={`fa-solid ${paused ? 'fa-play' : 'fa-pause'} text-[11px]`} aria-hidden="true" />
+          <i className={`fa-solid ${paused ? 'fa-play' : 'fa-pause'} text-[10px] sm:text-[11px]`} aria-hidden="true" />
         </button>
 
         <div className="flex-1 overflow-hidden relative">
@@ -78,8 +78,8 @@ export const AnnouncementTicker: React.FC<AnnouncementTickerProps> = ({ navigate
             }}
           >
             {loop.map((item, i) => (
-              <div key={i} className="inline-flex items-center px-8">
-                <i className={`${item.icon} text-[#C49652] mr-2.5 text-[11px]`} aria-hidden="true" />
+              <div key={i} className="inline-flex items-center px-5 sm:px-8">
+                <i className={`${item.icon} text-[#C49652] mr-2 sm:mr-2.5 text-[10px] sm:text-[11px]`} aria-hidden="true" />
                 <span className="text-[#FAF0E2]/95 font-medium">{item.text}</span>
                 <a
                   href={item.link}
@@ -88,7 +88,7 @@ export const AnnouncementTicker: React.FC<AnnouncementTickerProps> = ({ navigate
                 >
                   {item.cta}
                 </a>
-                <i className="fa-solid fa-diamond text-[5px] text-[#9C6823] ml-8" aria-hidden="true" />
+                <i className="fa-solid fa-diamond text-[4px] sm:text-[5px] text-[#9C6823] ml-5 sm:ml-8" aria-hidden="true" />
               </div>
             ))}
           </div>

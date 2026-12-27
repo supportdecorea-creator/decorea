@@ -361,8 +361,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
           </ul>
         </div>
         {[
-          { label: 'Mehrauli Design Flagship', img: IMG.decorA, href: '/store-locator' },
-          { label: 'Architectural Commissions', img: IMG.decorD, href: '/projects' },
+          { label: 'Atelier & Support', img: IMG.decorA, href: '/store-locator' },
+          { label: 'Interior Inspiration', img: IMG.decorD, href: '/projects' },
           { label: 'Craft & Materials', img: IMG.vasePottery, href: '/about' },
         ].map((c) => (
           <button key={c.label} type="button" onClick={() => go(c.href)} className="col-span-3 group text-left cursor-pointer">
@@ -384,16 +384,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
       >
         <AnnouncementTicker navigate={navigate} />
 
-        {/* Main Header Bar — Mobile: strictly centered logo + minimal icons | Desktop (lg+): untouched */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[68px] lg:h-[90px] flex items-center justify-between gap-4 relative z-20 bg-[#FAF0E2]">
+        {/* Main Header Bar — Mobile: compact, refined centered-logo app bar | Desktop (lg+): 100% untouched */}
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-12 h-[58px] lg:h-[90px] flex items-center justify-between gap-2 lg:gap-4 relative z-20 bg-[#FAF0E2]">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setIsMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 -ml-2 text-[#0D1B2A] cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 text-[#0D1B2A] flex items-center justify-center transition-all cursor-pointer"
             >
-              <i className="fa-solid fa-bars text-lg" aria-hidden="true" />
+              <i className="fa-solid fa-bars text-[15px]" aria-hidden="true" />
             </button>
             {/* Desktop logo (unchanged position) */}
             <div className="hidden lg:flex">
@@ -401,9 +401,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
             </div>
           </div>
 
-          {/* Mobile strictly centered logo */}
-          <div className="lg:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2">
-            <DeCoreaLogo size={50} onClick={() => go('/')} />
+          {/* Mobile strictly centered compact logo */}
+          <div className="lg:hidden absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex items-center">
+            <DeCoreaLogo size={48} onClick={() => go('/')} />
           </div>
 
           {/* Centered Uppercase Nav */}
@@ -434,8 +434,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
             })}
           </nav>
 
-          {/* Right Utilities — Minimal on mobile (Search + Bag), full on desktop (lg+) */}
-          <div className="flex items-center gap-3 lg:gap-5">
+          {/* Right Utilities — Compact matched icon buttons on mobile | Full original layout on desktop (lg+) */}
+          <div className="flex items-center gap-1.5 lg:gap-5">
             <button
               type="button"
               onClick={() => {
@@ -443,10 +443,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                 setIsSearchOpen((v) => !v);
                 setTimeout(() => searchInputRef.current?.focus(), 80);
               }}
-              className="flex items-center gap-1.5 text-[#0D1B2A] hover:text-[#9C6823] text-[12px] p-1 lg:p-0 cursor-pointer"
+              className="w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 flex items-center justify-center lg:gap-1.5 text-[#0D1B2A] hover:text-[#9C6823] text-[12px] lg:p-0 transition-all cursor-pointer"
               aria-label="Search"
             >
-              <Search className="w-[18px] h-[18px] lg:w-[17px] lg:h-[17px] stroke-[1.5]" />
+              <Search className="w-[16px] h-[16px] lg:w-[17px] lg:h-[17px] stroke-[1.75] lg:stroke-[1.5]" />
               <span className="hidden xl:inline text-[#6B655D]">Search</span>
             </button>
 
@@ -548,11 +548,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
             <button
               type="button"
               onClick={() => setIsCartDrawerOpen(true)}
-              className="relative text-[#2B2621] hover:text-[#B08956] p-1 cursor-pointer flex items-center"
+              className="relative w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 lg:p-1 text-[#0D1B2A] lg:text-[#2B2621] hover:text-[#9C6823] lg:hover:text-[#B08956] cursor-pointer flex items-center justify-center transition-all"
               aria-label="Bag"
             >
-              <ShoppingBag className="w-[18px] h-[18px] stroke-[1.5]" />
-              <span className="absolute -top-1.5 -right-2 text-[10px] font-medium text-[#1B1917] leading-none min-w-[12px] text-center">
+              <ShoppingBag className="w-[16px] h-[16px] lg:w-[18px] lg:h-[18px] stroke-[1.75] lg:stroke-[1.5]" />
+              <span className={`lg:hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#0D1B2A] text-[#FAF0E2] text-[9px] font-bold flex items-center justify-center leading-none ${itemCount > 0 ? '' : 'opacity-0'}`}>
+                {itemCount}
+              </span>
+              <span className="hidden lg:block absolute -top-1.5 -right-2 text-[10px] font-medium text-[#1B1917] leading-none min-w-[12px] text-center">
                 {itemCount}
               </span>
             </button>
@@ -607,8 +610,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                       }}
                       className="flex items-center gap-3 p-2.5 bg-white border border-[#ECE6DC] hover:border-[#B08956] text-left cursor-pointer"
                     >
-                      <span className="w-14 h-14 bg-[#F5F2EC] shrink-0 overflow-hidden">
-                        <PlantImage src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />
+                      <span className="w-14 h-14 bg-white border border-[#EDE0CC] rounded-lg shrink-0 overflow-hidden">
+                        <PlantImage src={p.images[0]} alt={p.name} className="w-full h-full object-contain p-1" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-serif text-[#1B1917] truncate">{p.name}</span>
@@ -626,16 +629,23 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
         )}
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer — Compact luxury #FAF0E2 app drawer */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-[100] lg:hidden flex">
-          <div className="fixed inset-0 bg-[#141D28]/55 backdrop-blur-xs" onClick={() => setIsMobileOpen(false)} />
-          <div className="relative z-10 w-[86vw] max-w-xs bg-[#FBF9F5] h-full flex flex-col shadow-2xl">
-            <div className="px-5 py-4 border-b border-[#E6E0D6] flex items-center justify-between bg-white">
-              <DeCoreaLogo size={28} onClick={() => go('/')} />
-              <button type="button" onClick={() => setIsMobileOpen(false)} className="p-1.5"><X className="w-5 h-5" /></button>
+          <div className="fixed inset-0 bg-[#0D1B2A]/60 backdrop-blur-xs" onClick={() => setIsMobileOpen(false)} />
+          <div className="relative z-10 w-[84vw] max-w-[320px] bg-[#FAF0E2] h-full flex flex-col shadow-2xl border-r border-[#DFD1BC]">
+            <div className="px-4 py-3 border-b border-[#DFD1BC] flex items-center justify-between bg-[#FAF0E2]">
+              <DeCoreaLogo size={48} onClick={() => go('/')} />
+              <button
+                type="button"
+                onClick={() => setIsMobileOpen(false)}
+                aria-label="Close menu"
+                className="w-9 h-9 rounded-xl bg-[#F2E5D2] border border-[#DFD1BC] text-[#0D1B2A] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
+            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
               {/* Quick mobile Account / Wishlist / Track links */}
               <div className="grid grid-cols-3 gap-2 pb-4 border-b border-[#DFD1BC] text-center">
                 <button
@@ -645,7 +655,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                     if (user) go('/profile');
                     else openAuthModal('login');
                   }}
-                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
+                  className="py-2.5 rounded-xl bg-[#FDF7EE] border border-[#DFD1BC] active:scale-95 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1 transition-transform cursor-pointer"
                 >
                   <i className="fa-regular fa-user text-sm text-[#9C6823]" aria-hidden="true" />
                   <span>{user ? 'Profile' : 'Sign In'}</span>
@@ -653,7 +663,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                 <button
                   type="button"
                   onClick={() => go('/wishlist')}
-                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
+                  className="py-2.5 rounded-xl bg-[#FDF7EE] border border-[#DFD1BC] active:scale-95 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1 transition-transform cursor-pointer"
                 >
                   <i className="fa-regular fa-heart text-sm text-[#9C6823]" aria-hidden="true" />
                   <span>Saved ({wishlistCount})</span>
@@ -661,27 +671,31 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                 <button
                   type="button"
                   onClick={() => go('/track-order')}
-                  className="py-2.5 bg-[#FDF7EE] border border-[#DFD1BC] text-[10px] font-semibold tracking-[0.1em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1"
+                  className="py-2.5 rounded-xl bg-[#FDF7EE] border border-[#DFD1BC] active:scale-95 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#0D1B2A] flex flex-col items-center gap-1 transition-transform cursor-pointer"
                 >
                   <i className="fa-solid fa-truck-fast text-sm text-[#9C6823]" aria-hidden="true" />
                   <span>Track</span>
                 </button>
               </div>
               {[
-                { title: 'Furniture & Rooms', links: [['All Furniture', '/collections/furniture'], ['Living Room', '/collections/living-room'], ['Bedroom Sanctuary', '/collections/bedroom'], ['Dining Room', '/collections/dining-room']] },
-                { title: 'Collections & Edits', links: [['The Maison Collection', '/collections/maison-collection'], ['The Heritage Edit', '/collections/heritage-edit'], ['The Gen-Z Edit', '/collections/genz-edit'], ['New Arrivals', '/collections/new-arrivals'], ['Bestsellers', '/collections/bestsellers']] },
-                { title: 'Home Decor & Lighting', links: [['All Decor', '/collections/home-decor'], ['Vases & Vessels', '/collections/vases'], ['Sculptures & Objects', '/collections/sculptures'], ['Lanterns & Candles', '/collections/lanterns'], ['Lighting', '/collections/lighting'], ['Fragrance & Rituals', '/collections/rituals']] },
-                { title: 'Wall Art & Mirrors', links: [['Wall Art', '/collections/wall-art'], ['Mirrors', '/collections/mirrors']] },
-                { title: 'Dining & Textiles', links: [['Dinnerware & Serveware', '/collections/dining'], ['Glassware & Bar', '/collections/glassware'], ['Tea & Coffee', '/collections/tea-coffee'], ['Cushions, Rugs & Linen', '/collections/textiles']] },
-                { title: 'Gifting', links: [['All Gift Sets', '/gifting'], ['Corporate Gifting', '/collections/corporate-gifting']] },
-                { title: 'Our World', links: [['About Us', '/about'], ['Showrooms', '/store-locator'], ['Journal', '/blog'], ['Track Order', '/track-order']] },
+                { title: 'Home Decor', links: [['All Home Decor', '/collections/home-decor'], ['Sculptures & Figurines', '/collections/sculptures'], ['Lanterns & Votives', '/collections/lanterns'], ['Candle Holders', '/collections/candles']] },
+                { title: 'Lighting', links: [['All Lighting', '/collections/lighting'], ['Table & Mushroom Lamps', '/collections/lighting'], ['Pendant & Floor Lamps', '/collections/lighting']] },
+                { title: 'Dining & Tableware', links: [['All Dining', '/collections/dining'], ['Tea & Coffee Sets', '/collections/tea-coffee'], ['Glassware & Bar', '/collections/glassware']] },
+                { title: 'Featured Edits', links: [['Shop All', '/collections'], ['The Maison Collection', '/collections/maison-collection'], ['The Heritage Edit', '/collections/heritage-edit'], ['The Gen-Z Edit', '/collections/genz-edit'], ['Bestsellers', '/collections/bestsellers']] },
+                { title: 'Our World', links: [['About Us', '/about'], ['Showrooms', '/store-locator'], ['Journal', '/blog'], ['Contact Us', '/contact']] },
               ].map((sec) => (
-                <div key={sec.title} className="border-b border-[#ECE6DC] pb-4">
-                  <p className="text-[11px] tracking-[0.18em] uppercase font-semibold text-[#1E2B3A] mb-2.5">{sec.title}</p>
-                  <div className="space-y-2 pl-1">
+                <div key={sec.title} className="bg-[#FDF7EE] rounded-2xl border border-[#DFD1BC] p-3.5">
+                  <p className="text-[10.5px] tracking-[0.16em] uppercase font-bold text-[#9C6823] mb-2">{sec.title}</p>
+                  <div className="divide-y divide-[#EDE0CC]">
                     {sec.links.map(([label, href]) => (
-                      <button key={label} type="button" onClick={() => go(href)} className="block text-[13px] text-[#5C554B] hover:text-[#1E2B3A]">
-                        {label}
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => go(href)}
+                        className="w-full py-2 flex items-center justify-between text-[13px] font-medium text-[#0D1B2A] hover:text-[#9C6823] transition-colors cursor-pointer"
+                      >
+                        <span>{label}</span>
+                        <i className="fa-solid fa-chevron-right text-[9px] text-[#9C6823]/70" aria-hidden="true" />
                       </button>
                     ))}
                   </div>

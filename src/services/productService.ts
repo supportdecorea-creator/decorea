@@ -1,8 +1,8 @@
 import { Product } from '../types';
 import { DECOREA_CATALOGUE } from '../data/decoreaCatalogue';
 
-const LOCAL_STORAGE_KEY = 'decorea_products_db_v9';
-const DELETED_IDS_KEY = 'decorea_deleted_product_ids_v9';
+const LOCAL_STORAGE_KEY = 'decorea_products_db_v11';
+const DELETED_IDS_KEY = 'decorea_deleted_product_ids_v11';
 
 const emitStoreDataChanged = () => {
   if (typeof window !== 'undefined') {

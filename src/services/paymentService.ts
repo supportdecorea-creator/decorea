@@ -28,14 +28,17 @@ export interface PaymentConfig {
   mode: 'test' | 'live';
 }
 
+const API_BASE = (((import.meta as any).env?.VITE_API_URL as string) || '').trim().replace(/\/+$/, '');
+const apiUrl = (path: string) => `${API_BASE}${path}`;
+
 export async function getPaymentConfig(): Promise<PaymentConfig> {
   try {
-    const res = await fetch('/api/razorpay/config');
+    const res = await fetch(apiUrl('/api/razorpay/config'));
     if (res.ok) return await res.json();
   } catch {
     /* server not reachable */
   }
-  return { enabled: false, keyId: '', mode: 'test' };
+  return { enabled: false, keyId: '', mode: 'live' };
 }
 
 export interface RazorpayPaymentSuccessData {
@@ -79,28 +82,35 @@ export async function processRazorpayCheckout({
     return;
   }
 
-  let order: { success: boolean; orderId?: string; amount?: number; currency?: string; keyId?: string; error?: string };
+  let order: { success: boolean; order_id?: string; orderId?: string; amount?: number; currency?: string; keyId?: string; error?: string };
+  const amountRupees = Number(amount.toFixed(2));
+  if (!Number.isFinite(amountRupees) || amountRupees < 1) {
+    onFailure('Order amount must be at least ₹1 for online payment.');
+    return;
+  }
   try {
-    const res = await fetch('/api/razorpay/create-order', {
+    // Send plain rupee total; the backend converts rupees -> paise (x100) exactly once.
+    const res = await fetch(apiUrl('/api/razorpay/create-order'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount, receipt: orderNumber }),
+      body: JSON.stringify({ amount: amountRupees, currency: 'INR', receipt: orderNumber }),
     });
     order = await res.json();
   } catch {
     order = { success: false, error: 'Could not reach the payment server. Please try again.' };
   }
-  if (!order.success || !order.orderId || !order.keyId) {
+  const serverOrderId = order.order_id || order.orderId;
+  if (!order.success || !serverOrderId || !order.keyId) {
     onFailure(order.error || 'Could not start the payment.');
     return;
   }
 
-  const logo = window.location.protocol === 'https:' ? `${window.location.origin}/logo.png` : undefined;
+  const logo = window.location.protocol === 'https:' ? `${window.location.origin}/decorea-logo.png` : undefined;
   const phone = customerPhone.replace(/\D/g, '').slice(-10);
 
   const options = {
     key: order.keyId,
-    order_id: order.orderId,
+    order_id: serverOrderId,
     amount: order.amount,
     currency: order.currency || 'INR',
     name: 'DeCorea',
@@ -117,14 +127,14 @@ export async function processRazorpayCheckout({
         },
         sequence: ['block.pref'],
         preferences: { show_default_blocks: true },
-        // Test-mode QR codes can't be paid with real UPI apps - hide them until live keys are used
-        ...(order.keyId.startsWith('rzp_test_') ? { hide: [{ method: 'upi', flows: ['qr'] }] } : {}),
+        // Hide UPI QR codes unless using live keys
+        ...(!order.keyId.startsWith('rzp_live_') ? { hide: [{ method: 'upi', flows: ['qr'] }] } : {}),
       },
     },
     retry: { enabled: true, max_count: 3 },
     handler: async (response: RazorpayPaymentSuccessData) => {
       try {
-        const res = await fetch('/api/razorpay/verify-payment', {
+        const res = await fetch(apiUrl('/api/razorpay/verify-payment'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(response),
@@ -147,10 +157,23 @@ export async function processRazorpayCheckout({
     },
   };
 
+  let lastFailureMsg = '';
   try {
-    const rzp = new window.Razorpay(options);
-    rzp.on('payment.failed', () => {
-      /* Razorpay shows the error and lets the customer retry inside the window */
+    const rzp = new window.Razorpay({
+      ...options,
+      modal: {
+        ondismiss: () =>
+          lastFailureMsg
+            ? onFailure(lastFailureMsg)
+            : onDismiss
+            ? onDismiss()
+            : onFailure('Payment was cancelled'),
+        confirm_close: true,
+      },
+    });
+    rzp.on('payment.failed', (resp: any) => {
+      const desc = resp?.error?.description || resp?.error?.reason || 'Payment failed';
+      lastFailureMsg = `Payment failed: ${desc}`;
     });
     rzp.open();
   } catch (err: any) {

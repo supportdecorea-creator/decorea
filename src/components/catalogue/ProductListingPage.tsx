@@ -520,9 +520,11 @@ export const ProductListingPage: React.FC<ProductListingPageProps> = ({
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-24 text-center rounded-3xl border border-[#DFD1BC] bg-[#FDF7EE]">
-            <h3 className="font-serif text-2xl text-[#1E2B3A]">No matching pieces found</h3>
-            <p className="text-xs text-[#726A60] mt-2">
-              Try adjusting your search query or clearing active filters.
+            <h3 className="font-serif text-2xl text-[#0D1B2A]">No products here</h3>
+            <p className="text-xs text-[#6C6052] mt-2">
+              {activeFilterCount > 0
+                ? 'No products match your current search or filters.'
+                : 'New DeCorea pieces will be listed in this collection soon.'}
             </p>
             <div className="mt-6 flex items-center justify-center gap-4">
               {activeFilterCount > 0 && (

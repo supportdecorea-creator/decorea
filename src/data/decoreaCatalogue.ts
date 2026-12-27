@@ -980,4 +980,344 @@ export const DECOREA_CATALOGUE: Product[] = [
     }
   ),
 
+  // ================= B. MIRRORS — 6 DECOREA PDF PRODUCTS (12 EXACT IMAGES) =================
+  p(
+    'dc-mr-01', 'DC-MR-001', 'DeCorea Aurelle Organic Wavy Brass Wall Mirror', 'mirrors', 'Sculptural Mirrors',
+    ['maison-collection', 'genz-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1899,
+    ['/mirrors/dc-mr-01-1.jpg', '/mirrors/dc-mr-01-2.jpg', '/mirrors/dc-mr-01-3.jpg'],
+    'Brushed Brass-Finish Metal Frame & Clear Mirror Glass',
+    'Fluid organic-contour wall mirror encased in a slender brushed brass-finish rim.',
+    'Sculpted with an asymmetric undulating silhouette, the DeCorea Aurelle Organic Wavy Brass Wall Mirror softens architectural walls in entryways, vanities, and living rooms. Its brushed warm-gold frame reflects daylight gracefully while adding quiet sculptural movement.',
+    'Wall Mirror',
+    {
+      compareAtPrice: 3499, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Brushed Brass'],
+      specs: [{ label: 'Frame Finish', value: 'Brushed Brass Tone' }, { label: 'Mounting', value: 'Wall-Mounted' }, { label: 'Care', value: 'Wipe glass with a dry microfiber cloth' }],
+    }
+  ),
+  p(
+    'dc-mr-02', 'DC-MR-002', 'DeCorea Lumière Round Brushed Brass Wall Mirror', 'mirrors', 'Round Mirrors',
+    ['maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 2599,
+    ['/mirrors/dc-mr-02-1.jpg', '/mirrors/dc-mr-02-2.jpg'],
+    'Deep Brushed Brass-Finish Frame & Clear Mirror Glass',
+    'Timeless circular wall mirror framed in a deep, satin-brushed brass profile.',
+    'Minimalist proportion meets warm metallic depth in the DeCorea Lumière Round Wall Mirror. Its architectural deep-set brass rim catches ambient light along consoles, powder rooms, and dining room walls while offering crisp, distortion-free reflection.',
+    'Wall Mirror',
+    {
+      compareAtPrice: 4599, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Brushed Brass'],
+      specs: [{ label: 'Shape', value: 'Round' }, { label: 'Frame Finish', value: 'Satin Brushed Brass' }, { label: 'Mounting', value: 'Wall-Mounted' }],
+    }
+  ),
+  p(
+    'dc-mr-03', 'DC-MR-003', 'DeCorea Solstice Sunburst Beaded Brass Mirror', 'mirrors', 'Decorative Mirrors',
+    ['heritage-edit', 'maison-collection', 'living-room', 'new-arrivals'], 3199,
+    ['/mirrors/dc-mr-03-1.jpg', '/mirrors/dc-mr-03-2.jpg'],
+    'Hand-Finished Gold Metal Wireframe & Oval Mirror Glass',
+    'Radiant oval accent mirror ringed with delicate interwoven golden rays and beaded tips.',
+    'Designed as a luminous focal point above sofas, mantels, or foyer consoles, the DeCorea Solstice Sunburst Mirror pairs an oval reflective center with intricately layered gold wireframe petals tipped with fine metallic beads.',
+    'Statement Wall Mirror',
+    {
+      compareAtPrice: 5799, stock: 12, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Antique Gold'],
+      specs: [{ label: 'Shape', value: 'Oval Sunburst' }, { label: 'Finish', value: 'Gold Wireframe with Beaded Tips' }, { label: 'Mounting', value: 'Wall-Mounted' }],
+    }
+  ),
+  p(
+    'dc-mr-04', 'DC-MR-004', 'DeCorea Solenne Sculptural Walnut Floor Mirror', 'mirrors', 'Full-Length Floor Mirrors',
+    ['maison-collection', 'heritage-edit', 'bedroom', 'living-room', 'bestsellers', 'new-arrivals'], 9999,
+    ['/mirrors/dc-mr-04-1.jpg', '/mirrors/dc-mr-04-2.jpg'],
+    'Dark Walnut-Finish Wood Frame & Integrated Easel Stand',
+    'Full-length organic wavy floor mirror framed in rich dark walnut with a matching hinged wooden stand.',
+    'A gallery-worthy dressing mirror crafted for bedrooms, walk-in closets, and sunlit living corners. The DeCorea Solenne Floor Mirror features a flowing sculpted silhouette in deep walnut wood grain, supported from behind by a sturdy hinged wood easel stand with brass hinges.',
+    'Floor Mirror',
+    {
+      compareAtPrice: 17999, stock: 8, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Dark Walnut'],
+      specs: [{ label: 'Type', value: 'Full-Length Standing Mirror' }, { label: 'Frame Material', value: 'Walnut-Finish Wood' }, { label: 'Stand', value: 'Integrated Hinged Wooden Easel' }],
+    }
+  ),
+  p(
+    'dc-mr-05', 'DC-MR-005', 'DeCorea Élan Rounded-Corner Brass Floor Mirror', 'mirrors', 'Full-Length Floor Mirrors',
+    ['maison-collection', 'genz-edit', 'bedroom', 'living-room', 'bestsellers', 'new-arrivals'], 9899,
+    ['/mirrors/dc-mr-05-1.jpg', '/mirrors/dc-mr-05-2.jpg'],
+    'Brushed Brass-Finish Frame & Black Metal Easel Stand',
+    'Tall minimalist floor mirror with soft rounded corners, brushed brass rim, and freestanding rear support.',
+    'Clean contemporary tailoring defines the DeCorea Élan Floor Mirror. Its slim brushed-brass profile curves gently at every corner and pairs with a sleek matte-black folding rear stand, giving effortless full-length reflection without wall drilling.',
+    'Floor Mirror',
+    {
+      compareAtPrice: 17499, stock: 10, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Brushed Brass'],
+      specs: [{ label: 'Type', value: 'Full-Length Standing Mirror' }, { label: 'Frame Finish', value: 'Brushed Brass with Rounded Corners' }, { label: 'Stand', value: 'Matte-Black Folding Metal Easel' }],
+    }
+  ),
+  p(
+    'dc-mr-06', 'DC-MR-006', 'DeCorea Celeste Scalloped Silver Wall Mirror', 'mirrors', 'Decorative Mirrors',
+    ['maison-collection', 'genz-edit', 'bedroom', 'living-room', 'new-arrivals'], 2599,
+    ['/mirrors/dc-mr-06-1.jpg'],
+    'Brushed Silver-Finish Scalloped Frame & Clear Mirror Glass',
+    'Graceful oval wall mirror bordered by a softly scalloped satin-silver metal rim.',
+    'Refined yet playful, the DeCorea Celeste Scalloped Silver Wall Mirror balances classic oval elegance with delicate wave-edged metalwork. Its cool satin-silver finish complements monochrome dressing areas, minimalist bathrooms, and serene neutral bedrooms.',
+    'Wall Mirror',
+    {
+      compareAtPrice: 4599, stock: 15, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Satin Silver'],
+      specs: [{ label: 'Shape', value: 'Oval Scalloped' }, { label: 'Frame Finish', value: 'Brushed Satin Silver' }, { label: 'Mounting', value: 'Wall-Mounted' }],
+    }
+  ),
+
+  // ================= E. HOME TEXTILES — 18 DECOREA PDF PRODUCTS (39 EXACT IMAGES, +80% PRICING) =================
+  p(
+    'dc-tx-01', 'DC-TX-001', 'DeCorea Herringbone Blackout Window Curtains (6 ft, Beige)', 'curtains', 'Curtains',
+    ['textiles', 'maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 2499,
+    ['/textiles/dc-tx-01-1.jpg', '/textiles/dc-tx-01-2.jpg'],
+    'Heavyweight Woven Blackout Fabric (Herringbone Leaf Weave)',
+    'True blackout 6-foot window curtain pair woven with a subtle beige botanical herringbone sheen.',
+    'Tailored for quiet rest and soft architectural drape, the DeCorea Herringbone Blackout Curtains block harsh daylight while introducing warm neutral texture across living rooms and bedrooms. Finished with sturdy matte eyelets for smooth gliding.',
+    'Window Curtains (6 ft)',
+    {
+      compareAtPrice: 4299, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Beige'],
+      specs: [{ label: 'PDF Base', value: '₹1,399 (+80% retail pricing)' }, { label: 'Length', value: '6 Feet' }, { label: 'Feature', value: '100% True Blackout' }],
+    }
+  ),
+  p(
+    'dc-tx-02', 'DC-TX-002', 'DeCorea Floral Embroidered Sheer Tissue Curtain (Grey)', 'curtains', 'Curtains',
+    ['textiles', 'maison-collection', 'living-room', 'bedroom', 'new-arrivals'], 279,
+    ['/textiles/dc-tx-02-1.jpg', '/textiles/dc-tx-02-2.jpg'],
+    'Embroidered Sheer Tissue Net Fabric',
+    'Airy single-panel grey sheer tissue curtain delicately embroidered with scattered white florals.',
+    'Let gentle daylight filter softly through rooms while maintaining subtle daytime privacy. The DeCorea Floral Embroidered Sheer Curtain pairs a translucent slate-grey tissue base with crisp ivory botanical embroidery.',
+    'Sheer Curtain (1 pc)',
+    {
+      compareAtPrice: 499, stock: 30, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Grey'],
+      specs: [{ label: 'PDF Base', value: '₹155 (+80% retail pricing)' }, { label: 'Pack', value: '1 Piece' }, { label: 'Finish', value: 'Transparent Embroidered Tissue Net' }],
+    }
+  ),
+  p(
+    'dc-tx-03', 'DC-TX-003', 'DeCorea Linen-Texture Sheer Window Curtain (Off-White)', 'curtains', 'Curtains',
+    ['textiles', 'maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1149,
+    ['/textiles/dc-tx-03-1.jpg', '/textiles/dc-tx-03-2.jpg'],
+    'Linen-Look Slub Sheer Fabric',
+    'Soft off-white sheer curtain panel featuring a calm, woven linen-look slub texture.',
+    'Effortlessly luminous and serene, the DeCorea Linen-Texture Sheer Curtain diffuses afternoon glare into a warm gallery glow. Designed to layer gracefully behind blackout drapes or stand alone in sunlit spaces.',
+    'Sheer Curtain',
+    {
+      compareAtPrice: 1999, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Off-White'],
+      specs: [{ label: 'PDF Base', value: '₹641 (+80% retail pricing)' }, { label: 'Texture', value: 'Linen-Look Sheer Weave' }, { label: 'Header', value: 'Metallic Eyelets' }],
+    }
+  ),
+  p(
+    'dc-tx-04', 'DC-TX-004', 'DeCorea Foldable Slatted Dining Table Mats (Set of 2, Cream)', 'table-linen', 'Table Linen',
+    ['textiles', 'dining-room', 'maison-collection', 'bestsellers', 'new-arrivals'], 1999,
+    ['/textiles/dc-tx-04-1.jpg', '/textiles/dc-tx-04-2.jpg'],
+    'Slatted Wood-Tone Finish with Flexible Fabric Backing',
+    'Architectural foldable slatted dining mats in soft cream wood tone, designed to roll or fold neatly.',
+    'Elevate weekday dinners and curated tablescapes with the DeCorea Foldable Slatted Table Mats. Their structured linear slats protect tabletops from heat and scratches while folding flat in seconds for effortless storage.',
+    'Table Mats (Set of 2)',
+    {
+      compareAtPrice: 3399, stock: 20, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Cream'],
+      specs: [{ label: 'PDF Base', value: '₹1,099 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 2' }, { label: 'Feature', value: 'Foldable Slatted Design' }],
+    }
+  ),
+  p(
+    'dc-tx-05', 'DC-TX-005', 'DeCorea Geometric Patchwork Table Runner (Multi-Colour)', 'table-linen', 'Table Runners',
+    ['textiles', 'dining-room', 'heritage-edit', 'bedroom', 'new-arrivals'], 449,
+    ['/textiles/dc-tx-05-1.jpg', '/textiles/dc-tx-05-2.jpg'],
+    'Printed Woven Fabric',
+    'Vibrant geometric patchwork runner bringing jewel-toned mandala motifs to dining tables and consoles.',
+    'Inspired by celebratory Indian textile block prints, the DeCorea Geometric Patchwork Runner adds instant colour and pattern to neutral wooden tables, bedside consoles, and sideboards.',
+    'Table / Bedside Runner',
+    {
+      compareAtPrice: 799, stock: 28, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Multi-Colour'],
+      specs: [{ label: 'PDF Base', value: '₹249 (+80% retail pricing)' }, { label: 'Motif', value: 'Geometric Patchwork Print' }, { label: 'Use', value: 'Dining & Bedside Console' }],
+    }
+  ),
+  p(
+    'dc-tx-06', 'DC-TX-006', 'DeCorea Cobalt Mosaic Tasselled Table Runner (Blue)', 'table-linen', 'Table Runners',
+    ['textiles', 'dining-room', 'heritage-edit', 'maison-collection', 'bestsellers', 'new-arrivals'], 449,
+    ['/textiles/dc-tx-06-1.jpg', '/textiles/dc-tx-06-2.jpg'],
+    'Printed Woven Fabric with Hand-Tied Tassels',
+    'Rich cobalt blue floral-tile runner finished along both edges with plush matching tassels.',
+    'Channeling Mediterranean and Jaipur tilework in saturated sapphire, amber, and ivory tones, the DeCorea Cobalt Mosaic Table Runner frames dining centerpieces and entryway consoles with crisp hand-tasselled polish.',
+    'Table / Bedside Runner',
+    {
+      compareAtPrice: 799, stock: 28, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Cobalt Blue'],
+      specs: [{ label: 'PDF Base', value: '₹249 (+80% retail pricing)' }, { label: 'Detail', value: 'Hand-Tied Cobalt Tassels' }, { label: 'Motif', value: 'Blue Geometric Mosaic' }],
+    }
+  ),
+  p(
+    'dc-tx-07', 'DC-TX-007', 'DeCorea Woven Stripe Dining Placemats (Set of 4, Espresso Brown)', 'table-linen', 'Table Linen',
+    ['textiles', 'dining-room', 'maison-collection', 'new-arrivals'], 799,
+    ['/textiles/dc-tx-07-1.jpg', '/textiles/dc-tx-07-2.jpg'],
+    'Woven Wipe-Clean PVC',
+    'Set of 4 durable wipe-clean dining placemats woven in rich espresso, cocoa, and charcoal bands.',
+    'Built for effortless everyday hosting, the DeCorea Woven Stripe Placemats deliver refined earthy warmth alongside water-resistant, wipe-clean convenience that pairs naturally with stoneware and wooden dining tables.',
+    'Placemats (Set of 4)',
+    {
+      compareAtPrice: 1399, stock: 25, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Espresso Brown'],
+      specs: [{ label: 'PDF Base', value: '₹449 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 4' }, { label: 'Material', value: 'Wipe-Clean Woven PVC' }],
+    }
+  ),
+  p(
+    'dc-tx-08', 'DC-TX-008', 'DeCorea Heat-Resistant Woven Dining Placemats (Set of 4, Ombré Blue)', 'table-linen', 'Table Linen',
+    ['textiles', 'dining-room', 'maison-collection', 'new-arrivals'], 799,
+    ['/textiles/dc-tx-08-1.jpg', '/textiles/dc-tx-08-2.jpg'],
+    'Heat-Resistant Woven PVC',
+    'Coastal ombré-blue woven placemats offering heat-resistant everyday protection for dining tables.',
+    'Cool bands of slate, seafoam, and chambray weave harmoniously across the DeCorea Ombré Blue Placemat Set. Engineered to resist spills and daily heat while softening table acoustics.',
+    'Placemats (Set of 4)',
+    {
+      compareAtPrice: 1399, stock: 25, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Ombré Blue'],
+      specs: [{ label: 'PDF Base', value: '₹449 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 4' }, { label: 'Feature', value: 'Heat-Resistant & Wipe-Clean' }],
+    }
+  ),
+  p(
+    'dc-tx-09', 'DC-TX-009', 'DeCorea Botanical Hand-Woven Cotton Carpet Runner', 'rugs', 'Area Rugs',
+    ['textiles', 'living-room', 'bedroom', 'maison-collection', 'genz-edit', 'bestsellers', 'new-arrivals'], 419,
+    ['/textiles/dc-tx-09-1.jpg', '/textiles/dc-tx-09-2.jpg'],
+    '100% Pure Hand-Woven Cotton',
+    'Modern earth-toned cotton runner featuring terracotta arches, botanical leaf print, and knotted fringes.',
+    'Graphic yet warm, the DeCorea Botanical Cotton Runner brings gallery-modern softness to hallways, bedside floors, and dressing corners. Hand-woven from breathable pure cotton and trimmed with braided cream tassels.',
+    'Carpet Runner',
+    {
+      compareAtPrice: 699, stock: 22, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Sand & Terracotta'],
+      specs: [{ label: 'PDF Base', value: '₹231 (+80% retail pricing)' }, { label: 'Material', value: '100% Pure Cotton' }, { label: 'Craft', value: 'Hand-Woven with Knotted Fringes' }],
+    }
+  ),
+  p(
+    'dc-tx-10', 'DC-TX-010', 'DeCorea Heritage Medallion Floor Runner Dhurrie (Navy Blue)', 'rugs', 'Area Rugs',
+    ['textiles', 'heritage-edit', 'living-room', 'bedroom', 'new-arrivals'], 229,
+    ['/textiles/dc-tx-10-1.jpg', '/textiles/dc-tx-10-2.jpg'],
+    'Woven Cotton-Blend Dhurrie',
+    'Classic midnight-navy floral medallion floor runner dhurrie finished with soft ivory end fringes.',
+    'Rooted in traditional symmetrical carpet artistry, the DeCorea Heritage Medallion Dhurrie grounds foyers, bedside walkways, and prayer or reading corners in crisp navy, ivory, and warm ochre tones.',
+    'Floor Runner / Dhurrie',
+    {
+      compareAtPrice: 399, stock: 30, featured: false, newArrival: true, isDemo: false,
+      colorOptions: ['Navy Blue'],
+      specs: [{ label: 'PDF Base', value: '₹128 (+80% retail pricing)' }, { label: 'Pattern', value: 'Traditional Medallion Border' }, { label: 'Trim', value: 'Ivory End Fringes' }],
+    }
+  ),
+  p(
+    'dc-tx-11', 'DC-TX-011', 'DeCorea Heritage Medallion Handmade Area Rug (Forest Green & Black)', 'rugs', 'Hand-Knotted Rugs',
+    ['textiles', 'heritage-edit', 'living-room', 'bedroom', 'new-arrivals'], 329,
+    ['/textiles/dc-tx-11-1.jpg', '/textiles/dc-tx-11-2.jpg'],
+    'Handmade Woven Fabric Rug',
+    'Statement forest-green and obsidian medallion area rug framed by intricate antique ivory borders.',
+    'Designed to anchor lounges, studies, and guest bedrooms with timeless poise, the DeCorea Heritage Medallion Area Rug balances deep emerald richness with finely detailed floral scrollwork and classic fringed edges.',
+    'Handmade Area Rug',
+    {
+      compareAtPrice: 599, stock: 24, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Forest Green & Black'],
+      specs: [{ label: 'PDF Base', value: '₹184 (+80% retail pricing)' }, { label: 'Pattern', value: 'Ornate Floral Medallion' }, { label: 'Finish', value: 'Fringed Edges' }],
+    }
+  ),
+  p(
+    'dc-tx-12', 'DC-TX-012', 'DeCorea Handwoven Chindi Round Jute Rug (Multi-Ring)', 'rugs', 'Area Rugs',
+    ['textiles', 'heritage-edit', 'genz-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1249,
+    ['/textiles/dc-tx-12-1.jpg', '/textiles/dc-tx-12-2.jpg'],
+    'Handwoven Natural Jute & Cotton Chindi',
+    'Artisan circular braided jute rug accented with joyful concentric rings of crimson, indigo, and saffron.',
+    'Woven by skilled hands into a dense, textured spiral, the DeCorea Chindi Round Jute Rug warms reading nooks, entry alcoves, and sunlit balconies with playful colour rooted in natural earthy fibre.',
+    'Round Jute Rug',
+    {
+      compareAtPrice: 2199, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Natural Jute & Multi'],
+      specs: [{ label: 'PDF Base', value: '₹697 (+80% retail pricing)' }, { label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Jute & Recycled Cotton Chindi' }],
+    }
+  ),
+  p(
+    'dc-tx-13', 'DC-TX-013', 'DeCorea Handloom Braided Cotton Border Rug (Beige & Black)', 'rugs', 'Area Rugs',
+    ['textiles', 'maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1799,
+    ['/textiles/dc-tx-13-1.jpg', '/textiles/dc-tx-13-2.jpg'],
+    'Handloom Braided Natural Cotton',
+    'Quiet-luxury rectangular braided cotton rug framed by a crisp charcoal-black border.',
+    'Tailored for minimalist and Scandinavian-inspired Indian interiors, the DeCorea Handloom Braided Cotton Rug anchors sofas, beds, and coffee tables with calm tactile weight and timeless neutral contrast.',
+    'Braided Cotton Rug',
+    {
+      compareAtPrice: 2999, stock: 14, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Beige & Black'],
+      specs: [{ label: 'PDF Base', value: '₹995 (+80% retail pricing)' }, { label: 'Shape', value: 'Rectangular' }, { label: 'Material', value: 'Natural Braided Cotton' }],
+    }
+  ),
+  p(
+    'dc-tx-14', 'DC-TX-014', 'DeCorea Classic Braided Natural Round Jute Rug (Boho)', 'rugs', 'Area Rugs',
+    ['textiles', 'maison-collection', 'heritage-edit', 'living-room', 'bedroom', 'new-arrivals'], 1049,
+    ['/textiles/dc-tx-14-1.jpg', '/textiles/dc-tx-14-2.jpg'],
+    '100% Braided Natural Jute',
+    'Organic unbleached spiral-braided round jute rug bringing serene warmth to modern rooms.',
+    'Pure, un-dyed natural fibre braided into a resilient circular weave. The DeCorea Classic Round Jute Rug layers effortlessly under sculptural accent chairs, round coffee tables, or bedside seating.',
+    'Round Jute Rug',
+    {
+      compareAtPrice: 1799, stock: 18, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Natural Jute'],
+      specs: [{ label: 'PDF Base', value: '₹588 (+80% retail pricing)' }, { label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Braided Jute' }],
+    }
+  ),
+  p(
+    'dc-tx-15', 'DC-TX-015', 'DeCorea Handcrafted Jute Geometric Cushion Covers (Set of 5)', 'cushions', 'Cushion Covers',
+    ['textiles', 'heritage-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 559,
+    ['/textiles/dc-tx-15-1.jpg', '/textiles/dc-tx-15-2.jpg', '/textiles/dc-tx-15-3.jpg'],
+    'Handcrafted Jute Blend with Woven Tribal Embroidery',
+    'Curated set of 5 artisanal jute cushion covers in earthy ochre, maroon, and ivory geometric weaves.',
+    'Refresh an entire sofa or bed in one cohesive palette. The DeCorea Handcrafted Jute Cushion Cover Set unites tribal motifs, diamond jacquards, and chevron textures for layered, lived-in warmth.',
+    'Cushion Covers (Set of 5)',
+    {
+      compareAtPrice: 999, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Ochre & Maroon'],
+      specs: [{ label: 'PDF Base', value: '₹311 (+80% retail pricing)' }, { label: 'Pack', value: 'Set of 5 Covers' }, { label: 'Material', value: 'Handcrafted Jute Blend' }],
+    }
+  ),
+  p(
+    'dc-tx-16', 'DC-TX-016', 'DeCorea Lace-Trim Corduroy Cushion Cover (Slate Grey)', 'cushions', 'Cushion Covers',
+    ['textiles', 'maison-collection', 'living-room', 'bedroom', 'new-arrivals'], 719,
+    ['/textiles/dc-tx-16-1.jpg', '/textiles/dc-tx-16-2.jpg', '/textiles/dc-tx-16-3.jpg'],
+    'Plush Ribbed Corduroy & Floral Lace Band',
+    'Soft ribbed slate-grey corduroy cushion cover accented with a delicate ivory floral lace band.',
+    'Pairing plush tactile corduroy ribs with romantic heirloom lacework, the DeCorea Lace-Trim Cushion Cover elevates neutral sofas, reading armchairs, and crisp white bedding.',
+    'Cushion Cover',
+    {
+      compareAtPrice: 1299, stock: 20, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Slate Grey'],
+      specs: [{ label: 'PDF Base', value: '₹399 (+80% retail pricing)' }, { label: 'Fabric', value: 'Ribbed Corduroy & Ivory Lace' }, { label: 'Care', value: 'Gentle hand wash recommended' }],
+    }
+  ),
+  p(
+    'dc-tx-17', 'DC-TX-017', 'DeCorea Tufted Diamond Lumbar Cushion Cover with Tassels (Off-White)', 'cushions', 'Decorative Cushions',
+    ['textiles', 'maison-collection', 'genz-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 699,
+    ['/textiles/dc-tx-17-2.jpg', '/textiles/dc-tx-17-1.jpg'],
+    'Hand-Woven Slub Cotton with Tufted Accents & Corner Tassels',
+    'Tactile off-white woven lumbar cushion cover finished with black tufted diamond dots and corner tassels.',
+    'Effortlessly styled across neutral sofas, upholstered headboards, and accent chairs, the DeCorea Tufted Diamond Lumbar Cushion Cover combines crisp monochrome tufting with generously knotted ink-black corner tassels.',
+    'Lumbar Cushion Cover',
+    {
+      compareAtPrice: 1199, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      colorOptions: ['Off-White & Black'],
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (Price on Catalog in PDF — editable in /decoreapanel)' }, { label: 'Detail', value: 'Tufted Diamonds & 4 Corner Tassels' }, { label: 'Style', value: 'Woven Lumbar Cover' }],
+    }
+  ),
+  p(
+    'dc-tx-18', 'DC-TX-018', 'DeCorea Embroidered Palm Tree Woven Cushion Cover (Beige)', 'cushions', 'Cushion Covers',
+    ['textiles', 'maison-collection', 'heritage-edit', 'living-room', 'bedroom', 'new-arrivals'], 649,
+    ['/textiles/dc-tx-18-1.jpg', '/textiles/dc-tx-18-2.jpg', '/textiles/dc-tx-18-3.jpg'],
+    'Woven Slub Linen-Look Fabric with Botanical Embroidery',
+    'Serene oatmeal-beige woven cushion cover showcasing a finely embroidered olive-green palm motif.',
+    'Bringing calm resort serenity into city living rooms and sunlit verandas, the DeCorea Embroidered Palm Cushion Cover pairs slubby natural-beige weave with textured botanical stitching.',
+    'Cushion Cover',
+    {
+      compareAtPrice: 1099, stock: 22, featured: true, newArrival: true, isDemo: false,
+      colorOptions: ['Natural Beige'],
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (Price on Catalog in PDF — editable in /decoreapanel)' }, { label: 'Motif', value: 'Embroidered Palm Tree' }, { label: 'Fabric', value: 'Woven Slub Fabric' }],
+    }
+  ),
+
 ];

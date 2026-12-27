@@ -40,10 +40,10 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               </h4>
               <div className="flex items-center gap-4 text-[#FAF0E2]/85">
                 {[
-                  ['https://facebook.com', 'fa-brands fa-facebook-f', 'Facebook'],
-                  ['https://instagram.com', 'fa-brands fa-instagram', 'Instagram'],
-                  ['https://pinterest.com', 'fa-brands fa-pinterest-p', 'Pinterest'],
-                  ['https://youtube.com', 'fa-brands fa-youtube', 'YouTube'],
+                  ['https://facebook.com/decoreaa', 'fa-brands fa-facebook-f', 'Facebook'],
+                  ['https://instagram.com/decoreaa', 'fa-brands fa-instagram', 'Instagram'],
+                  ['https://pinterest.com/decoreaa', 'fa-brands fa-pinterest-p', 'Pinterest'],
+                  ['https://youtube.com/@decoreaa', 'fa-brands fa-youtube', 'YouTube'],
                 ].map(([href, icon, label]) => (
                   <a
                     key={label}
@@ -136,20 +136,22 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             <h4 className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E5CAA0] mb-4">Connect</h4>
             <ul className="space-y-3 text-[13px] text-[#FAF0E2]/80">
               <li>
-                <a href="mailto:concierge@decorea.in" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
+                <a href="mailto:support.decorea@gmail.com" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
                   <i className="fa-regular fa-envelope text-[#C49652]" aria-hidden="true" />
-                  <span>concierge@decorea.in</span>
+                  <span>support.decorea@gmail.com</span>
                 </a>
               </li>
               <li>
-                <a href="https://wa.me/919800012345" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
+                <a href="https://wa.me/918700458551" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
                   <i className="fa-brands fa-whatsapp text-[#C49652]" aria-hidden="true" />
-                  <span>+91 98000 12345</span>
+                  <span>+91 87004 58551</span>
                 </a>
               </li>
-              <li className="inline-flex items-center gap-2.5 text-[#FAF0E2]/70">
-                <i className="fa-solid fa-phone text-[#C49652] text-xs" aria-hidden="true" />
-                <span>+91 11 4567 8900 / 8901</span>
+              <li>
+                <a href="tel:+918700458551" className="inline-flex items-center gap-2.5 text-[#FAF0E2]/70 hover:text-[#E5CAA0] transition-colors">
+                  <i className="fa-solid fa-phone text-[#C49652] text-xs" aria-hidden="true" />
+                  <span>+91 87004 58551</span>
+                </a>
               </li>
               <li className="text-[#FAF0E2]/65 pt-1 text-xs flex items-start gap-2.5">
                 <i className="fa-regular fa-clock text-[#C49652] mt-0.5" aria-hidden="true" />

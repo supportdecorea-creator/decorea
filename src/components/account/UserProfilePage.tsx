@@ -24,6 +24,8 @@ import { getCustomerOrders } from '../../services/orderService';
 import { getProducts } from '../../services/productService';
 import { ProductCard } from '../common/ProductCard';
 import { OrderTrackingPage } from '../order/OrderTrackingPage';
+import { CancelOrderModal, canCancelOrder } from '../order/CancelOrderModal';
+import { isOrderCancelled } from '../order/CancelledOrderCard';
 
 interface UserProfilePageProps {
   navigate: (path: string) => void;
@@ -61,6 +63,8 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   const [ordersCount, setOrdersCount] = useState(0);
   const [customerOrders, setCustomerOrders] = useState<Order[]>([]);
   const [selectedOrderToTrack, setSelectedOrderToTrack] = useState<string>('');
+  const [orderGroupFilter, setOrderGroupFilter] = useState<'all' | 'active' | 'delivered' | 'cancelled'>('all');
+  const [cancelOrderTarget, setCancelOrderTarget] = useState<Order | null>(null);
   const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -633,62 +637,181 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                     <>
                       <OrderTrackingPage embedded={true} initialOrderNumber={selectedOrderToTrack} />
 
-                      <div className="pt-6 border-t border-[#DFD1BC] space-y-4">
-                        <h4 className="font-semibold text-xs uppercase tracking-[0.16em] text-[#6C6052]">
-                          Your Recent Orders
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {customerOrders.map((ord) => (
-                            <div
-                              key={ord.id}
-                              className="p-4 bg-[#FAF0E2] rounded-2xl border border-[#DFD1BC] flex flex-col justify-between space-y-3 hover:border-[#9C6823] transition-colors"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div>
-                                  <span className="font-semibold text-xs text-[#0D1B2A] block">{ord.orderNumber}</span>
-                                  <span className="text-[11px] text-[#6C6052]">
-                                    {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                  </span>
-                                </div>
-                                <span
-                                  className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                                    ord.orderStatus === 'Delivered'
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded'
-                                      ? 'bg-rose-100 text-rose-800'
-                                      : ord.orderStatus === 'Shipped' || ord.orderStatus === 'Out for Delivery'
-                                      ? 'bg-sky-100 text-sky-800'
-                                      : 'bg-amber-100 text-amber-800'
-                                  }`}
-                                >
-                                  {ord.orderStatus}
-                                </span>
-                              </div>
-
-                              <div className="text-xs text-[#5C5145] space-y-1">
-                                <p className="font-semibold text-[#0D1B2A]">
-                                  ₹{Number(ord.total || 0).toLocaleString('en-IN')} · {(ord.items || []).length} item{(ord.items || []).length === 1 ? '' : 's'}
-                                </p>
-                                <p className="text-[11px] text-[#6C6052] truncate">
-                                  Shipping to: {ord.shippingAddress?.city || '—'}{ord.shippingAddress?.state ? `, ${ord.shippingAddress.state}` : ''}
-                                </p>
-                              </div>
-
+                      <div className="pt-6 border-t border-[#DFD1BC] space-y-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <h4 className="font-semibold text-xs uppercase tracking-[0.16em] text-[#6C6052]">
+                            Orders Grouped by Status
+                          </h4>
+                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                            {([
+                              { id: 'all', label: `All (${customerOrders.length})` },
+                              {
+                                id: 'active',
+                                label: `Active (${customerOrders.filter((o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.orderStatus)).length})`,
+                              },
+                              {
+                                id: 'delivered',
+                                label: `Delivered (${customerOrders.filter((o) => o.orderStatus === 'Delivered').length})`,
+                              },
+                              {
+                                id: 'cancelled',
+                                label: `Cancelled (${customerOrders.filter((o) => isOrderCancelled(o)).length})`,
+                              },
+                            ] as const).map((tab) => (
                               <button
+                                key={tab.id}
                                 type="button"
-                                onClick={() => {
-                                  setSelectedOrderToTrack(ord.orderNumber);
-                                  window.scrollTo({ top: 320, behavior: 'smooth' });
-                                }}
-                                className="w-full py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-[11px] font-semibold uppercase tracking-[0.12em] rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                                onClick={() => setOrderGroupFilter(tab.id)}
+                                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                                  orderGroupFilter === tab.id
+                                    ? tab.id === 'cancelled'
+                                      ? 'bg-neutral-900 text-white'
+                                      : 'bg-[#0D1B2A] text-[#FAF0E2]'
+                                    : 'bg-[#FAF0E2] border border-[#DFD1BC] text-[#5C5145] hover:border-[#9C6823]'
+                                }`}
                               >
-                                <Truck className="w-3.5 h-3.5" />
-                                <span>{ord.orderStatus === 'Cancelled' || ord.orderStatus === 'Refunded' ? 'View Cancelled Order' : 'Track Package Live'}</span>
+                                {tab.label}
                               </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {([
+                          {
+                            key: 'active',
+                            title: 'Active & In Progress',
+                            list: customerOrders.filter((o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.orderStatus)),
+                          },
+                          {
+                            key: 'delivered',
+                            title: 'Delivered',
+                            list: customerOrders.filter((o) => o.orderStatus === 'Delivered'),
+                          },
+                          {
+                            key: 'cancelled',
+                            title: 'Cancelled Orders',
+                            list: customerOrders.filter((o) => isOrderCancelled(o)),
+                          },
+                        ] as const)
+                          .filter((g) => g.list.length > 0 && (orderGroupFilter === 'all' || orderGroupFilter === g.key))
+                          .map((group) => (
+                            <div key={group.key} className="space-y-3">
+                              <p
+                                className={`text-[11px] font-bold uppercase tracking-[0.16em] ${
+                                  group.key === 'cancelled' ? 'text-neutral-600' : 'text-[#9C6823]'
+                                }`}
+                              >
+                                {group.title} ({group.list.length})
+                              </p>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {group.list.map((ord) => {
+                                  const cancelled = isOrderCancelled(ord);
+                                  const cancellable = canCancelOrder(ord);
+                                  return (
+                                    <div
+                                      key={ord.id}
+                                      className={`p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-colors ${
+                                        cancelled
+                                          ? 'grayscale bg-neutral-50 border-neutral-300 text-neutral-800'
+                                          : 'bg-[#FAF0E2] border-[#DFD1BC] hover:border-[#9C6823]'
+                                      }`}
+                                    >
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div>
+                                          <span className="font-semibold text-xs text-[#0D1B2A] block font-mono">
+                                            #{ord.orderNumber}
+                                          </span>
+                                          <span className="text-[11px] text-[#6C6052]">
+                                            {new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                                              day: 'numeric',
+                                              month: 'short',
+                                              year: 'numeric',
+                                            })}
+                                          </span>
+                                        </div>
+                                        <span
+                                          className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                                            cancelled
+                                              ? 'bg-neutral-900 text-white'
+                                              : ord.orderStatus === 'Delivered'
+                                              ? 'bg-[#0D1B2A] text-[#FAF0E2]'
+                                              : 'bg-[#F2E5D2] border border-[#9C6823]/40 text-[#9C6823]'
+                                          }`}
+                                        >
+                                          {ord.orderStatus}
+                                        </span>
+                                      </div>
+
+                                      <div className="flex items-center gap-3 text-xs">
+                                        {ord.items?.[0]?.image && (
+                                          <img
+                                            src={ord.items[0].image}
+                                            alt={ord.items[0].name}
+                                            className={`w-12 h-12 rounded-xl object-contain bg-white border p-1 shrink-0 ${
+                                              cancelled ? 'grayscale border-neutral-300' : 'border-[#E6DAC7]'
+                                            }`}
+                                          />
+                                        )}
+                                        <div className="min-w-0 flex-1 space-y-0.5">
+                                          <p className={`font-semibold text-xs truncate ${cancelled ? 'line-through text-neutral-600' : 'text-[#0D1B2A]'}`}>
+                                            {ord.items?.[0]?.name || 'DeCorea Order'}
+                                            {(ord.items || []).length > 1 ? ` +${ord.items.length - 1} more` : ''}
+                                          </p>
+                                          <p className="text-[11px] text-[#6C6052]">
+                                            ₹{Number(ord.total || 0).toLocaleString('en-IN')} · {(ord.items || []).length} item
+                                            {(ord.items || []).length === 1 ? '' : 's'}
+                                          </p>
+                                        </div>
+                                      </div>
+
+                                      <div className="flex items-center gap-2 pt-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedOrderToTrack(ord.orderNumber);
+                                            window.scrollTo({ top: 280, behavior: 'smooth' });
+                                          }}
+                                          className={`flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                                            cancelled
+                                              ? 'bg-neutral-900 hover:bg-neutral-700 text-white'
+                                              : 'bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2]'
+                                          }`}
+                                        >
+                                          <Truck className="w-3.5 h-3.5" />
+                                          <span>{cancelled ? 'View Order' : 'Track & Details'}</span>
+                                        </button>
+                                        {cancellable && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setCancelOrderTarget(ord)}
+                                            className="px-3.5 py-2.5 border border-neutral-800 text-neutral-900 hover:bg-neutral-900 hover:text-white text-[11px] font-semibold uppercase tracking-wider rounded-xl transition-colors cursor-pointer shrink-0"
+                                          >
+                                            Cancel
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             </div>
                           ))}
-                        </div>
                       </div>
+                      {cancelOrderTarget && (
+                        <CancelOrderModal
+                          order={cancelOrderTarget}
+                          onClose={() => setCancelOrderTarget(null)}
+                          onCancelled={() => {
+                            const uid = user?.uid || profile?.uid;
+                            if (uid) {
+                              getCustomerOrders(uid, user?.email || profile?.email).then((list) => {
+                                setCustomerOrders(list || []);
+                                setOrdersCount((list || []).length);
+                              });
+                            }
+                          }}
+                        />
+                      )}
                     </>
                   )}
                 </div>
@@ -951,7 +1074,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                       onClick={() => navigate('/collections')}
                       className="mt-5 px-6 py-2.5 bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                     >
-                      Browse Catalogue &rarr;
+                      Browse Collections &rarr;
                     </button>
                   </div>
                 ) : (

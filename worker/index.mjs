@@ -19,7 +19,13 @@ const loadEnv = (env) => {
 };
 
 async function api(pathname, request) {
-  if (pathname.startsWith('/api/razorpay/')) return razorpay(request);
+  if (
+    pathname.startsWith('/api/razorpay/') ||
+    pathname === '/api/create-order' ||
+    pathname === '/api/verify-payment'
+  ) {
+    return razorpay(request);
+  }
   if (pathname.startsWith('/api/shiprocket/')) return shiprocket(request);
   if (pathname.startsWith('/api/notify/')) return notify(request);
   if (pathname.startsWith('/api/orders/')) return orders(request);

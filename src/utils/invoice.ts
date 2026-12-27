@@ -105,7 +105,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   const signature = safeUrl(inv.signatureUrl, origin);
   const paidOnline = order.paymentMethod === 'razorpay';
   const invoiceNo = invoiceNumberOf(order);
-  const site = inv.website || (window.location.hostname.includes('localhost') ? 'decorea.in' : window.location.hostname);
+  const site = inv.website || window.location.hostname || 'decorea.in';
   const title = inv.title && inv.title !== 'auto' ? inv.title : gstin ? 'TAX INVOICE' : 'INVOICE';
   const cancelled = order.orderStatus === 'Cancelled' || order.orderStatus === 'Refunded';
   const breakdown = !!gstin && inv.showGstBreakdown;
@@ -241,7 +241,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
         <b>${esc(inv.businessName || 'DECOREA')}</b>
         ${inv.tagline ? `<i>${esc(inv.tagline)}</i>` : ''}
         ${esc(inv.address || s.storeAddress || 'Lucknow, Uttar Pradesh, India')}<br>
-        Phone: ${esc(inv.phone || s.contactPhone || '+91 80048 81668')}<br>
+        Phone: ${esc(inv.phone || s.contactPhone || '+91 87004 58551')}<br>
         Email: ${esc(inv.email || s.contactEmail || 'concierge@decorea.in')}<br>
         Website: ${esc(site)}
         ${taxIds ? `<br>${taxIds}` : ''}

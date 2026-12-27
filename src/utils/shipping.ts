@@ -23,11 +23,11 @@ export const realShipping = (o: ShippingFields) => {
 
 export const COURIER_PENDING_TEXT = 'Courier and tracking details will appear here once your order is shipped.';
 
-/** Delivery days by area - Lucknow nursery ships across India. */
+/** Delivery days by area — DeCorea dispatches pan-India. */
 export const DELIVERY_ZONES = [
-  { name: 'Lucknow', test: (p: string) => p.startsWith('226'), min: 1, max: 2 },
-  { name: 'Uttar Pradesh', test: (p: string) => /^2[0-8]/.test(p), min: 2, max: 4 },
-  { name: 'Delhi NCR', test: (p: string) => p.startsWith('11') || /^12[12]/.test(p) || p.startsWith('201'), min: 3, max: 5 },
+  { name: 'Delhi NCR', test: (p: string) => p.startsWith('11') || /^12[12]/.test(p) || p.startsWith('201'), min: 2, max: 4 },
+  { name: 'Uttar Pradesh', test: (p: string) => /^2[0-8]/.test(p), min: 3, max: 5 },
+  { name: 'Metro Cities', test: (p: string) => /^(40|56|50|60|70|38|41)/.test(p), min: 4, max: 6 },
   { name: 'Rest of India', test: (_p: string) => true, min: 5, max: 8 },
 ];
 
@@ -36,8 +36,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 
 export const estimateDelivery = (pincode: string, from = new Date()) => {
   const p = pincode.trim();
   if (!/^[1-9]\d{5}$/.test(p)) return null;
-  // Delhi NCR checked before the wider UP range (Noida/Ghaziabad are 201xxx)
-  const zone = [DELIVERY_ZONES[0], DELIVERY_ZONES[2], DELIVERY_ZONES[1], DELIVERY_ZONES[3]].find((z) => z.test(p))!;
+  const zone = DELIVERY_ZONES.find((z) => z.test(p))!;
   const a = new Date(from);
   a.setDate(a.getDate() + zone.min);
   const b = new Date(from);

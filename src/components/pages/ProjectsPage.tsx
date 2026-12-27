@@ -1,236 +1,134 @@
 import React from 'react';
-import { Sparkles, MapPin, CheckCircle, ArrowRight, ArrowLeft, MessageCircle, Leaf, ShieldCheck, Sun } from '../common/Icons';
-import { PlantImage } from '../../utils/imageFallback';
+import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { LANDSCAPE_PROJECTS } from '../../data/landscapeProjects';
-import { useStoreSettings } from '../../context/StoreSettingsContext';
-import { getProjects } from '../../services/projectService';
 import { setSeo } from '../../utils/seo';
-import { PROJECTS_SEO } from '../../data/seoCopy';
-import { PhotoLightbox, ProjectMediaBadge, projectPhotos } from './ProjectMedia';
-
-const sortBySegment = (list: any[]) => [...list.filter((p) => p.segment !== 'private'), ...list.filter((p) => p.segment === 'private')];
 
 interface ProjectsPageProps {
   navigate: (path: string) => void;
 }
 
 export const ProjectsPage: React.FC<ProjectsPageProps> = ({ navigate }) => {
-  const { settings } = useStoreSettings();
-  const [projects, setProjects] = React.useState<any[]>(LANDSCAPE_PROJECTS);
-  const [viewer, setViewer] = React.useState<{ photos: string[]; start: number; title: string } | null>(null);
-
   React.useEffect(() => {
-    setSeo({ ...PROJECTS_SEO, path: '/projects', image: '/projects/giti-campuses.jpg' });
-    getProjects().then((data) => {
-      if (data && data.length > 0) {
-        setProjects(sortBySegment(data.filter((p) => p.active !== false)));
-      }
+    setSeo({
+      title: 'Interior Inspiration & Styling — DeCorea',
+      description: 'Curated living rooms, dining tables, and ambient bedroom sanctuaries styled with DeCorea home decor, lighting, and tableware.',
+      path: '/projects',
     });
-
-    const handleDataChanged = () => {
-      getProjects().then((data) => {
-        if (data && data.length > 0) {
-          setProjects(sortBySegment(data.filter((p) => p.active !== false)));
-        }
-      });
-    };
-
-    window.addEventListener('b4p_store_data_changed', handleDataChanged);
-    return () => {
-      window.removeEventListener('b4p_store_data_changed', handleDataChanged);
-    };
   }, []);
 
   return (
-    <div className="bg-[#FAF5EE] min-h-screen py-12 text-[#141414]">
+    <div className="bg-[#FAF0E2] min-h-screen py-10 sm:py-14 text-[#0D1B2A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Navigation Bar with Back Button & Breadcrumbs */}
         <div className="flex flex-wrap items-center gap-2.5 mb-8">
           <button
+            type="button"
             onClick={() => (window.history.length > 1 ? window.history.back() : navigate('/'))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#DDD5C7] text-xs font-semibold text-[#182018] hover:bg-[#FAF5EE] hover:border-[#1A3824] transition-all shadow-xs cursor-pointer"
-            aria-label="Go back"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FDF7EE] border border-[#DFD1BC] text-xs font-semibold text-[#0D1B2A] hover:border-[#9C6823] transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#1F3B22]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#9C6823]" />
             <span>Back</span>
           </button>
 
-          <nav aria-label="Breadcrumb" className="inline-flex items-center gap-2 text-xs text-[#524B40] font-sans px-3.5 py-1.5 rounded-full bg-white/70 border border-[#E8DFD3]/80 shadow-xs">
-            <button onClick={() => navigate('/')} className="hover:text-[#142817] font-medium transition-colors">
+          <span className="inline-flex items-center gap-2 text-xs text-[#6C6052] px-3.5 py-1.5 rounded-xl bg-[#FDF7EE]/80 border border-[#DFD1BC]">
+            <button type="button" onClick={() => navigate('/')} className="hover:text-[#0D1B2A] cursor-pointer">
               Home
             </button>
-            <span className="text-[#8C8275] font-light">/</span>
-            <span className="text-[#182018] font-semibold">Botanical Projects &amp; Landscaping</span>
-          </nav>
+            <span>/</span>
+            <span className="text-[#0D1B2A] font-semibold">Interior Inspiration</span>
+          </span>
         </div>
 
-        {/* Hero Header */}
-        <div className="max-w-3xl mb-16">
-          <span className="text-[10px] font-bold text-[#5B6E58] uppercase tracking-[0.24em] block mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#1F3B22]" />
-            Living Space Transformations
-          </span>
-          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold text-[#141414] tracking-tight">
-            Our Landscaping Projects
+        <div className="max-w-3xl mb-14">
+          <p className="text-[10px] font-semibold text-[#9C6823] uppercase tracking-[0.26em] flex items-center gap-1.5 mb-2">
+            <Sparkles className="w-3.5 h-3.5" />
+            DeCorea Styling Lookbook
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl text-[#0D1B2A] font-medium tracking-tight">
+            Interior Inspiration &amp; Curations
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-[#525252] leading-relaxed font-normal">
-            We partner with home owners, architects, and forward-thinking studios to integrate living botanical flora,
-            microclimate-specific soil nutrition, and artisanal pottery into everyday living environments.
+          <p className="mt-4 text-sm sm:text-base text-[#5C5145] leading-relaxed">
+            Explore how DeCorea brass lanterns, sculptural lighting, ceramic tableware, and decorative accents come together across living rooms, dining tables, and serene bedroom sanctuaries.
           </p>
         </div>
 
-        {/* Projects Deep Showcase */}
-        <div className="space-y-16 lg:space-y-24">
-          {projects.map((project, idx) => (
-            <React.Fragment key={project.id}>
-            {project.segment === 'private' && projects.findIndex((p) => p.segment === 'private') === idx && (
-              <div className="pt-4 border-t border-[#E8DFD3]">
-                <span className="text-[10px] font-bold text-[#C4661F] uppercase tracking-[0.24em] block mb-2">Homes &amp; Private Spaces</span>
-                <h2 className="font-serif text-3xl sm:text-4xl font-extrabold text-[#141414]">Private Projects</h2>
-                <p className="text-sm text-[#5C5C5C] mt-2 max-w-2xl">Home gardens, terraces, balconies and villas designed, planted and maintained by DeCorea.</p>
-              </div>
-            )}
+        <div className="space-y-12">
+          {LANDSCAPE_PROJECTS.map((project, idx) => (
             <div
-              className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center bg-white p-6 sm:p-10 rounded-4xl border border-[#E8DFD3] shadow-sm ${
-                idx % 2 === 1 ? 'lg:flex-row-reverse' : ''
-              }`}
+              key={project.id}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-[#FDF7EE] p-6 sm:p-10 rounded-3xl border border-[#DFD1BC] shadow-[0_14px_34px_-24px_rgba(13,27,42,0.22)]"
             >
-              <div className="lg:col-span-6 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setViewer({ photos: projectPhotos(project), start: 0, title: project.title })}
-                  className="relative block w-full overflow-hidden rounded-3xl border border-[#E2DFD6] shadow-sm aspect-[4/3] group"
-                  aria-label={`View photos of ${project.title}`}
-                >
-                  <PlantImage
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <ProjectMediaBadge project={project} className="absolute bottom-3 left-3" />
-                </button>
-                {projectPhotos(project).length > 1 && (
-                  <div className="grid grid-cols-4 gap-2">
-                    {projectPhotos(project).slice(1, 5).map((src: string, i: number, arr: string[]) => {
-                      const more = projectPhotos(project).length - 5;
-                      return (
-                        <button
-                          key={src}
-                          type="button"
-                          onClick={() => setViewer({ photos: projectPhotos(project), start: i + 1, title: project.title })}
-                          className="relative aspect-square rounded-xl overflow-hidden border border-[#E2DFD6]"
-                          aria-label={`Open photo ${i + 2}`}
-                        >
-                          <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
-                          {i === arr.length - 1 && more > 0 && (
-                            <span className="absolute inset-0 bg-black/55 text-white text-sm font-bold flex items-center justify-center">+{more}</span>
-                          )}
-                        </button>
-                      );
-                    })}
+              <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                <div className="grid grid-cols-12 gap-3">
+                  <div className="col-span-8 aspect-square rounded-2xl bg-white border border-[#E6DAC7] overflow-hidden">
+                    <img src={project.image} alt={project.title} className="w-full h-full object-contain p-4" />
                   </div>
-                )}
-              </div>
-
-              <div className="lg:col-span-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="bg-[#1F3B22] text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                      {project.category}
-                    </span>
-                    <span className="text-xs text-[#7A7A7A] flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#1F3B22]" />
-                      {project.location}
-                    </span>
-                  </div>
-
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#141414] mb-3">
-                    {project.title}
-                  </h2>
-
-                  <p className="text-xs sm:text-sm text-[#5C5C5C] leading-relaxed mb-6 font-normal">
-                    {project.description}
-                  </p>
-
-                  <div className="space-y-3">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#141414] block">
-                      What we did:
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {project.plantHighlights.map((plant, pIdx) => (
-                        <span
-                          key={pIdx}
-                          className="px-3 py-1.5 bg-white border border-[#DDD9CE] rounded-full text-xs text-[#333333] font-medium flex items-center gap-1.5"
-                        >
-                          <Leaf className="w-3 h-3 text-[#1F3B22]" />
-                          {plant}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="col-span-4 flex flex-col gap-3">
+                    {(project.gallery || []).slice(1, 3).map((g, gi) => (
+                      <div key={gi} className="flex-1 rounded-2xl bg-white border border-[#E6DAC7] overflow-hidden">
+                        <img src={g} alt={`${project.title} detail ${gi + 1}`} className="w-full h-full object-contain p-2" />
+                      </div>
+                    ))}
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-8 pt-6 border-t border-[#E8E5DC] flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <span className="text-xs font-semibold text-[#1F3B22]">
-                    {project.speciesCount > 0
-                      ? `Total ${project.speciesCount} Nurtured Live Plants Installed`
-                      : project.sites && project.sites.length > 0
-                      ? `${project.sites.length} sites covered`
-                      : project.client || project.location}
-                  </span>
+              <div className={`lg:col-span-6 space-y-5 ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
+                <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
+                  <span className="px-3 py-1 rounded-full bg-[#0D1B2A] text-[#FAF0E2]">{project.tag}</span>
+                  <span className="px-3 py-1 rounded-full bg-[#F2E5D2] text-[#9C6823]">{project.category}</span>
+                </div>
+                <div>
+                  <h2 className="font-serif text-2xl sm:text-3xl text-[#0D1B2A] font-semibold">{project.title}</h2>
+                  <p className="text-xs text-[#6C6052] mt-1">{project.location}</p>
+                </div>
+                <p className="text-sm text-[#4A443D] leading-relaxed">{project.description}</p>
 
-                  <a
-                    href={`https://wa.me/${(settings.whatsappSupportNumber || '918004881668').replace(/[^0-9]/g, '')}?text=Hi%20decorea,%20I%20am%20interested%20in%20a%20similar%20project%20like%20${encodeURIComponent(project.title)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="pill-btn-dark px-6 py-2.5 text-[11px] font-bold uppercase tracking-wider flex items-center gap-2"
+                <div className="pt-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9C6823] mb-2.5">
+                    Featured Pieces in This Edit
+                  </p>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-[#0D1B2A]">
+                    {project.plantHighlights.map((item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <i className="fa-solid fa-diamond text-[5px] text-[#9C6823]" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-3 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        project.category.includes('Dining')
+                          ? '/collections/dining'
+                          : project.category.includes('Lighting')
+                          ? '/collections/lighting'
+                          : '/collections/home-decor'
+                      )
+                    }
+                    className="px-6 py-3 rounded-xl bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    Inquire About Similar Space
-                  </a>
+                    <span>Shop This Look</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/contact')}
+                    className="px-6 py-3 rounded-xl border border-[#DFD1BC] hover:border-[#9C6823] text-[#0D1B2A] text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Request Styling Help
+                  </button>
                 </div>
               </div>
             </div>
-            </React.Fragment>
           ))}
         </div>
-
-        {/* Consultation Callout */}
-        <div className="mt-20 sm:mt-28 bg-[#1F3B22] text-white p-8 sm:p-14 rounded-4xl flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#A3B899] uppercase tracking-[0.25em] mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              Bespoke Green Consultation
-            </span>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold">
-              Ready to transform your home or office space?
-            </h3>
-            <p className="mt-3 text-xs sm:text-sm text-white/80 leading-relaxed font-light">
-              Our team visits your site, checks sunlight, soil and water, and suggests plants that will thrive
-              long-term.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto">
-            <a
-              href={`https://wa.me/${(settings.whatsappSupportNumber || '918004881668').replace(/[^0-9]/g, '')}?text=Hi,%20I%20would%20like%20to%20book%20a%20green%20styling%20consultation`}
-              target="_blank"
-              rel="noreferrer"
-              className="pill-btn-light px-7 py-3.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 text-[#141414] shadow-md"
-            >
-              <MessageCircle className="w-4 h-4 text-[#1F3B22]" />
-              WhatsApp Consultation
-            </a>
-            <button
-              onClick={() => navigate('/plants')}
-              className="px-7 py-3.5 rounded-full border border-white/40 hover:bg-white/10 text-white text-xs font-bold uppercase tracking-wider text-center transition-colors"
-            >
-              Explore Nursery Flora
-            </button>
-          </div>
-        </div>
       </div>
-    {viewer && <PhotoLightbox photos={viewer.photos} start={viewer.start} title={viewer.title} onClose={() => setViewer(null)} />}
     </div>
   );
 };
+
+export default ProjectsPage;

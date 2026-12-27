@@ -58,42 +58,32 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
   const showcaseProducts = useMemo(() => {
     const active = products.filter((p) => p.active !== false);
-    const padToSix = (list: Product[]) => {
-      const seen = new Set(list.map((x) => x.id));
-      const filled = [...list];
-      for (const candidate of active) {
-        if (filled.length >= 6) break;
-        if (!seen.has(candidate.id)) {
-          filled.push(candidate);
-          seen.add(candidate.id);
-        }
-      }
-      return filled.slice(0, 6);
-    };
 
-    if (activeTab === 'all') return padToSix(active.filter((p) => p.featured));
+    if (activeTab === 'all') return active.filter((p) => p.featured).slice(0, 6);
     if (activeTab === 'home-decor') {
-      return padToSix(
-        active.filter((p) =>
+      return active
+        .filter((p) =>
           ['vases', 'lanterns', 'candles', 'sculptures', 'lighting', 'rituals', 'home-decor'].includes(p.category)
         )
-      );
+        .slice(0, 6);
     }
     if (activeTab === 'dining') {
-      return padToSix(
-        active.filter((p) =>
+      return active
+        .filter((p) =>
           ['dining', 'glassware', 'tea-coffee', 'table-linen'].includes(p.category)
         )
-      );
+        .slice(0, 6);
     }
     if (activeTab === 'genz-edit') {
-      return padToSix(active.filter((p) => p.category === 'genz-edit' || p.tags?.includes('genz-edit')));
+      return active
+        .filter((p) => p.category === 'genz-edit' || p.tags?.includes('genz-edit'))
+        .slice(0, 6);
     }
-    return padToSix(active.filter((p) => p.category === activeTab || p.tags?.includes(activeTab)));
+    return active.filter((p) => p.category === activeTab || p.tags?.includes(activeTab)).slice(0, 6);
   }, [products, activeTab]);
 
   const wallArtAndMirrors = useMemo(
-    () => products.filter((p) => p.active !== false && ['wall-art', 'mirrors'].includes(p.category)).slice(0, 3),
+    () => products.filter((p) => p.active !== false && ['wall-art', 'mirrors'].includes(p.category)).slice(0, 6),
     [products]
   );
 
@@ -141,10 +131,52 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
     return [...primary, ...tagged].slice(0, 4);
   }, [products]);
 
+  // Single-row curated showcase right under the hero slider (mix of real Home Decor, Lighting & Dining PDF products)
+  const heroRowProducts = useMemo(() => {
+    const active = products.filter((p) => p.active !== false);
+    const pickIds = ['dc-hd-08', 'dc-lt-05', 'dc-dn-16', 'dc-dn-22'];
+    const picked = pickIds
+      .map((id) => active.find((p) => p.id === id))
+      .filter((x): x is Product => Boolean(x));
+    if (picked.length >= 4) return picked;
+    const seen = new Set(picked.map((x) => x.id));
+    for (const candidate of active) {
+      if (picked.length >= 4) break;
+      if (!seen.has(candidate.id)) {
+        picked.push(candidate);
+        seen.add(candidate.id);
+      }
+    }
+    return picked.slice(0, 4);
+  }, [products]);
+
   return (
     <div className="bg-[#FAF0E2] text-[#0D1B2A]">
       {/* 1. Full-Bleed Architectural Hero Carousel */}
       <HeroBanner navigate={navigate} />
+
+      {/* 1b. Single-Line Featured Product Strip + Shop More */}
+      {heroRowProducts.length > 0 && (
+        <section className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 pt-8 sm:pt-12 pb-6 sm:pb-10">
+          <div className="decorea-h-scroll flex gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0">
+            {heroRowProducts.map((p) => (
+              <div key={p.id} className="shrink-0 w-[235px] sm:w-[260px] lg:w-auto">
+                <ProductCard product={p} navigate={navigate} onQuickView={onQuickView} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-7 sm:mt-9 text-center">
+            <button
+              type="button"
+              onClick={() => navigate('/collections')}
+              className="pill-btn-dark min-w-[180px] cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <span>Shop More</span>
+              <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 2. Asymmetric Bento Category Showcase (Left Hero Card + 2 Stacked Right Cards) */}
       <section className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 pt-2 sm:pt-4 pb-14 sm:pb-20">
@@ -282,8 +314,8 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
                 Wall Art &amp; <span className="italic">Mirrors</span>
               </h2>
             </div>
-            <button type="button" onClick={() => navigate('/collections/wall-art')} className="decorea-link-underline self-start sm:self-auto cursor-pointer">
-              View All Wall Art
+            <button type="button" onClick={() => navigate('/collections/mirrors')} className="decorea-link-underline self-start sm:self-auto cursor-pointer">
+              View All Mirrors
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -408,11 +440,27 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
             })}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {showcaseProducts.map((p) => (
-              <ProductCard key={p.id} product={p} navigate={navigate} onQuickView={onQuickView} />
-            ))}
-          </div>
+          {showcaseProducts.length === 0 ? (
+            <div className="py-16 px-6 text-center rounded-3xl border border-[#DFD1BC] bg-[#FDF7EE]">
+              <p className="font-serif text-2xl text-[#0D1B2A]">No products here</p>
+              <p className="text-xs text-[#6C6052] mt-2">
+                New DeCorea pieces for this category are coming soon.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('all')}
+                className="mt-5 px-6 py-2.5 rounded-xl bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-xs font-semibold transition-colors cursor-pointer"
+              >
+                View Available Products
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {showcaseProducts.map((p) => (
+                <ProductCard key={p.id} product={p} navigate={navigate} onQuickView={onQuickView} />
+              ))}
+            </div>
+          )}
 
           <div className="mt-14 text-center">
             <button type="button" onClick={() => navigate('/collections')} className="pill-btn-dark cursor-pointer">

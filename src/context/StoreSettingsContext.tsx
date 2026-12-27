@@ -140,7 +140,7 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         getHomepageCMS(),
       ]);
       // Old placeholder / previous addresses -> current inbox
-      if (!s.contactEmail || /@decorea\./i.test(s.contactEmail) || /^decorea@gmail\.com$/i.test(s.contactEmail)) s = { ...s, contactEmail: 'concierge@decorea.in' };
+      if (!s.contactEmail || /@decorea\./i.test(s.contactEmail) || /^decorea@gmail\.com$/i.test(s.contactEmail)) s = { ...s, contactEmail: 'support.decorea@gmail.com' };
       setSettings(s);
       setPaymentSettings(p);
       setHomepageCMS(h);

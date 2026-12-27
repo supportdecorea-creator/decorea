@@ -958,7 +958,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                 </div>
                 <div>
                   <label className="block text-[10px] uppercase tracking-wider text-[#5C554B] mb-1">Razorpay Key ID</label>
-                  <input type="text" value={rzpKey} onChange={(e) => setRzpKey(e.target.value)} placeholder="rzp_test_... or rzp_live_..." className="w-full h-10 px-3 border border-[#D8D1C5] text-xs" />
+                  <input type="text" value={rzpKey} onChange={(e) => setRzpKey(e.target.value)} placeholder="rzp_live_..." className="w-full h-10 px-3 border border-[#D8D1C5] text-xs" />
                 </div>
                 <div className="flex gap-6 text-xs">
                   <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={onlineOn} onChange={(e) => setOnlineOn(e.target.checked)} className="accent-[#1E2B3A]" /> Razorpay Online Enabled</label>

@@ -127,62 +127,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const activeVariant = selectedVariant || variants[0];
   const isLiked = isInWishlist(product.id);
   const deliveryEstimate = checkedPincode ? estimateDelivery(checkedPincode) : null;
-  // Ensure every product has a rich 6-photo interactive e-commerce gallery
-  const GALLERY_POOL: Record<string, string[]> = {
-    'wall-art': [
-      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1582582621959-48d27397dc69?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1594026112284-02bb6f3352fe?auto=format&fit=crop&w=1200&q=85',
-    ],
-    mirrors: [
-      'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1594026112284-02bb6f3352fe?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85',
-    ],
-    dining: [
-      'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1595348020949-87cdfbb44174?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1615529182904-14819c35db37?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1530018607912-eff2daa1bac4?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1617104551722-3b2d51366400?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1615874959474-d609969a20ed?auto=format&fit=crop&w=1200&q=85',
-    ],
-    lighting: [
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1543198126-a8ad8e47fb22?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85',
-    ],
-    default: [
-      'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1654465094975-f0c8ed85589a?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1631701601945-414a32dbef47?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85',
-    ],
-  };
   const baseImgs = product.images?.length ? product.images : [];
   const isPdfProduct =
-    ['dining', 'tea-coffee', 'glassware', 'lighting', 'home-decor', 'sculptures', 'lanterns', 'vases'].includes(product.category) ||
-    baseImgs.some((u) => u.startsWith('/dining/') || u.startsWith('/lighting/') || u.startsWith('/decor/'));
-  const poolKey =
-    product.category === 'wall-art' ? 'wall-art'
-    : product.category === 'mirrors' ? 'mirrors'
-    : ['lanterns', 'genz-edit'].includes(product.category) ? 'lighting'
-    : 'default';
-  const galleryImages = isPdfProduct
-    ? Array.from(new Set(baseImgs))
-    : Array.from(new Set([...baseImgs, ...GALLERY_POOL[poolKey]])).slice(0, 6);
-  const safeIdx = Math.min(activePhoto, galleryImages.length - 1);
+    ['dining', 'tea-coffee', 'glassware', 'lighting', 'home-decor', 'sculptures', 'lanterns', 'vases', 'mirrors', 'textiles', 'table-linen', 'rugs', 'cushions', 'curtains'].includes(product.category) ||
+    baseImgs.some((u) => u.startsWith('/dining/') || u.startsWith('/lighting/') || u.startsWith('/decor/') || u.startsWith('/mirrors/') || u.startsWith('/textiles/'));
+  const galleryImages = Array.from(new Set(baseImgs));
+  const safeIdx = Math.min(activePhoto, Math.max(0, galleryImages.length - 1));
 
   const handleAddToBag = () => {
     addToCart(
@@ -296,7 +246,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
 
               {/* Thumbnail Strip (5-6 selectable photos) */}
-              <div className="decorea-h-scroll flex gap-2.5 overflow-x-auto pb-1.5">
+              <div className="decorea-h-scroll flex gap-3 overflow-x-auto p-1.5 -mx-1.5">
                 {galleryImages.map((img, i) => (
                   <button
                     key={`${img}-${i}`}
@@ -304,10 +254,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     onClick={() => setActivePhoto(i)}
                     aria-label={`View photo ${i + 1}`}
                     className={`shrink-0 w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] rounded-xl overflow-hidden transition-all cursor-pointer ${
-                      isPdfProduct ? 'bg-white border border-[#E6DAC7]' : 'bg-[#EDE0CC]'
+                      isPdfProduct ? 'bg-white border' : 'bg-[#EDE0CC]'
                     } ${
                       i === safeIdx
-                        ? 'ring-2 ring-[#9C6823] ring-offset-2 ring-offset-[#FAF0E2]'
+                        ? 'border-[#9C6823] ring-2 ring-[#9C6823] ring-offset-2 ring-offset-[#FAF0E2]'
+                        : isPdfProduct
+                        ? 'border-[#E6DAC7] opacity-75 hover:opacity-100'
                         : 'opacity-75 hover:opacity-100'
                     }`}
                   >

@@ -36,21 +36,21 @@ const renderInline = (text: string, navigate: Nav, keyBase = ''): React.ReactNod
               navigate(href);
               window.scrollTo({ top: 0 });
             }}
-            className="text-[#2D6A4F] font-semibold underline decoration-[#2D6A4F]/30 underline-offset-2 hover:decoration-[#2D6A4F]"
+            className="text-[#9C6823] font-semibold underline decoration-[#9C6823]/40 underline-offset-2 hover:decoration-[#9C6823]"
           >
             {renderInline(label, navigate, k)}
           </a>
         );
       } else {
         out.push(
-          <a key={k} href={href} target="_blank" rel="noopener noreferrer" className="text-[#2D6A4F] font-semibold underline underline-offset-2">
+          <a key={k} href={href} target="_blank" rel="noopener noreferrer" className="text-[#9C6823] font-semibold underline underline-offset-2">
             {label}
           </a>
         );
       }
     } else if (m[1]) {
       out.push(
-        <strong key={k} className="font-bold text-[#142B1A]">
+        <strong key={k} className="font-bold text-[#0D1B2A]">
           {renderInline(m[2], navigate, k)}
         </strong>
       );
@@ -84,8 +84,8 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
     if (imgs.length === 1) {
       return (
         <figure className="my-2">
-          <img src={imgs[0].src} alt={imgs[0].alt} loading="lazy" className="w-full rounded-2xl border border-[#E5E2D9] object-cover" />
-          {imgs[0].alt && <figcaption className="text-xs text-[#7A7A7A] text-center mt-2">{imgs[0].alt}</figcaption>}
+          <img src={imgs[0].src} alt={imgs[0].alt} loading="lazy" className="w-full max-h-[420px] rounded-2xl border border-[#E6DAC7] bg-white p-4 object-contain" />
+          {imgs[0].alt && <figcaption className="text-xs text-[#6C6052] text-center mt-2">{imgs[0].alt}</figcaption>}
         </figure>
       );
     }
@@ -93,8 +93,8 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
       <div className={`grid gap-2 my-2 ${imgs.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
         {imgs.map((im, i) => (
           <figure key={i}>
-            <img src={im.src} alt={im.alt} loading="lazy" className="w-full aspect-[4/3] rounded-xl border border-[#E5E2D9] object-cover" />
-            {im.alt && <figcaption className="text-[11px] text-[#7A7A7A] text-center mt-1">{im.alt}</figcaption>}
+            <img src={im.src} alt={im.alt} loading="lazy" className="w-full aspect-[4/3] rounded-xl border border-[#E6DAC7] bg-white p-3 object-contain" />
+            {im.alt && <figcaption className="text-[11px] text-[#6C6052] text-center mt-1">{im.alt}</figcaption>}
           </figure>
         ))}
       </div>
@@ -103,7 +103,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
   if (text.startsWith('### ')) {
     const h = text.slice(4);
     return (
-      <h3 id={headingId(h)} className="scroll-mt-28 font-editorial text-lg sm:text-xl font-bold text-[#142B1A] pt-2">
+      <h3 id={headingId(h)} className="scroll-mt-28 font-editorial text-lg sm:text-xl font-bold text-[#0D1B2A] pt-2">
         {renderInline(h, navigate)}
       </h3>
     );
@@ -111,7 +111,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
   if (text.startsWith('## ')) {
     const h = text.slice(3);
     return (
-      <h2 id={headingId(h)} className="scroll-mt-28 font-editorial text-xl sm:text-2xl font-extrabold text-[#142B1A] pt-4">
+      <h2 id={headingId(h)} className="scroll-mt-28 font-editorial text-xl sm:text-2xl font-extrabold text-[#0D1B2A] pt-4">
         {renderInline(h, navigate)}
       </h2>
     );
@@ -120,12 +120,12 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
     const rows = lines.filter((l) => !/^\|?\s*:?-{2,}/.test(l.trim().replace(/^\|/, '')));
     const [head, ...body] = rows.map(splitRow);
     return (
-      <div className="overflow-x-auto rounded-[20px] bg-[#FFF8F0] shadow-[0_14px_36px_-22px_rgba(19,48,27,0.45)] ring-1 ring-[#ECE3D3]">
+      <div className="overflow-x-auto rounded-[20px] bg-[#FDF7EE] shadow-[0_14px_36px_-22px_rgba(13,27,42,0.3)] ring-1 ring-[#DFD1BC]">
         <table className="w-full border-collapse text-left text-xs sm:text-[15px]">
-          <thead className="bg-[#13301B] text-white">
+          <thead className="bg-[#0D1B2A] text-[#FAF0E2]">
             <tr>
               {head.map((c, i) => (
-                <th key={i} className={`px-4 sm:px-6 py-4 sm:py-5 font-serif text-sm sm:text-lg font-medium whitespace-nowrap ${i > 0 ? 'text-center border-l border-white/10' : ''}`}>
+                <th key={i} className={`px-4 sm:px-6 py-4 sm:py-5 font-editorial text-sm sm:text-lg font-medium whitespace-nowrap ${i > 0 ? 'text-center border-l border-white/10' : ''}`}>
                   {renderInline(c, navigate, `h${i}`)}
                 </th>
               ))}
@@ -133,9 +133,9 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
           </thead>
           <tbody>
             {body.map((r, ri) => (
-              <tr key={ri} className="border-t border-[#EADFCD] align-middle">
+              <tr key={ri} className="border-t border-[#E6DAC7] align-middle">
                 {r.map((c, ci) => (
-                  <td key={ci} className={`px-4 sm:px-6 py-3.5 sm:py-4 text-[#4A4A4A] ${ci === 0 ? 'font-serif text-sm sm:text-base font-medium text-[#142B1A]' : 'text-center border-l border-[#EADFCD]'}`}>
+                  <td key={ci} className={`px-4 sm:px-6 py-3.5 sm:py-4 text-[#4A4035] ${ci === 0 ? 'font-editorial text-sm sm:text-base font-medium text-[#0D1B2A]' : 'text-center border-l border-[#E6DAC7]'}`}>
                     {renderInline(c, navigate, `c${ri}-${ci}`)}
                   </td>
                 ))}
@@ -151,7 +151,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
       <ul className="space-y-2 pl-1">
         {lines.map((l, i) => (
           <li key={i} className="flex gap-2.5">
-            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#2D6A4F] shrink-0" />
+            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#9C6823] shrink-0" />
             <span>{renderInline(l.replace(/^\s*[-*]\s+/, ''), navigate, `l${i}`)}</span>
           </li>
         ))}
@@ -163,7 +163,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
       <ol className="space-y-2 pl-1">
         {lines.map((l, i) => (
           <li key={i} className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-[#1F3B22] text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+            <span className="shrink-0 w-6 h-6 rounded-full bg-[#0D1B2A] text-[#FAF0E2] text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
             <span className="pt-0.5">{renderInline(l.replace(/^\s*\d+\.\s+/, ''), navigate, `o${i}`)}</span>
           </li>
         ))}
@@ -172,7 +172,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
   }
   if (text.startsWith('> ')) {
     return (
-      <blockquote className="border-l-4 border-[#2D6A4F] bg-[#F4F9F2] px-4 py-3 rounded-r-xl text-[#2E4A33]">
+      <blockquote className="border-l-4 border-[#9C6823] bg-[#FDF7EE] px-4 py-3 rounded-r-xl text-[#3F372E]">
         {renderInline(text.replace(/^>\s?/gm, ''), navigate)}
       </blockquote>
     );
@@ -180,7 +180,7 @@ export const MarkdownBlock: React.FC<{ block: string; navigate: Nav }> = ({ bloc
   const isAnswer = /^\*\*(Quick answer|Short answer):\*\*/i.test(text);
   if (isAnswer) {
     return (
-      <div className="bg-[#EBF5EC] border border-[#C5E1C9] rounded-2xl p-4 sm:p-5 text-[#23402A]">
+      <div className="bg-[#FDF7EE] border border-[#DFD1BC] rounded-2xl p-4 sm:p-5 text-[#0D1B2A]">
         {renderInline(text, navigate)}
       </div>
     );

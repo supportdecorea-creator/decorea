@@ -5,7 +5,7 @@ export const WhatsAppFloat: React.FC = () => {
   const text = encodeURIComponent('Hello DeCorea Concierge, I would love assistance selecting a piece for my home.');
   return (
     <a
-      href={`https://wa.me/919800012345?text=${text}`}
+      href={`https://wa.me/918700458551?text=${text}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Speak with DeCorea Concierge"

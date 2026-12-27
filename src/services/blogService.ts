@@ -1,12 +1,11 @@
 import { PILLAR_ARTICLES } from '../data/pillarArticles';
-import { INITIAL_PRODUCTS } from '../data/initialProducts';
 
 export interface BlogPost {
   id: string;
   slug: string;
   title: string;
   excerpt: string;
-  category: 'Plant Care' | 'Interior Styling' | 'Planters & Decor' | 'Urban Gardening' | string;
+  category: 'Interior Styling' | 'Lighting' | 'Dining & Tableware' | 'Home Decor' | string;
   readTime: string;
   publishDate: string;
   image: string;
@@ -31,12 +30,12 @@ export interface BlogPost {
   cta?: { label: string; path: string };
 }
 
-const BLOG_STORAGE_KEY = 'b4p_blog_posts';
+const BLOG_STORAGE_KEY = 'decorea_blog_posts_v1';
 
 export const INITIAL_BLOG_POSTS: BlogPost[] = PILLAR_ARTICLES;
 
-const BLOG_VERSION_KEY = 'b4p_blog_version';
-const BLOG_VERSION = 'pillar-v1';
+const BLOG_VERSION_KEY = 'decorea_blog_version';
+const BLOG_VERSION = 'decorea-v1';
 const OLD_DEMO_IDS = ['1', '2', '3', '4', '5'];
 
 /** One-time switch from the old demo posts to the SEO pillar articles (keeps posts added in admin). */
