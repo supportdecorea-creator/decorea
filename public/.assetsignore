@@ -1,3 +1,4 @@
 server.cjs
 server.cjs.map
 .assetsignore
+*.pdf

@@ -4,6 +4,10 @@
   "main": "worker/index.mjs",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Ensure Wrangler builds ./dist automatically before deploying assets
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -14,6 +18,9 @@
     "run_worker_first": [
       "/*",
       "!/assets/*",
+      "!/dining/*",
+      "!/lighting/*",
+      "!/decor/*",
       "!/plant-photos/*",
       "!/product-photos/*",
       "!/plant-cards/*",
