@@ -1,13 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mail, Phone, MessageCircle, ShieldCheck, Truck, CheckCircle2, Clock } from 'lucide-react';
 import { getAllReviews } from '../../services/reviewService';
+import { getProducts, getCachedProducts } from '../../services/productService';
 import { INITIAL_REVIEWS } from '../../data/initialSettings';
 
 const CONTACT_EMAIL = 'support.decorea@gmail.com';
 const CONTACT_PHONE = '+91 87004 58551';
 const WA_LINK = 'https://wa.me/918700458551';
 
-export const AboutUsPage: React.FC = () => (
+export const AboutUsPage: React.FC = () => {
+  const [productCount, setProductCount] = useState<number>(() => {
+    const cached = getCachedProducts().filter((p) => p.active !== false);
+    return cached.length || 110;
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      getProducts().then((list) => setProductCount(list.filter((p) => p.active !== false).length));
+    };
+    sync();
+    window.addEventListener('b4p_store_data_changed', sync);
+    return () => window.removeEventListener('b4p_store_data_changed', sync);
+  }, []);
+
+  return (
   <div className="bg-[#FAF0E2] min-h-screen py-12 sm:py-16 text-[#0D1B2A]">
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center max-w-2xl mx-auto mb-12">
@@ -28,7 +44,7 @@ export const AboutUsPage: React.FC = () => (
             Crafted for Calm, Enduring Homes
           </h2>
           <p>
-            From sculptural home decor accents, brass lanterns, and artisanal candle holders to ambient table lamps, pendant lighting, and thoughtfully crafted dinnerware, tea sets, and crystal glassware, every piece at DeCorea is selected to bring warmth, balance, and quiet elegance to everyday spaces.
+            From sculptural home decor accents, brass lanterns, and wall art to ambient table lamps, framed mirrors, fine textiles, and thoughtfully crafted dinnerware, tea sets, and crystal glassware, every piece at DeCorea is selected to bring warmth, balance, and quiet elegance to everyday spaces.
           </p>
           <p>
             Blending Indian craft sensibilities with clean architectural minimalism, DeCorea helps homeowners and hosts style living rooms, bedrooms, and dining tables with enduring character, dependable quality, and effortless presentation—delivered safely across India.
@@ -37,7 +53,7 @@ export const AboutUsPage: React.FC = () => (
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-[#DFD1BC]">
           {[
-            { value: '61', label: 'Curated Pieces', desc: 'Across Home Decor, Lighting & Dining Tableware.' },
+            { value: String(productCount), label: 'Curated Pieces', desc: 'Across Home Decor, Lighting, Dining, Mirrors, Textiles & Wall Art.' },
             { value: 'Pan-India', label: 'Delivery', desc: 'Protective packaging shipped safely to your doorstep.' },
             { value: 'Direct Care', label: 'Styling Support', desc: 'Reach us anytime on WhatsApp, phone, or email.' },
           ].map((m) => (
@@ -51,7 +67,8 @@ export const AboutUsPage: React.FC = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export const PlantDoctorPage: React.FC = () => (
   <CareGuidePage />

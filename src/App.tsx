@@ -1,5 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { StoreSettingsProvider } from './context/StoreSettingsContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -13,6 +13,7 @@ import { CartDrawer } from './components/cart/CartDrawer';
 import { useBackClose } from './hooks/useBackClose';
 import { AuthModal } from './components/common/AuthModal';
 import { QuickViewModal } from './components/common/QuickViewModal';
+import { ScrollProgressBar, DECOREA_EASE } from './components/common/ScrollReveal';
 
 import { HomePage } from './components/storefront/HomePage';
 import { Product } from './types';
@@ -160,27 +161,29 @@ export default function App() {
   const isPanelRoute = currentPath === '/decoreapanel' || currentPath.startsWith('/decoreapanel/');
 
   return (
+    <MotionConfig reducedMotion="user">
     <StoreSettingsProvider>
       <CurrencyProvider>
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
               <div className="min-h-screen flex flex-col bg-[#FAF0E2] text-[#0D1B2A] font-sans selection:bg-[#0D1B2A] selection:text-[#FAF0E2]">
+                {!isPanelRoute && <ScrollProgressBar />}
                 {!isPanelRoute && <Navbar currentPath={currentPath} navigate={navigate} />}
 
                 <main className="flex-1">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentPath}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.36, ease: DECOREA_EASE }}
                     >
                       <Suspense
                         fallback={
-                          <div className="min-h-[60vh] flex items-center justify-center bg-white" aria-busy="true">
-                            <span className="w-7 h-7 rounded-full border border-[#1E2B3A]/20 border-t-[#1E2B3A] animate-spin" />
+                          <div className="min-h-[60vh] flex items-center justify-center bg-[#FAF0E2]" aria-busy="true">
+                            <span className="w-7 h-7 rounded-full border-2 border-[#0D1B2A]/20 border-t-[#0D1B2A] animate-spin" />
                           </div>
                         }
                       >
@@ -205,5 +208,6 @@ export default function App() {
         </AuthProvider>
       </CurrencyProvider>
     </StoreSettingsProvider>
+    </MotionConfig>
   );
 }

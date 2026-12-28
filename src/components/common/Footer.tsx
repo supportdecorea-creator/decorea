@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCurrency, CURRENCIES, CurrencyCode } from '../../context/CurrencyContext';
 import { DeCoreaFooterArt } from './DeCoreaFooterArt';
+import { ScrollReveal } from './ScrollReveal';
 
 interface FooterProps {
   navigate: (path: string) => void;
@@ -30,7 +31,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
 
   return (
     <footer className="relative bg-[#0D1B2A] text-[#FAF0E2] overflow-hidden border-t border-[#9C6823]/40">
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-4">
+      <ScrollReveal y={14} className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-16 sm:pt-20 pb-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Col 1 */}
           <div className="lg:col-span-3 space-y-6">
@@ -160,7 +161,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
             </ul>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       <DeCoreaFooterArt />
 

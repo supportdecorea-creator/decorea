@@ -384,16 +384,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
       >
         <AnnouncementTicker navigate={navigate} />
 
-        {/* Main Header Bar — Mobile: compact, refined centered-logo app bar | Desktop (lg+): 100% untouched */}
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-12 h-[58px] lg:h-[90px] flex items-center justify-between gap-2 lg:gap-4 relative z-20 bg-[#FAF0E2]">
+        {/* Main Header Bar — Mobile: sleek frosted floating-pill app bar | Desktop (lg+): 100% untouched */}
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-12 h-[60px] lg:h-[90px] flex items-center justify-between gap-2 lg:gap-4 relative z-20 bg-[#FAF0E2]/90 backdrop-blur-md shadow-[0_8px_22px_-16px_rgba(13,27,42,0.3)] lg:bg-[#FAF0E2] lg:backdrop-blur-none lg:shadow-none">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setIsMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 text-[#0D1B2A] flex items-center justify-center transition-all cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-full bg-[#0D1B2A] text-[#FAF0E2] shadow-xs active:scale-90 flex items-center justify-center transition-all cursor-pointer"
             >
-              <i className="fa-solid fa-bars text-[15px]" aria-hidden="true" />
+              <i className="fa-solid fa-bars text-[13.5px]" aria-hidden="true" />
             </button>
             {/* Desktop logo (unchanged position) */}
             <div className="hidden lg:flex">
@@ -443,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                 setIsSearchOpen((v) => !v);
                 setTimeout(() => searchInputRef.current?.focus(), 80);
               }}
-              className="w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 flex items-center justify-center lg:gap-1.5 text-[#0D1B2A] hover:text-[#9C6823] text-[12px] lg:p-0 transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/90 border border-[#DFD1BC] shadow-xs active:scale-90 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 lg:shadow-none flex items-center justify-center lg:gap-1.5 text-[#0D1B2A] hover:text-[#9C6823] text-[12px] lg:p-0 transition-all cursor-pointer"
               aria-label="Search"
             >
               <Search className="w-[16px] h-[16px] lg:w-[17px] lg:h-[17px] stroke-[1.75] lg:stroke-[1.5]" />
@@ -548,7 +548,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
             <button
               type="button"
               onClick={() => setIsCartDrawerOpen(true)}
-              className="relative w-9 h-9 rounded-xl bg-[#F2E5D2]/85 border border-[#DFD1BC]/80 active:scale-95 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 lg:p-1 text-[#0D1B2A] lg:text-[#2B2621] hover:text-[#9C6823] lg:hover:text-[#B08956] cursor-pointer flex items-center justify-center transition-all"
+              className="relative w-9 h-9 rounded-full bg-white/90 border border-[#DFD1BC] shadow-xs active:scale-90 lg:w-auto lg:h-auto lg:rounded-none lg:bg-transparent lg:border-0 lg:shadow-none lg:p-1 text-[#0D1B2A] lg:text-[#2B2621] hover:text-[#9C6823] lg:hover:text-[#B08956] cursor-pointer flex items-center justify-center transition-all"
               aria-label="Bag"
             >
               <ShoppingBag className="w-[16px] h-[16px] lg:w-[18px] lg:h-[18px] stroke-[1.75] lg:stroke-[1.5]" />

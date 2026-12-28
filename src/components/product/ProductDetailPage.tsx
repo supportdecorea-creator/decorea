@@ -8,6 +8,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { PlantImage } from '../../utils/imageFallback';
 import { ProductCard } from '../common/ProductCard';
+import { ScrollReveal, ScrollCardItem } from '../common/ScrollReveal';
 import { estimateDelivery } from '../../utils/shipping';
 import { setSeo, productLd, breadcrumbLd } from '../../utils/seo';
 
@@ -41,9 +42,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [activePhoto, setActivePhoto] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [recentlyViewed, setRecentlyViewed] = useState<Product[]>([]);
+  const [relatedVisible, setRelatedVisible] = useState(8);
 
   useEffect(() => {
     setLoading(true);
+    setRelatedVisible(8);
     getProductBySlug(slug).then((p) => {
       setProduct(p);
       setActivePhoto(0);
@@ -75,7 +78,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             all
               .filter((item) => item.id !== p.id && item.active !== false)
               .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
-              .slice(0, 3)
           );
           try {
             const RV_KEY = 'decorea_recently_viewed';
@@ -86,7 +88,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               .filter((s) => s !== p.slug)
               .map((s) => all.find((x) => x.slug === s))
               .filter((x): x is Product => Boolean(x))
-              .slice(0, 3);
+              .slice(0, 4);
             setRecentlyViewed(others);
           } catch {
             /* ignore */
@@ -129,8 +131,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const deliveryEstimate = checkedPincode ? estimateDelivery(checkedPincode) : null;
   const baseImgs = product.images?.length ? product.images : [];
   const isPdfProduct =
-    ['dining', 'tea-coffee', 'glassware', 'lighting', 'home-decor', 'sculptures', 'lanterns', 'vases', 'mirrors', 'textiles', 'table-linen', 'rugs', 'cushions', 'curtains'].includes(product.category) ||
-    baseImgs.some((u) => u.startsWith('/dining/') || u.startsWith('/lighting/') || u.startsWith('/decor/') || u.startsWith('/mirrors/') || u.startsWith('/textiles/'));
+    ['dining', 'tea-coffee', 'glassware', 'lighting', 'home-decor', 'sculptures', 'lanterns', 'vases', 'mirrors', 'textiles', 'table-linen', 'rugs', 'cushions', 'curtains', 'wall-art'].includes(product.category) ||
+    baseImgs.some((u) => u.startsWith('/dining/') || u.startsWith('/lighting/') || u.startsWith('/decor/') || u.startsWith('/mirrors/') || u.startsWith('/textiles/') || u.startsWith('/wallart/'));
   const galleryImages = Array.from(new Set(baseImgs));
   const safeIdx = Math.min(activePhoto, Math.max(0, galleryImages.length - 1));
 
@@ -835,39 +837,71 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
         </div>
 
-        {/* Related Pieces */}
+        {/* Related Pieces with inline View More */}
         {relatedProducts.length > 0 && (
-          <section className="mt-24 pt-16 border-t border-[#ECE6DC]">
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#1E2B3A] text-center mb-12">
-              You May Also Appreciate
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-              {relatedProducts.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  product={item}
-                  navigate={navigate}
-                  onQuickView={onQuickView}
-                />
+          <section className="mt-24 pt-16 border-t border-[#DFD1BC]">
+            <ScrollReveal className="text-center mb-12" y={14}>
+              <p className="text-[10.5px] tracking-[0.26em] uppercase text-[#7A4F16] font-bold">
+                Explore More
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl text-[#0D1B2A] mt-1.5">
+                You May Also Appreciate
+              </h2>
+            </ScrollReveal>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+              {relatedProducts.slice(0, relatedVisible).map((item, idx) => (
+                <ScrollCardItem key={item.id} index={idx}>
+                  <ProductCard
+                    product={item}
+                    navigate={navigate}
+                    onQuickView={onQuickView}
+                  />
+                </ScrollCardItem>
               ))}
             </div>
+            <ScrollReveal className="mt-10 flex flex-col items-center gap-3 text-center" y={12}>
+              <p className="text-xs font-medium text-[#5C5145]">
+                Showing <span className="font-semibold text-[#0D1B2A]">{Math.min(relatedVisible, relatedProducts.length)}</span> of{' '}
+                <span className="font-semibold text-[#0D1B2A]">{relatedProducts.length}</span> pieces
+              </p>
+              {relatedVisible < relatedProducts.length && (
+                <button
+                  type="button"
+                  onClick={() => setRelatedVisible((prev) => prev + 8)}
+                  className="mt-1 min-w-[200px] h-11 px-8 rounded-full bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-xs font-semibold tracking-[0.06em] uppercase shadow-[0_12px_24px_-12px_rgba(13,27,42,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>View More</span>
+                  <i className="fa-solid fa-chevron-down text-[10px]" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate(`/collections/${product.category}`)}
+                className="mt-1 decorea-link-underline cursor-pointer"
+              >
+                Browse {product.category.replace('-', ' ')} collection
+              </button>
+            </ScrollReveal>
           </section>
         )}
 
         {/* Recently Viewed Products */}
         {recentlyViewed.length > 0 && (
           <section className="mt-16 pt-14 border-t border-[#DFD1BC]">
-            <h2 className="font-serif text-2xl sm:text-3xl text-[#1E2B3A] text-center mb-10">
-              Recently Viewed
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-              {recentlyViewed.map((item) => (
-                <ProductCard
-                  key={item.id}
-                  product={item}
-                  navigate={navigate}
-                  onQuickView={onQuickView}
-                />
+            <ScrollReveal className="text-center mb-10" y={14}>
+              <h2 className="font-serif text-2xl sm:text-3xl text-[#0D1B2A]">
+                Recently Viewed
+              </h2>
+            </ScrollReveal>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+              {recentlyViewed.map((item, idx) => (
+                <ScrollCardItem key={item.id} index={idx}>
+                  <ProductCard
+                    product={item}
+                    navigate={navigate}
+                    onQuickView={onQuickView}
+                  />
+                </ScrollCardItem>
               ))}
             </div>
           </section>

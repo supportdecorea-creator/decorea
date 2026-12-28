@@ -65,6 +65,34 @@
   }
 }
 
+/* Subtle contrast plaid backdrop matching the Profile page */
+.decorea-plaid-bg {
+  background-color: #FAF0E2;
+  background-image:
+    linear-gradient(rgba(250, 240, 226, 0.42), rgba(250, 240, 226, 0.42)),
+    url('/profile-bg.jpg');
+  background-size: auto, 420px auto;
+  background-repeat: repeat;
+}
+
+/* Rich woven natural jute texture band (uploaded texture asset) */
+.decorea-jute-band {
+  background-image:
+    linear-gradient(rgba(13, 27, 42, 0.28), rgba(13, 27, 42, 0.36)),
+    url('/jute-bg.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Silky horizontal swipe snapping for mobile strips */
+.decorea-h-scroll {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.decorea-h-scroll > * {
+  scroll-snap-align: start;
+}
+
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -86,10 +114,10 @@
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: background-color 0.25s ease,
-              border-color 0.25s ease,
-              transform 0.22s ease,
-              box-shadow 0.25s ease;
+  transition: background-color 0.42s ease,
+              border-color 0.42s ease,
+              transform 0.38s ease,
+              box-shadow 0.42s ease;
   cursor: pointer;
 }
 
@@ -115,7 +143,7 @@
   color: #0D1B2A;
   font-size: 0.8rem;
   font-weight: 600;
-  transition: all 0.22s ease;
+  transition: all 0.4s ease;
   cursor: pointer;
 }
 
@@ -140,7 +168,7 @@
   color: #FAF0E2;
   font-size: 0.8rem;
   font-weight: 600;
-  transition: all 0.25s ease;
+  transition: all 0.42s ease;
   cursor: pointer;
 }
 
@@ -208,8 +236,8 @@
 
 /* Minimal hover shadow lift for rounded cards */
 .decorea-card-elevate {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1),
+              box-shadow 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .decorea-card-elevate:hover {
@@ -249,13 +277,13 @@
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeIn 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 50s linear infinite;
+  animation: marquee 70s linear infinite;
 }
 
 .animate-marquee:hover {

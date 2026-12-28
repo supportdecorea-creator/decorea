@@ -3,6 +3,7 @@ import { SlidersHorizontal, Search, X } from 'lucide-react';
 import { Product } from '../../types';
 import { getProducts } from '../../services/productService';
 import { ProductCard } from '../common/ProductCard';
+import { ScrollReveal, ScrollCardItem } from '../common/ScrollReveal';
 import { setSeo } from '../../utils/seo';
 
 interface ProductListingPageProps {
@@ -140,8 +141,13 @@ export const ProductListingPage: React.FC<ProductListingPageProps> = ({
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStyle, setSelectedStyle] = useState('all');
   const [availability, setAvailability] = useState<'all' | 'in-stock' | 'made-to-order'>('all');
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const tabsRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [activeSlug, sortBy, searchQuery, priceRange, selectedMaterial, selectedColor, selectedSize, selectedType, selectedStyle, availability]);
 
   useEffect(() => {
     setActiveSlug(initialCategorySlug === 'shop-all' ? 'all' : initialCategorySlug || 'all');
@@ -321,18 +327,20 @@ export const ProductListingPage: React.FC<ProductListingPageProps> = ({
   };
 
   return (
-    <div className="bg-[#FAF0E2] min-h-screen text-[#0D1B2A] pb-24">
+    <div className="decorea-plaid-bg min-h-screen text-[#0D1B2A] pb-24">
       {/* Centered Editorial Collection Header */}
-      <section className="bg-[#F2E5D2] border-b border-[#DFD1BC] py-14 sm:py-18 px-4 text-center">
-        <div className="decorea-rule text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">
-          DeCorea Collection
-        </div>
-        <h1 className="font-serif text-4xl sm:text-6xl text-[#1C2A3A] font-normal mt-2">
-          {header.title}
-        </h1>
-        <p className="text-sm text-[#6B655D] max-w-xl mx-auto mt-3 leading-relaxed">
-          {header.subtitle}
-        </p>
+      <section className="bg-[#F2E5D2]/88 backdrop-blur-[1px] border-b border-[#DFD1BC] py-14 sm:py-18 px-4 text-center">
+        <ScrollReveal y={12}>
+          <div className="decorea-rule text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">
+            DeCorea Collection
+          </div>
+          <h1 className="font-serif text-4xl sm:text-6xl text-[#1C2A3A] font-normal mt-2">
+            {header.title}
+          </h1>
+          <p className="text-sm text-[#6B655D] max-w-xl mx-auto mt-3 leading-relaxed">
+            {header.subtitle}
+          </p>
+        </ScrollReveal>
       </section>
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8">
@@ -538,11 +546,39 @@ export const ProductListingPage: React.FC<ProductListingPageProps> = ({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} navigate={navigate} onQuickView={onQuickView} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+              {filtered.slice(0, visibleCount).map((p, idx) => (
+                <ScrollCardItem key={p.id} index={idx}>
+                  <ProductCard product={p} navigate={navigate} onQuickView={onQuickView} />
+                </ScrollCardItem>
+              ))}
+            </div>
+
+            {/* Pagination Progress & View More */}
+            <ScrollReveal className="mt-12 flex flex-col items-center gap-4 text-center" y={12}>
+              <p className="text-xs font-medium text-[#5C5145]">
+                Showing <span className="font-semibold text-[#0D1B2A]">{Math.min(visibleCount, filtered.length)}</span> of{' '}
+                <span className="font-semibold text-[#0D1B2A]">{filtered.length}</span> pieces
+              </p>
+              <div className="w-44 h-[3px] rounded-full bg-[#DFD1BC] overflow-hidden">
+                <div
+                  className="h-full bg-[#0D1B2A] rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${Math.min(100, Math.round((Math.min(visibleCount, filtered.length) / filtered.length) * 100))}%` }}
+                />
+              </div>
+              {visibleCount < filtered.length && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 12)}
+                  className="mt-1 min-w-[200px] h-11 px-8 rounded-full bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-xs font-semibold tracking-[0.06em] uppercase shadow-[0_12px_24px_-12px_rgba(13,27,42,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>View More</span>
+                  <i className="fa-solid fa-chevron-down text-[10px]" aria-hidden="true" />
+                </button>
+              )}
+            </ScrollReveal>
+          </>
         )}
       </div>
     </div>

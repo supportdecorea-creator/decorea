@@ -1320,4 +1320,331 @@ export const DECOREA_CATALOGUE: Product[] = [
     }
   ),
 
+  // ================= A. WALL ART, SCULPTURES & FIGURINES — 25 DECOREA PDF PRODUCTS (51 EXACT IMAGES, +80% PRICING) =================
+  p(
+    'dc-wa-01', 'DC-WA-001', 'DeCorea Royal Musician Framed Wall Art Set of 2 (13×19 in)', 'wall-art', 'Indian-Inspired Art',
+    ['maison-collection', 'heritage-edit', 'living-room', 'bestsellers', 'new-arrivals'], 1799,
+    ['/wallart/p02.jpg', '/wallart/p03.jpg'],
+    'Wood-Finish Frame & High-Resolution Art Print',
+    'Pair of Rajasthani palace musician framed prints featuring warm sandstone arches and rich saffron tones.',
+    'Celebrate classic Indian courtyard art in a crisp brown wood-tone frame. Ready to hang above a sofa, console, or dining sideboard.',
+    'Wall Art (Set of 2)',
+    {
+      compareAtPrice: 2999, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '13 × 19 in (Set of 2)' }],
+    }
+  ),
+  p(
+    'dc-wa-02', 'DC-WA-002', 'DeCorea Heritage Matka Women Framed Wall Art Set of 2', 'wall-art', 'Indian-Inspired Art',
+    ['heritage-edit', 'living-room', 'new-arrivals'], 1799,
+    ['/wallart/p04.jpg', '/wallart/p05.jpg'],
+    'Wood-Finish Frame & Matte Art Print',
+    'Expressive pair of Indian folk portrait prints celebrating crimson sarees and hand-beaten brass pots.',
+    'Warm ochre and vermilion brushwork bring lively cultural character to foyers, hallways, and dining walls.',
+    'Wall Art (Set of 2)',
+    {
+      compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 2 Framed Prints' }],
+    }
+  ),
+  p(
+    'dc-wa-03', 'DC-WA-003', 'DeCorea Indian Floral Gallery Wall Art Set of 7 (9×13 in)', 'wall-art', 'Gallery Wall Sets',
+    ['heritage-edit', 'maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1799,
+    ['/wallart/p06.jpg', '/wallart/p07.jpg'],
+    'Light Wood-Finish Frames & Botanical Art Prints',
+    'Curated 7-piece Indian floral and lotus arched gallery wall set for effortless full-wall styling.',
+    'Includes arched lotus motifs, Mughal floral stems, and block-print inspired border frames coordinated to hang together with zero guesswork.',
+    'Gallery Set of 7',
+    {
+      compareAtPrice: 2999, stock: 15, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹998 (+80% retail pricing)' }, { label: 'Size', value: '9 × 13 in (Set of 7)' }],
+    }
+  ),
+  p(
+    'dc-wa-04', 'DC-WA-004', 'DeCorea Royal Haveli Arch Gallery Wall Set of 6', 'wall-art', 'Gallery Wall Sets',
+    ['heritage-edit', 'living-room', 'new-arrivals'], 1799,
+    ['/wallart/p08.jpg', '/wallart/p09.jpg'],
+    'Natural Wood-Finish Frames & Archival Prints',
+    'Six coordinated palace-arch prints featuring peacocks, carved domes, camels, and botanical vases.',
+    'Frames a neutral wall instantly with classic Jaipur blues, ivory arches, and warm terracotta details.',
+    'Gallery Set of 6',
+    {
+      compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 6 Framed Prints' }],
+    }
+  ),
+  p(
+    'dc-wa-05', 'DC-WA-005', 'DeCorea Majestic Bronze Elephant Figurine', 'sculptures', 'Sculptures & Figurines',
+    ['home-decor', 'heritage-edit', 'maison-collection', 'living-room', 'bestsellers', 'new-arrivals'], 1799,
+    ['/wallart/p11.jpg', '/wallart/p10.jpg', '/wallart/p22.jpg'],
+    'Antique Bronze-Finish Cast Resin',
+    'Detailed raised-trunk elephant sculpture finished in warm antique bronze patina on a carved tree base.',
+    'A classic symbol of strength and good fortune for consoles, bookshelves, office desks, and entryway niches.',
+    'Figurine',
+    {
+      compareAtPrice: 2999, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Finish', value: 'Antique Bronze' }],
+    }
+  ),
+  p(
+    'dc-wa-06', 'DC-WA-006', 'DeCorea Obsidian Mother & Calf Ceramic Elephant Sculpture', 'sculptures', 'Sculptures & Figurines',
+    ['home-decor', 'maison-collection', 'genz-edit', 'living-room', 'bedroom', 'new-arrivals'], 1199,
+    ['/wallart/p23.jpg', '/wallart/p12.jpg', '/wallart/p13.jpg'],
+    'High-Gloss Glazed Ceramic',
+    'Modern glossy black mother elephant cradling a smooth matte-grey calf inside her silhouette.',
+    'Clean sculptural curves and high-contrast monochrome glazing make this a thoughtful housewarming or family gift.',
+    'Ceramic Sculpture',
+    {
+      compareAtPrice: 1999, stock: 20, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Finish', value: 'Gloss Black & Dove Grey Ceramic' }],
+    }
+  ),
+  p(
+    'dc-wa-07', 'DC-WA-007', 'DeCorea Crimson Folk Peacock Framed Wall Art', 'wall-art', 'Indian-Inspired Art',
+    ['heritage-edit', 'living-room', 'bedroom', 'new-arrivals'], 999,
+    ['/wallart/p24.jpg', '/wallart/p15.jpg', '/wallart/p14.jpg'],
+    'Natural Wood-Finish Frame & Crisp Folk Print',
+    'Bold crimson-and-ivory framed peacock illustration inspired by traditional Indian folk art.',
+    'Crisp white lotus vines and intricate feather linework pop sharply against deep vermilion red for a strong focal wall.',
+    'Framed Print',
+    {
+      compareAtPrice: 1699, stock: 22, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Style', value: 'Indian Folk Peacock' }],
+    }
+  ),
+  p(
+    'dc-wa-08', 'DC-WA-008', 'DeCorea Sculpted 3D Relief Geometric Wall Art Set of 3', 'wall-art', 'Sculptural Wall Art',
+    ['maison-collection', 'genz-edit', 'living-room', 'bestsellers', 'new-arrivals'], 2199,
+    ['/wallart/p25.jpg', '/wallart/p17.jpg', '/wallart/p16.jpg'],
+    'Layered 3D Textured Relief in Wood-Tone Frames',
+    'Trio of tactile raised-relief abstract geometric frames in cream stone, rust terracotta, ochre, and matte black.',
+    'Adds real physical shadow and depth to living rooms, dining walls, and home offices compared to flat posters.',
+    '3D Wall Art (Set of 3)',
+    {
+      compareAtPrice: 3799, stock: 12, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 3 Framed Reliefs' }],
+    }
+  ),
+  p(
+    'dc-wa-09', 'DC-WA-009', 'DeCorea Midnight Peacock Jharokha Framed Wall Art Set of 6', 'wall-art', 'Gallery Wall Sets',
+    ['heritage-edit', 'maison-collection', 'living-room', 'bestsellers', 'new-arrivals'], 1999,
+    ['/wallart/p21.jpg', '/wallart/p19.jpg', '/wallart/p18.jpg'],
+    'Matte Black Frames & Fine Archival Prints',
+    'Coordinated set of 6 deep-indigo jharokha arch frames featuring peacocks, brass lanterns, and botanical urns.',
+    'Rich midnight blue and antique gold tones pair sharply with black floater-style frames for a dramatic living room gallery.',
+    'Gallery Set of 6',
+    {
+      compareAtPrice: 3499, stock: 14, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Frame', value: 'Matte Black (Set of 6)' }],
+    }
+  ),
+  p(
+    'dc-wa-10', 'DC-WA-010', 'DeCorea Terracotta Sun & Arch Boho Wall Art Set of 6', 'wall-art', 'Gallery Wall Sets',
+    ['genz-edit', 'maison-collection', 'living-room', 'bedroom', 'new-arrivals'], 1799,
+    ['/wallart/p20.jpg'],
+    'Natural Oak-Finish Frames & Matte Boho Prints',
+    'Warm sunset palette of six geometric arches, sunbursts, and desert step-wells in natural oak frames.',
+    'Ideal for sunny living rooms, bedrooms, and creative studios wanting soft earthy colour without visual clutter.',
+    'Gallery Set of 6',
+    {
+      compareAtPrice: 2999, stock: 15, featured: false, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 6 Framed Prints' }],
+    }
+  ),
+  p(
+    'dc-wa-11', 'DC-WA-011', 'DeCorea Artisan Nandi Decorative Figurine on Marble Base', 'sculptures', 'Sculptures & Figurines',
+    ['home-decor', 'heritage-edit', 'maison-collection', 'living-room', 'new-arrivals'], 1499,
+    ['/wallart/p26.jpg', '/wallart/p27.jpg'],
+    'Textured Sandstone-Finish Polyresin & Marble-Look Base',
+    'Serene seated Nandi figurine adorned with gilded horn tips and an inlaid mosaic saddle cloth.',
+    'Designed with calm traditional proportions and warm ivory texture for pooja rooms, foyer consoles, and sideboards.',
+    'Figurine',
+    {
+      compareAtPrice: 2499, stock: 14, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Base', value: 'Marble-Finish Rectangular Plinth' }],
+    }
+  ),
+  p(
+    'dc-wa-12', 'DC-WA-012', 'DeCorea Abstract White Flame Sculpture (200 mm)', 'sculptures', 'Sculptures & Figurines',
+    ['home-decor', 'maison-collection', 'genz-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 899,
+    ['/wallart/p29.jpg', '/wallart/p28.jpg'],
+    'Textured Matte White Resin & Black Stone Base',
+    'Minimalist curved flame sculpture finished in tactile chalk-white stone texture on a contrasting dark base.',
+    'Clean organic form tailored for coffee tables, floating shelves, study desks, and bedside styling.',
+    'Table Sculpture (200 mm)',
+    {
+      compareAtPrice: 1599, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹499 (+80% retail pricing)' }, { label: 'Height', value: '200 mm' }],
+    }
+  ),
+  p(
+    'dc-wa-13', 'DC-WA-013', 'DeCorea Botanical Songbird Framed Wall Art Set of 4', 'wall-art', 'Botanical Art',
+    ['genz-edit', 'living-room', 'bedroom', 'new-arrivals'], 999,
+    ['/wallart/p30.jpg'],
+    'Natural Wood-Finish Frames & Vibrant Art Prints',
+    'Joyful set of four framed garden songbird illustrations bursting with bright wildflowers.',
+    'Instantly warms neutral reading corners, hallways, and dining alcoves with crisp hand-painted botanical colour.',
+    'Wall Art (Set of 4)',
+    {
+      compareAtPrice: 1799, stock: 18, featured: false, newArrival: true, isDemo: false,
+      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 4 Framed Prints' }],
+    }
+  ),
+  p(
+    'dc-wa-14', 'DC-WA-014', 'DeCorea Boho Botanical Arch Framed Wall Art Set of 4', 'wall-art', 'Botanical Art',
+    ['maison-collection', 'genz-edit', 'living-room', 'bedroom', 'new-arrivals'], 989,
+    ['/wallart/p31.jpg'],
+    'Light Oak-Finish Frames & Pastel Matte Prints',
+    'Soft sage-green arched floral prints featuring lavender, marigold, and meadow stems in light wood frames.',
+    'A calm, breezy quartet well suited to serene bedrooms, powder rooms, and minimalist living spaces.',
+    'Wall Art (Set of 4)',
+    {
+      compareAtPrice: 1699, stock: 20, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹549 (+80% retail pricing)' }, { label: 'Pack', value: 'Set of 4 Framed Prints' }],
+    }
+  ),
+  p(
+    'dc-wa-15', 'DC-WA-015', 'DeCorea Golden Moon Landscape Framed Wall Art Set of 4 (10×13 in)', 'wall-art', 'Framed Art Prints',
+    ['maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1799,
+    ['/wallart/p33.jpg', '/wallart/p32.jpg'],
+    'Wood-Finish Frames & Archival Landscape Prints',
+    'Moody four-piece twilight landscape set pairing luminous full moons with deep indigo mountains and rivers.',
+    'Balanced contrast between radiant gold moons and midnight silhouettes adds quiet drama to bedrooms and lounges.',
+    'Wall Art (Set of 4)',
+    {
+      compareAtPrice: 2999, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 4)' }],
+    }
+  ),
+  p(
+    'dc-wa-16', 'DC-WA-016', 'DeCorea Indian Haveli Courtyard Framed Wall Art Set of 4 (10×13 in)', 'wall-art', 'Indian-Inspired Art',
+    ['heritage-edit', 'living-room', 'dining-room', 'new-arrivals'], 1799,
+    ['/wallart/p35.jpg', '/wallart/p34.jpg'],
+    'Wood-Finish Frames & Fine Art Prints',
+    'Vibrant four-frame collection of carved Udaipur balconies, lake views, and painted heritage doorways.',
+    'Brings warm architectural storytelling and rich Indian jewel tones into foyers and dining rooms.',
+    'Wall Art (Set of 4)',
+    {
+      compareAtPrice: 2999, stock: 16, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 4)' }],
+    }
+  ),
+  p(
+    'dc-wa-17', 'DC-WA-017', 'DeCorea Gold-Leaf Sakura Bird Framed Wall Art Set of 2 (10×13 in)', 'wall-art', 'Framed Art Prints',
+    ['maison-collection', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1439,
+    ['/wallart/p37.jpg', '/wallart/p36.jpg'],
+    'Slim Wood-Finish Frames & Gold-Foil Accent Prints',
+    'Serene two-piece teal and gold-leaf wall painting set depicting cherry blossoms and resting songbirds.',
+    'Luminous gilded highlights soften deep slate-teal backdrops for calm, polished styling above headboards and consoles.',
+    'Wall Art (Set of 2)',
+    {
+      compareAtPrice: 2499, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹799 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 2)' }],
+    }
+  ),
+  p(
+    'dc-wa-18', 'DC-WA-018', 'DeCorea Nocturne Pianist Gallery Wrap Canvas (20×30 in)', 'wall-art', 'Original Oil Paintings',
+    ['maison-collection', 'living-room', 'bedroom', 'new-arrivals'], 3599,
+    ['/wallart/p39.jpg', '/wallart/p38.jpg'],
+    'Gallery-Wrapped Stretched Canvas',
+    'Large-format expressive gallery-wrap canvas of a pianist bathed in bold amber, crimson, and cobalt brushstrokes.',
+    'Stretched cleanly across deep wooden edges with no outer frame required for a clean contemporary gallery look.',
+    'Gallery Canvas (20×30 in)',
+    {
+      compareAtPrice: 5999, stock: 10, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹1,995 (+80% retail pricing)' }, { label: 'Size', value: '20 × 30 in' }],
+    }
+  ),
+  p(
+    'dc-wa-19', 'DC-WA-019', 'DeCorea Moonlight Shore Lantern Canvas Wall Art (12×18 in)', 'wall-art', 'Framed Art Prints',
+    ['genz-edit', 'bedroom', 'living-room', 'new-arrivals'], 1799,
+    ['/wallart/p41.jpg', '/wallart/p40.jpg'],
+    'Gallery-Wrapped Stretched Canvas',
+    'Atmospheric coastal night canvas pairing glowing lantern light with sweeping moonlit waves.',
+    'Deep midnight blues and warm shoreline amber create a restful focal piece for bedrooms and reading corners.',
+    'Canvas Art (12×18 in)',
+    {
+      compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '12 × 18 in' }],
+    }
+  ),
+  p(
+    'dc-wa-20', 'DC-WA-020', 'DeCorea Vibrant Impasto Peacock Canvas Wall Art (50×50 cm)', 'wall-art', 'Abstract Art',
+    ['heritage-edit', 'living-room', 'bestsellers', 'new-arrivals'], 1529,
+    ['/wallart/p43.jpg', '/wallart/p42.jpg'],
+    'Square Gallery-Wrapped Canvas',
+    'Richly textured square canvas capturing a peacock in fiery marigold, tangerine, and emerald-teal brushstrokes.',
+    'Creates unmistakable warmth and colour movement against plain cream, white, or charcoal living room walls.',
+    'Square Canvas (50×50 cm)',
+    {
+      compareAtPrice: 2699, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹849 (+80% retail pricing)' }, { label: 'Size', value: '50 × 50 cm' }],
+    }
+  ),
+  p(
+    'dc-wa-21', 'DC-WA-021', 'DeCorea Amalfi Aesthetic Boho Wall Art Set of 3 (10×13 in)', 'wall-art', 'Framed Triptychs',
+    ['genz-edit', 'bedroom', 'living-room', 'new-arrivals'], 1349,
+    ['/wallart/p45.jpg', '/wallart/p44.jpg'],
+    'Natural Wood-Finish Frames & Matte Prints',
+    'Playful pastel-pink triptych combining minimalist portrait art, coastal Italy postcard charm, and striped candles.',
+    'Made for modern apartments, dressing corners, and gallery shelves looking for bright, cheerful personality.',
+    'Wall Art (Set of 3)',
+    {
+      compareAtPrice: 2399, stock: 18, featured: false, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹749 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 3)' }],
+    }
+  ),
+  p(
+    'dc-wa-22', 'DC-WA-022', 'DeCorea Minimalist Abstract Botanical Wall Art Set of 3 (13×19 in)', 'wall-art', 'Framed Triptychs',
+    ['maison-collection', 'genz-edit', 'living-room', 'bedroom', 'bestsellers', 'new-arrivals'], 1799,
+    ['/wallart/p47.jpg', '/wallart/p46.jpg'],
+    'Light Oak-Finish Frames & Archival Prints',
+    'Calm triptych of organic sage, terracotta, and sand abstract forms layered with delicate leaf line art.',
+    'Fits seamlessly into modern neutral, Japandi, and Scandinavian-inspired living rooms and bedrooms.',
+    'Wall Art (Set of 3)',
+    {
+      compareAtPrice: 2999, stock: 20, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '13 × 19 in (Set of 3)' }],
+    }
+  ),
+  p(
+    'dc-wa-23', 'DC-WA-023', 'DeCorea Handwoven Banana Fiber Fan Wall Decor', 'wall-art', 'Sculptural Wall Art',
+    ['home-decor', 'heritage-edit', 'maison-collection', 'living-room', 'bedroom', 'new-arrivals'], 989,
+    ['/wallart/p49.jpg', '/wallart/p48.jpg'],
+    '100% Handwoven Natural Banana Fiber',
+    'Artisan fan-shaped woven wall hanging finished with dense natural fringed edges.',
+    'Lightweight, earthy, and effortlessly textured — hang solo above a console or layer beside framed prints.',
+    'Woven Wall Hanging',
+    {
+      compareAtPrice: 1699, stock: 22, featured: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹549 (+80% retail pricing)' }, { label: 'Material', value: 'Natural Banana Fiber' }],
+    }
+  ),
+  p(
+    'dc-wa-24', 'DC-WA-024', 'DeCorea Sculpted Obsidian Stag Head Wall Hook', 'sculptures', 'Sculptures & Figurines',
+    ['home-decor', 'genz-edit', 'living-room', 'bedroom', 'new-arrivals'], 79,
+    ['/wallart/p50.jpg', '/wallart/p51.jpg'],
+    'Matte Black Moulded Resin (Self-Adhesive Mount)',
+    'Decorative matte-black stag head wall hook blending crisp sculptural antlers with everyday utility.',
+    'Holds keys, scarves, lightweight bags, or jewellery while adding a bold monochrome wall accent with no drilling.',
+    'Wall Hook Decor',
+    {
+      compareAtPrice: 149, stock: 40, featured: false, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹41 (+80% retail pricing)' }, { label: 'Mount', value: 'Self-Adhesive Decorative Hook' }],
+    }
+  ),
+  p(
+    'dc-wa-25', 'DC-WA-025', 'DeCorea Square Gold & Black Abstract Metal Wall Art (45×45 cm)', 'wall-art', 'Sculptural Wall Art',
+    ['home-decor', 'maison-collection', 'living-room', 'dining-room', 'bestsellers', 'new-arrivals'], 2359,
+    ['/wallart/p52.jpg'],
+    'Hand-Welded Iron, Textured Brass Finish & Accent Mirror',
+    'Contemporary square wall sculpture combining laser-cut matte-black discs, hammered gold circles, and a round accent mirror.',
+    'Delivers strong metallic geometry and reflective sparkle in entryways, dining rooms, and modern living spaces.',
+    'Metal Wall Art (45×45 cm)',
+    {
+      compareAtPrice: 3999, stock: 12, featured: true, bestseller: true, newArrival: true, isDemo: false,
+      specs: [{ label: 'PDF Base', value: '₹1,311 (+80% retail pricing)' }, { label: 'Size', value: '45 × 45 cm' }],
+    }
+  ),
+
 ];

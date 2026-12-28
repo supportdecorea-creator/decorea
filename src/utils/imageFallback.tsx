@@ -60,6 +60,7 @@ export const PlantImage: React.FC<PlantImageProps> = ({
       className={className}
       referrerPolicy="no-referrer"
       loading="lazy"
+      decoding="async"
       onError={onError}
       {...rest}
     />

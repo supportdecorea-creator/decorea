@@ -36,12 +36,13 @@ jobs:
 
       - name: Verify product image assets
         run: |
-          test -d public/dining && test -d public/lighting && test -d public/decor && test -d public/mirrors && test -d public/textiles
+          test -d public/dining && test -d public/lighting && test -d public/decor && test -d public/mirrors && test -d public/textiles && test -d public/wallart
           echo "Dining images: $(find public/dining -type f | wc -l)"
           echo "Lighting images: $(find public/lighting -type f | wc -l)"
           echo "Decor images: $(find public/decor -type f | wc -l)"
           echo "Mirrors images: $(find public/mirrors -type f | wc -l)"
           echo "Textiles images: $(find public/textiles -type f | wc -l)"
+          echo "Wall Art images: $(find public/wallart -type f | wc -l)"
 
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4

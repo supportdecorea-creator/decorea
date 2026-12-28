@@ -19,28 +19,28 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     src: IMG.heroDining,
-    eyebrow: 'Autumn / Winter Edition · 2026',
-    italicTitle: 'Timeless',
-    capsTitle: 'IMPRESSIONS',
-    subtitle: 'Fine bone china chargers, mouth-blown crystal & heirloom table linens curated for unhurried gatherings.',
+    eyebrow: 'Dining & Tableware',
+    italicTitle: 'Set the',
+    capsTitle: 'TABLE RIGHT',
+    subtitle: 'Dinner sets, serving platters, glassware, and table runners built for everyday meals and dinner hosting.',
     cta: 'EXPLORE DINING',
     link: '/collections/dining',
   },
   {
     src: IMG.artGallery,
-    eyebrow: 'Atelier Gallery Acquisition',
+    eyebrow: 'Wall Art, Sculptures & Mirrors',
     italicTitle: 'Curated',
     capsTitle: 'WALL ART',
-    subtitle: 'Hand-textured cotton rag triptychs, mineral oils on Belgian linen, and aged brass arched mirrors.',
+    subtitle: 'Framed art sets, textured 3D canvases, sculpted figurines, and brass mirrors ready to hang.',
     cta: 'DISCOVER GALLERY',
     link: '/collections/wall-art',
   },
   {
     src: IMG.heroLiving,
-    eyebrow: 'Maison & Sanctuary',
-    italicTitle: 'Quiet',
-    capsTitle: 'LUXURY LIVING',
-    subtitle: 'Architectural stoneware vessels, sculptural brass lighting, and tactile linen crafted to endure.',
+    eyebrow: 'DeCorea Home Collection',
+    italicTitle: 'Calm,',
+    capsTitle: 'MODERN LIVING',
+    subtitle: 'Warm lighting, home decor accents, curtains, rugs, and cushions chosen to fit real Indian homes.',
     cta: 'SHOP HOME DECOR',
     link: '/collections/home-decor',
   },
@@ -56,7 +56,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
   useEffect(() => {
     const t = window.setInterval(() => {
       if (!document.hidden) next();
-    }, 6200);
+    }, 7500);
     return () => window.clearInterval(t);
   }, [next]);
 
@@ -70,7 +70,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
         {SLIDES.map((slide, i) => (
           <div
             key={slide.capsTitle}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+            className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${
               i === index ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
@@ -143,7 +143,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
               type="button"
               onClick={() => setIndex(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-[3px] transition-all duration-300 cursor-pointer ${
+              className={`h-[3px] transition-all duration-500 cursor-pointer ${
                 i === index ? 'w-12 bg-[#D4BA92]' : 'w-6 bg-white/45 hover:bg-white/80'
               }`}
             />
