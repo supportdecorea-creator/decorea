@@ -173,13 +173,15 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
               Curated Favorites for Your Home
             </h2>
           </ScrollReveal>
-          <div className="decorea-h-scroll flex gap-3.5 sm:gap-5 overflow-x-auto pb-3 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
-            {heroRowProducts.map((p, idx) => (
-              <ScrollCardItem key={p.id} index={idx} className="shrink-0 w-[235px] sm:w-[260px] lg:w-auto">
-                <ProductCard product={p} navigate={navigate} onQuickView={onQuickView} />
-              </ScrollCardItem>
-            ))}
-          </div>
+          <ScrollReveal y={44}>
+            <div className="decorea-h-scroll flex gap-3.5 sm:gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
+              {heroRowProducts.map((p) => (
+                <div key={p.id} className="shrink-0 w-[235px] sm:w-[260px] lg:w-auto h-full">
+                  <ProductCard product={p} navigate={navigate} onQuickView={onQuickView} />
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
           <ScrollReveal className="mt-7 sm:mt-9 text-center" y={10}>
             <button
               type="button"
@@ -380,33 +382,34 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
           </h2>
           <p className="text-sm text-[#3F362C] font-medium mt-2">Explore curated decor, lighting, dining, and wall accents</p>
         </ScrollReveal>
-        <div className="decorea-h-scroll flex gap-5 overflow-x-auto pb-3 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible">
-          {OVAL_CATEGORIES.map((item, idx) => (
-            <ScrollCardItem key={item.title} index={idx} className="shrink-0 w-[160px] sm:w-[190px] lg:w-auto">
-            <button
-              type="button"
-              onClick={() => navigate(item.link)}
-              className="group w-full flex flex-col items-center text-center cursor-pointer focus:outline-none"
-            >
-              <div className="w-full aspect-[3/3.65] overflow-hidden rounded-full bg-[#EDE0CC] shadow-[0_10px_24px_-16px_rgba(13,27,42,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_36px_-18px_rgba(13,27,42,0.34)]">
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                />
-              </div>
-              <span className="mt-3.5 text-[14px] sm:text-[15px] font-medium text-[#0D1B2A] group-hover:text-[#9C6823] transition-colors">
-                {item.title}
-              </span>
-              <span className="text-[12.5px] text-[#6C6052]">
-                <span className="italic">by</span>{' '}
-                <span className="font-semibold text-[#0D1B2A]">{item.by}</span>
-              </span>
-            </button>
-            </ScrollCardItem>
-          ))}
-        </div>
+        <ScrollReveal y={40}>
+          <div className="decorea-h-scroll flex gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible lg:pb-0">
+            {OVAL_CATEGORIES.map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => navigate(item.link)}
+                className="group shrink-0 w-[160px] sm:w-[190px] lg:w-auto flex flex-col items-center text-center cursor-pointer focus:outline-none"
+              >
+                <div className="w-full aspect-[3/3.65] overflow-hidden rounded-full bg-[#EDE0CC] shadow-[0_10px_24px_-16px_rgba(13,27,42,0.28)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_36px_-18px_rgba(13,27,42,0.34)]">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+                <span className="mt-3.5 text-[14px] sm:text-[15px] font-medium text-[#0D1B2A] group-hover:text-[#9C6823] transition-colors">
+                  {item.title}
+                </span>
+                <span className="text-[12.5px] text-[#6C6052]">
+                  <span className="italic">by</span>{' '}
+                  <span className="font-semibold text-[#0D1B2A]">{item.by}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </ScrollReveal>
       </section>
 
       {/* 8. Gen-Z Edit — Architectural Arched Portrait Cards */}
