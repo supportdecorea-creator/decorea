@@ -234,6 +234,8 @@ export interface Coupon {
   usageLimit?: number;
   usedCount: number;
   active: boolean;
+  /** When true, displays as a clickable offer chip on Checkout. When false/unset, remains private (manual entry only). */
+  showOnCheckout?: boolean;
   description?: string;
 }
 

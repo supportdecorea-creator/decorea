@@ -17,7 +17,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { Address, Coupon, Order, OrderItem, PaymentMethod } from '../../types';
 import { createOrder, updatePaymentStatus } from '../../services/orderService';
-import { getAllCoupons } from '../../services/couponService';
+import { subscribeToCoupons } from '../../services/couponService';
 import { pushOrderToShiprocket } from '../../services/shiprocketService';
 import { orderPlaced } from '../../services/notifyService';
 import { processRazorpayCheckout, getPaymentConfig, PaymentConfig } from '../../services/paymentService';
@@ -49,17 +49,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
   const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>([]);
 
   useEffect(() => {
-    const loadCoupons = () => {
-      getAllCoupons().then((list) => {
-        const today = new Date().toISOString().split('T')[0];
-        setAvailableCoupons(
-          list.filter((c) => c.active && (!c.expiryDate || c.expiryDate >= today))
-        );
-      });
-    };
-    loadCoupons();
-    window.addEventListener('b4p_store_data_changed', loadCoupons);
-    return () => window.removeEventListener('b4p_store_data_changed', loadCoupons);
+    const unsub = subscribeToCoupons((list) => {
+      const today = new Date().toISOString().split('T')[0];
+      setAvailableCoupons(
+        list.filter((c) => c.active && c.showOnCheckout === true && (!c.expiryDate || c.expiryDate >= today))
+      );
+    });
+    return () => unsub();
   }, []);
 
   const handleApplyCoupon = async (rawCode?: string) => {

@@ -24,11 +24,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  EyeOff,
   Star,
 } from 'lucide-react';
 import { Product, Category, Order, ProductVariant, Coupon } from '../../types';
 import { getAllProducts, saveProduct, deleteProduct, resetCatalogueToDefaults } from '../../services/productService';
 import { getAllCategories, saveCategory, deleteCategory, restoreInitialCategories } from '../../services/categoryService';
+import { subscribeToCoupons, syncAdminCoupons } from '../../services/couponService';
 import {
   getAllOrders,
   updateOrderStatus,
@@ -89,8 +91,8 @@ const readCoupons = (): Coupon[] => {
     /* ignore */
   }
   return [
-    { id: 'welcome10', code: 'WELCOME10', discountType: 'percentage', discountValue: 10, minOrderValue: 2999, maxDiscount: 2500, expiryDate: '2028-12-31', usedCount: 12, active: true, description: '10% off first order' },
-    { id: 'atelier15', code: 'ATELIER15', discountType: 'percentage', discountValue: 15, minOrderValue: 15000, maxDiscount: 5000, expiryDate: '2028-12-31', usedCount: 5, active: true, description: '15% off curated orders above ₹15,000' },
+    { id: 'welcome10', code: 'WELCOME10', discountType: 'percentage', discountValue: 10, minOrderValue: 2999, maxDiscount: 2500, expiryDate: '2028-12-31', usedCount: 12, active: true, showOnCheckout: true, description: '10% off first order' },
+    { id: 'atelier15', code: 'ATELIER15', discountType: 'percentage', discountValue: 15, minOrderValue: 15000, maxDiscount: 5000, expiryDate: '2028-12-31', usedCount: 5, active: true, showOnCheckout: true, description: '15% off curated orders above ₹15,000' },
   ];
 };
 
@@ -250,6 +252,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [cpExpiry, setCpExpiry] = useState('2028-12-31');
   const [cpDesc, setCpDesc] = useState('');
   const [cpActive, setCpActive] = useState(true);
+  const [cpShowOnCheckout, setCpShowOnCheckout] = useState(false);
 
   // Settings
   const [announcementText, setAnnouncementText] = useState(homepageCMS.announcementText || settings.announcementBarText || '');
@@ -344,10 +347,14 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
       setLastSyncedAt(new Date());
       setSelectedOrder((prev) => (prev ? liveOrders.find((x) => x.id === prev.id) || prev : null));
     });
+    const unsubCoupons = subscribeToCoupons((liveCoupons) => {
+      setCoupons(liveCoupons);
+    });
     const onStore = () => refreshAll();
     window.addEventListener('b4p_store_data_changed', onStore);
     return () => {
       unsub();
+      unsubCoupons();
       window.removeEventListener('b4p_store_data_changed', onStore);
     };
   }, [authed]);
@@ -1628,16 +1635,17 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                     expiryDate: cpExpiry || '2028-12-31',
                     usedCount: existing?.usedCount || 0,
                     active: cpActive,
+                    showOnCheckout: cpShowOnCheckout,
                     description: cpDesc.trim() || `${cpVal}% off above ₹${cpMin}`,
                   };
                   const next = editingCouponId
                     ? coupons.map((x) => (x.id === editingCouponId ? updatedCoupon : x))
                     : [updatedCoupon, ...coupons];
                   setCoupons(next);
-                  localStorage.setItem(COUPONS_KEY, JSON.stringify(next));
+                  void syncAdminCoupons(next);
                   setEditingCouponId(null);
-                  setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true);
-                  flash(editingCouponId ? 'Coupon updated.' : 'Coupon created.');
+                  setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true); setCpShowOnCheckout(false);
+                  flash(editingCouponId ? 'Coupon updated live.' : 'Coupon created live.');
                 }}
                 className="md:col-span-4 md:sticky md:top-[84px] md:max-h-[calc(100vh-108px)] md:overflow-y-auto bg-white border border-gray-200 rounded-xl p-5 space-y-3 h-fit"
               >
@@ -1648,7 +1656,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                       type="button"
                       onClick={() => {
                         setEditingCouponId(null);
-                        setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true);
+                        setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true); setCpShowOnCheckout(false);
                       }}
                       className="text-xs text-gray-500 underline cursor-pointer"
                     >
@@ -1666,10 +1674,19 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   <input type="date" value={cpExpiry} onChange={(e) => setCpExpiry(e.target.value)} className="h-9 px-3 rounded-lg border border-gray-200 text-xs" />
                 </div>
                 <input type="text" value={cpDesc} onChange={(e) => setCpDesc(e.target.value)} placeholder="Short description" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
-                <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
-                  <input type="checkbox" checked={cpActive} onChange={(e) => setCpActive(e.target.checked)} className="accent-gray-900" />
-                  Active &amp; usable at checkout
-                </label>
+                <div className="space-y-2 pt-0.5">
+                  <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                    <input type="checkbox" checked={cpActive} onChange={(e) => setCpActive(e.target.checked)} className="accent-gray-900" />
+                    Active &amp; usable at checkout
+                  </label>
+                  <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+                    <input type="checkbox" checked={cpShowOnCheckout} onChange={(e) => setCpShowOnCheckout(e.target.checked)} className="accent-gray-900 mt-0.5" />
+                    <span>
+                      <strong className="text-gray-900">Show publicly on Checkout screen</strong>
+                      <span className="block text-[10.5px] text-gray-500">Uncheck to keep this code private (manual entry only).</span>
+                    </span>
+                  </label>
+                </div>
                 <button type="submit" className="w-full h-9 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium cursor-pointer">
                   {editingCouponId ? 'Save Changes' : 'Save Coupon'}
                 </button>
@@ -1678,10 +1695,13 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                 {coupons.map((cp) => (
                   <div key={cp.id} className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="font-mono font-semibold text-sm text-gray-900">{cp.code}</p>
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${cp.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>
                           {cp.active ? 'Active' : 'Paused'}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${cp.showOnCheckout === true ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-neutral-100 text-neutral-600 border border-neutral-200'}`}>
+                          {cp.showOnCheckout === true ? 'Visible on Checkout' : 'Hidden (Private)'}
                         </span>
                       </div>
                       <p className="text-xs text-gray-600 mt-0.5">
@@ -1689,7 +1709,30 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                       </p>
                       {cp.description && <p className="text-[11px] text-gray-500 mt-0.5 truncate">{cp.description}</p>}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] shrink-0">
+                    <div className="flex flex-wrap items-center gap-2.5 text-[11px] shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextVal = !(cp.showOnCheckout === true);
+                          const next = coupons.map((x) =>
+                            x.id === cp.id ? { ...x, showOnCheckout: nextVal } : x
+                          );
+                          setCoupons(next);
+                          void syncAdminCoupons(next);
+                          flash(`${cp.code} is now ${nextVal ? 'visible on Checkout' : 'hidden (private)'}.`);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg border font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                          cp.showOnCheckout === true
+                            ? 'bg-blue-50 border-blue-200 text-blue-800 hover:bg-blue-100'
+                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                        }`}
+                      >
+                        {cp.showOnCheckout === true ? (
+                          <><EyeOff className="w-3 h-3" /> Hide</>
+                        ) : (
+                          <><Eye className="w-3 h-3" /> Show</>
+                        )}
+                      </button>
                       <button
                         type="button"
                         onClick={() => setDetailCoupon(cp)}
@@ -1708,6 +1751,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                           setCpExpiry(cp.expiryDate || '2028-12-31');
                           setCpDesc(cp.description || '');
                           setCpActive(cp.active !== false);
+                          setCpShowOnCheckout(cp.showOnCheckout === true);
                         }}
                         className="text-gray-800 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
@@ -1725,8 +1769,8 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                             onConfirm: () => {
                               const next = coupons.filter((x) => x.id !== cp.id);
                               setCoupons(next);
-                              localStorage.setItem(COUPONS_KEY, JSON.stringify(next));
-                              flash('Coupon deleted.');
+                              void syncAdminCoupons(next, cp.id);
+                              flash('Coupon deleted live.');
                             },
                           })
                         }
@@ -2336,6 +2380,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
             </div>
             <div className="grid grid-cols-2 gap-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
               <div><span className="text-[10px] uppercase text-gray-500 block">Status</span><span className="font-semibold text-gray-900">{detailCoupon.active ? 'Active' : 'Paused'}</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Checkout Screen</span><span className="font-semibold text-gray-900">{detailCoupon.showOnCheckout === true ? 'Visible' : 'Hidden (Private)'}</span></div>
               <div><span className="text-[10px] uppercase text-gray-500 block">Discount</span><span className="font-semibold text-gray-900">{detailCoupon.discountValue}% off</span></div>
               <div><span className="text-[10px] uppercase text-gray-500 block">Min Order</span><span className="font-medium text-gray-800">₹{detailCoupon.minOrderValue.toLocaleString('en-IN')}</span></div>
               <div><span className="text-[10px] uppercase text-gray-500 block">Max Discount</span><span className="font-medium text-gray-800">₹{(detailCoupon.maxDiscount || 5000).toLocaleString('en-IN')}</span></div>
@@ -2355,6 +2400,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   setCpExpiry(detailCoupon.expiryDate || '2028-12-31');
                   setCpDesc(detailCoupon.description || '');
                   setCpActive(detailCoupon.active !== false);
+                  setCpShowOnCheckout(detailCoupon.showOnCheckout === true);
                   setDetailCoupon(null);
                 }}
                 className="px-4 py-2 rounded-lg bg-gray-900 text-white font-medium cursor-pointer"

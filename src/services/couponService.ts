@@ -5,6 +5,7 @@ import {
   getDoc,
   setDoc,
   deleteDoc,
+  onSnapshot,
   query,
   limit,
   writeBatch
@@ -186,6 +187,89 @@ export async function getAllCoupons(): Promise<Coupon[]> {
     console.warn('Fallback local coupons:', error);
   }
   return getLocalCoupons();
+}
+
+const saveAdminPanelCoupons = (coupons: Coupon[]) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(ADMIN_COUPONS_KEY, JSON.stringify(coupons));
+    emitStoreDataChanged();
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Persists admin coupon updates locally + dispatches live event + best-effort Firestore sync. */
+export async function syncAdminCoupons(next: Coupon[], deletedId?: string): Promise<void> {
+  saveAdminPanelCoupons(next);
+  try {
+    if (deletedId) {
+      await deleteDoc(doc(db, COUPONS_COLLECTION, deletedId)).catch(() => {});
+    } else {
+      await Promise.all(
+        next.map((c) => setDoc(doc(db, COUPONS_COLLECTION, c.id), c, { merge: true }).catch(() => {}))
+      );
+    }
+  } catch {
+    /* ignore offline / rules fallback */
+  }
+}
+
+/** Real-time subscription across same tab, other browser tabs, and Firestore snapshots. */
+export function subscribeToCoupons(onChange: (coupons: Coupon[]) => void): () => void {
+  const pushLocal = () => {
+    getAllCoupons().then(onChange).catch(() => {});
+  };
+  pushLocal();
+
+  const onStore = (e: Event) => {
+    const det = (e as CustomEvent)?.detail;
+    if (!det?.type || det.type === 'coupons') pushLocal();
+  };
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === ADMIN_COUPONS_KEY || e.key === LOCAL_STORAGE_KEY) pushLocal();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('b4p_store_data_changed', onStore);
+    window.addEventListener('storage', onStorage);
+  }
+
+  let unsubSnap = () => {};
+  try {
+    unsubSnap = onSnapshot(
+      collection(db, COUPONS_COLLECTION),
+      (snap) => {
+        if (snap.empty) return;
+        const remote = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Coupon));
+        const local = getAdminPanelCoupons();
+        if (local) {
+          // Merge remote fields into local admin list without resurrecting locally deleted items
+          const remoteMap = new Map<string, Coupon>(remote.map((r) => [r.id, r]));
+          const merged = local.map((l) => remoteMap.get(l.id) || l);
+          const localIds = new Set(local.map((l) => l.id));
+          for (const rc of remote) {
+            if (!localIds.has(rc.id)) merged.push(rc);
+          }
+          onChange(merged);
+        } else {
+          onChange(remote);
+        }
+      },
+      () => {
+        /* ignore permission/offline errors */
+      }
+    );
+  } catch {
+    /* ignore */
+  }
+
+  return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('b4p_store_data_changed', onStore);
+      window.removeEventListener('storage', onStorage);
+    }
+    unsubSnap();
+  };
 }
 
 export const getCoupons = getAllCoupons;
