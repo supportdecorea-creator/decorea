@@ -20,7 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { Address, Product, Order } from '../../types';
-import { getCustomerOrders, subscribeToAllOrders } from '../../services/orderService';
+import { getCustomerOrders, subscribeToCustomerOrders } from '../../services/orderService';
 import { getProducts } from '../../services/productService';
 import { ProductCard } from '../common/ProductCard';
 import { OrderTrackingPage } from '../order/OrderTrackingPage';
@@ -43,6 +43,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     removeAddress,
     setDefaultAddress,
     updateProfileDetails,
+    updatePreferences,
     resetPassword,
     openAuthModal,
   } = useAuth();
@@ -96,7 +97,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   });
   const [pinStatus, setPinStatus] = useState<'idle' | 'loading' | 'done' | 'fail'>('idle');
 
-  // Preferences Toggles (persisted locally)
+  // Preferences Toggles (synced per-user in Firestore + instant local fallback)
   const [whatsappAlerts, setWhatsappAlerts] = useState<boolean>(() => {
     try { return localStorage.getItem('decorea_pref_whatsapp') !== '0'; } catch { return true; }
   });
@@ -108,6 +109,14 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     if (profile) {
       setEditName(profile.displayName || user?.displayName || '');
       setEditPhone(profile.phone || '');
+      if (profile.preferences) {
+        if (typeof profile.preferences.whatsappAlerts === 'boolean') {
+          setWhatsappAlerts(profile.preferences.whatsappAlerts);
+        }
+        if (typeof profile.preferences.designUpdates === 'boolean') {
+          setDesignUpdates(profile.preferences.designUpdates);
+        }
+      }
     }
   }, [profile, user]);
 
@@ -118,32 +127,21 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
 
   useEffect(() => {
     const uid = user?.uid || profile?.uid || '';
-    const email = (user?.email || profile?.email || '').toLowerCase();
-    if (!uid && !email) return;
+    const email = (user?.email || profile?.email || '').trim().toLowerCase();
+    if (!uid && !email) {
+      setCustomerOrders([]);
+      setOrdersCount(0);
+      setSelectedOrderToTrack('');
+      return;
+    }
 
-    const loadMine = () => {
-      getCustomerOrders(uid, email || undefined)
-        .then((res) => {
-          const safe = Array.isArray(res) ? res : [];
-          setCustomerOrders(safe);
-          setOrdersCount(safe.length);
-        })
-        .catch(() => undefined);
-    };
-    loadMine();
-
-    const unsub = subscribeToAllOrders((allOrders) => {
-      const mine = allOrders.filter(
-        (o) =>
-          (uid && o.customerId === uid) ||
-          (email && (o.customerEmail || '').toLowerCase() === email)
-      );
+    const unsub = subscribeToCustomerOrders(uid, email || undefined, (mine) => {
       setCustomerOrders(mine);
       setOrdersCount(mine.length);
     });
 
     return () => unsub();
-  }, [user, profile]);
+  }, [user?.uid, user?.email, profile?.uid, profile?.email]);
 
   useEffect(() => {
     if (wishlistIds.length > 0) {
@@ -1144,8 +1142,10 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                       type="checkbox"
                       checked={whatsappAlerts}
                       onChange={(e) => {
-                        setWhatsappAlerts(e.target.checked);
-                        try { localStorage.setItem('decorea_pref_whatsapp', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
+                        const checked = e.target.checked;
+                        setWhatsappAlerts(checked);
+                        try { localStorage.setItem('decorea_pref_whatsapp', checked ? '1' : '0'); } catch { /* ignore */ }
+                        updatePreferences({ whatsappAlerts: checked }).catch(() => undefined);
                       }}
                       className="w-4 h-4 accent-[#0D1B2A] cursor-pointer"
                     />
@@ -1164,8 +1164,10 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
                       type="checkbox"
                       checked={designUpdates}
                       onChange={(e) => {
-                        setDesignUpdates(e.target.checked);
-                        try { localStorage.setItem('decorea_pref_updates', e.target.checked ? '1' : '0'); } catch { /* ignore */ }
+                        const checked = e.target.checked;
+                        setDesignUpdates(checked);
+                        try { localStorage.setItem('decorea_pref_updates', checked ? '1' : '0'); } catch { /* ignore */ }
+                        updatePreferences({ designUpdates: checked }).catch(() => undefined);
                       }}
                       className="w-4 h-4 accent-[#0D1B2A] cursor-pointer"
                     />

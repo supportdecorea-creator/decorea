@@ -341,6 +341,29 @@ export interface HomepageCMS {
   newsletterSubtitle?: string;
 }
 
+export interface StoredCartItem {
+  productId: string;
+  quantity: number;
+  selectedPotColor?: string;
+  selectedSize?: string;
+  selectedWeight?: string;
+  unitPrice?: number;
+  /** Compact fallback metadata so the bag renders immediately on any device before the full catalogue finishes loading */
+  name?: string;
+  slug?: string;
+  image?: string;
+  price?: number;
+  compareAtPrice?: number;
+  sku?: string;
+  category?: string;
+  stock?: number;
+}
+
+export interface UserPreferences {
+  whatsappAlerts?: boolean;
+  designUpdates?: boolean;
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -348,7 +371,12 @@ export interface UserProfile {
   phone?: string;
   role: 'customer' | 'admin';
   addresses: Address[];
+  preferences?: UserPreferences;
+  cartItems?: StoredCartItem[];
+  appliedCoupon?: Coupon | null;
+  cartUpdatedAt?: number;
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface FilterState {

@@ -22,6 +22,7 @@ const syncOrderToCloud = async (order: Order): Promise<void> => {
     const payload: Order = stripUndefined({
       ...order,
       customerId: order.customerId || cleanCustomerId,
+      customerEmail: (order.customerEmail || '').trim().toLowerCase(),
     });
     await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload, { merge: true }), 8000);
   } catch (err) {
@@ -78,6 +79,7 @@ export async function createOrder(
 
   const newOrder: Order = {
     ...orderData,
+    customerEmail: (orderData.customerEmail || '').trim().toLowerCase(),
     id,
     orderNumber,
     createdAt: timestamp,
@@ -140,10 +142,11 @@ export async function getOrderByNumberOrPhone(
 }
 
 export async function getOrdersByCustomer(customerId: string, email?: string): Promise<Order[]> {
+  const cleanEmail = (email || '').trim().toLowerCase();
   const local = readOrders().filter(
     (o) =>
       (customerId && o.customerId === customerId) ||
-      (email && o.customerEmail.toLowerCase() === email.toLowerCase())
+      (cleanEmail && (o.customerEmail || '').trim().toLowerCase() === cleanEmail)
   );
 
   const byId = new Map<string, Order>();
@@ -155,16 +158,19 @@ export async function getOrdersByCustomer(customerId: string, email?: string): P
       const snap = await withTimeout(getDocs(q), 8000);
       snap.forEach((d) => {
         const data = d.data() as Order;
-        if (data?.id) byId.set(data.id, data);
+        if (data?.id) {
+          const ex = byId.get(data.id);
+          if (!ex || (data.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(data.id, data);
+        }
       });
     } catch {
       /* fallback to local orders */
     }
   }
 
-  if (email) {
+  if (cleanEmail) {
     try {
-      const qe = query(collection(db, ORDERS_COLLECTION), where('customerEmail', '==', email));
+      const qe = query(collection(db, ORDERS_COLLECTION), where('customerEmail', '==', cleanEmail));
       const snapE = await withTimeout(getDocs(qe), 8000);
       snapE.forEach((d) => {
         const data = d.data() as Order;
@@ -178,7 +184,133 @@ export async function getOrdersByCustomer(customerId: string, email?: string): P
     }
   }
 
-  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
+  // Merge cloud orders into local cache so tracking/offline views stay warm
+  const cachedAll = readOrders();
+  const cacheMap = new Map<string, Order>();
+  cachedAll.forEach((o) => cacheMap.set(o.id, o));
+  byId.forEach((o, id) => {
+    const ex = cacheMap.get(id);
+    if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) cacheMap.set(id, o);
+  });
+  try {
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(Array.from(cacheMap.values())));
+  } catch {
+    /* ignore */
+  }
+
+  return Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+/**
+ * Real-time customer-scoped Firestore listener matching firestore.rules
+ * (never hits permission-denied like an unfiltered collection('orders') scan would on customer devices).
+ */
+export function subscribeToCustomerOrders(
+  customerId: string,
+  email: string | undefined,
+  cb: (orders: Order[]) => void
+): () => void {
+  const cleanUid = (customerId || '').trim();
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const uidOrders = new Map<string, Order>();
+  const emailOrders = new Map<string, Order>();
+
+  const matchesCustomer = (o: Order) =>
+    (cleanUid && o.customerId === cleanUid) ||
+    (cleanEmail && (o.customerEmail || '').trim().toLowerCase() === cleanEmail);
+
+  const mergeAndEmit = () => {
+    const byId = new Map<string, Order>();
+    readOrders().forEach((o) => {
+      if (matchesCustomer(o)) byId.set(o.id, o);
+    });
+    const applyCloud = (source: Map<string, Order>) => {
+      source.forEach((o, id) => {
+        const ex = byId.get(id);
+        if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(id, o);
+      });
+    };
+    applyCloud(uidOrders);
+    applyCloud(emailOrders);
+
+    // Warm local cache with merged cloud records
+    const allLocal = readOrders();
+    const cacheMap = new Map<string, Order>();
+    allLocal.forEach((o) => cacheMap.set(o.id, o));
+    byId.forEach((o, id) => {
+      const ex = cacheMap.get(id);
+      if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) cacheMap.set(id, o);
+    });
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(Array.from(cacheMap.values())));
+    } catch {
+      /* ignore */
+    }
+
+    cb(Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+  };
+
+  mergeAndEmit();
+
+  const unsubs: Array<() => void> = [];
+
+  if (cleanUid && auth.currentUser?.uid === cleanUid) {
+    try {
+      const qUid = query(collection(db, ORDERS_COLLECTION), where('customerId', '==', cleanUid));
+      unsubs.push(
+        onSnapshot(
+          qUid,
+          (snap) => {
+            uidOrders.clear();
+            snap.forEach((d) => {
+              const data = d.data() as Order;
+              if (data?.id) uidOrders.set(data.id, data);
+            });
+            mergeAndEmit();
+          },
+          () => undefined
+        )
+      );
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (cleanEmail) {
+    try {
+      const qEmail = query(collection(db, ORDERS_COLLECTION), where('customerEmail', '==', cleanEmail));
+      unsubs.push(
+        onSnapshot(
+          qEmail,
+          (snap) => {
+            emailOrders.clear();
+            snap.forEach((d) => {
+              const data = d.data() as Order;
+              if (data?.id) emailOrders.set(data.id, data);
+            });
+            mergeAndEmit();
+          },
+          () => undefined
+        )
+      );
+    } catch {
+      /* ignore if email isn't verified yet */
+    }
+  }
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === ORDERS_STORAGE_KEY) mergeAndEmit();
+  };
+  window.addEventListener('vb_order_live_update', mergeAndEmit);
+  window.addEventListener('b4p_store_data_changed', mergeAndEmit);
+  window.addEventListener('storage', onStorage);
+
+  return () => {
+    unsubs.forEach((fn) => fn());
+    window.removeEventListener('vb_order_live_update', mergeAndEmit);
+    window.removeEventListener('b4p_store_data_changed', mergeAndEmit);
+    window.removeEventListener('storage', onStorage);
+  };
 }
 
 export const ORDER_FLOW: OrderStatus[] = [

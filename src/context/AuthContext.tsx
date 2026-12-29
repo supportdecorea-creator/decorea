@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -14,15 +14,16 @@ import {
 } from 'firebase/auth';
 import { auth, googleProvider } from '../config/firebase';
 import {
-  getUserProfile,
   getCachedUserProfile,
   saveUserProfile,
+  saveUserPreferences,
   saveUserAddress,
   deleteUserAddress,
   setDefaultUserAddress,
+  subscribeToUserProfile,
   checkIsAdmin,
 } from '../services/authService';
-import { UserProfile, Address } from '../types';
+import { UserProfile, Address, UserPreferences } from '../types';
 import { SignOutConfirmModal } from '../components/common/SignOutConfirmModal';
 
 const friendlyAuthError = (err: any): string => {
@@ -79,6 +80,7 @@ interface AuthContextType {
   removeAddress: (addressIdOrIndex: string | number) => Promise<Address[]>;
   setDefaultAddress: (addressId: string) => Promise<Address[]>;
   updateProfileDetails: (name: string, phone?: string) => Promise<void>;
+  updatePreferences: (preferences: UserPreferences) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -93,34 +95,75 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
+  const profileRef = useRef<UserProfile | null>(null);
+  const profileUnsubRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+
   const buildInstantProfile = (fbUser: FirebaseUser): UserProfile => {
     const cached = getCachedUserProfile(fbUser.uid);
-    if (cached) return cached;
+    if (cached && cached.uid === fbUser.uid) {
+      return {
+        ...cached,
+        email: (fbUser.email || cached.email || '').trim().toLowerCase(),
+        displayName: cached.displayName || fbUser.displayName || fbUser.email?.split('@')[0] || 'DeCorea Member',
+        addresses: Array.isArray(cached.addresses) ? cached.addresses : [],
+      };
+    }
     return {
       uid: fbUser.uid,
-      email: fbUser.email || '',
+      email: (fbUser.email || '').trim().toLowerCase(),
       displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'DeCorea Member',
       phone: fbUser.phoneNumber || '',
       role: 'customer',
       addresses: [],
       createdAt: Date.now(),
+      updatedAt: Date.now(),
     };
   };
 
-  /** Syncs profile & admin flag from Firestore in the background — NEVER blocks login or page load. */
-  const syncUserProfileInBackground = async (fbUser: FirebaseUser) => {
-    try {
-      let existing = await getUserProfile(fbUser.uid);
-      if (!existing) {
-        existing = buildInstantProfile(fbUser);
-        saveUserProfile(existing).catch(() => undefined);
-      }
-      setProfile(existing);
-      const adminFlag = await checkIsAdmin(fbUser.uid);
-      setIsAdmin(adminFlag);
-    } catch {
-      /* keep instant profile */
+  const stopProfileListener = () => {
+    if (profileUnsubRef.current) {
+      profileUnsubRef.current();
+      profileUnsubRef.current = null;
     }
+  };
+
+  /** Subscribes live to users/{uid} so profile, addresses & preferences stay identical across all devices. */
+  const startProfileSync = (fbUser: FirebaseUser) => {
+    stopProfileListener();
+    const seeded = buildInstantProfile(fbUser);
+    let seededOnce = false;
+
+    profileUnsubRef.current = subscribeToUserProfile(
+      fbUser.uid,
+      ({ profile: remote, exists, fromCache }) => {
+        if (exists && remote) {
+          // Firestore is the single source of truth across desktop, tablet & phone
+          const normalized: UserProfile = {
+            ...remote,
+            uid: fbUser.uid,
+            email: (remote.email || fbUser.email || '').trim().toLowerCase(),
+            displayName: remote.displayName || fbUser.displayName || fbUser.email?.split('@')[0] || 'DeCorea Member',
+            addresses: Array.isArray(remote.addresses) ? remote.addresses : [],
+          };
+          setProfile(normalized);
+          window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
+        } else if (!fromCache && !seededOnce) {
+          // Brand new user or first cloud sync — create users/{uid} doc once
+          seededOnce = true;
+          saveUserProfile(seeded, true).catch((err) => {
+            console.warn('Initial cloud profile creation failed:', err);
+          });
+        }
+      }
+    );
+
+    checkIsAdmin(fbUser.uid)
+      .then((adminFlag) => setIsAdmin(adminFlag))
+      .catch(() => setIsAdmin(false));
   };
 
   useEffect(() => {
@@ -131,7 +174,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(result.user);
           setProfile(buildInstantProfile(result.user));
           setIsAuthModalOpen(false);
-          syncUserProfileInBackground(result.user);
+          startProfileSync(result.user);
         }
       })
       .catch((err) => {
@@ -143,14 +186,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (fbUser) {
         setProfile(buildInstantProfile(fbUser));
         setLoading(false);
-        syncUserProfileInBackground(fbUser);
+        startProfileSync(fbUser);
       } else {
+        stopProfileListener();
         setProfile(null);
         setIsAdmin(false);
         setLoading(false);
       }
     });
-    return () => unsub();
+    return () => {
+      stopProfileListener();
+      unsub();
+    };
   }, []);
 
   const openAuthModal = (tab: 'login' | 'register' | 'forgot' | 'admin' = 'login') => {
@@ -166,7 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(cred.user);
       setProfile(buildInstantProfile(cred.user));
       closeAuthModal();
-      syncUserProfileInBackground(cred.user);
+      startProfileSync(cred.user);
     } catch (err) {
       throw new Error(friendlyAuthError(err));
     }
@@ -177,22 +224,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       const newProfile: UserProfile = {
         uid: cred.user.uid,
-        email: cred.user.email || email.trim(),
+        email: (cred.user.email || email.trim()).toLowerCase(),
         displayName: name.trim(),
         phone: phone?.trim() || '',
         role: 'customer',
         addresses: [],
         createdAt: Date.now(),
+        updatedAt: Date.now(),
       };
-      // Set UI & close immediately — persist profile/displayName/verification in background
+      // Set UI & close immediately — persist profile/displayName/verification right away
       setUser(cred.user);
       setProfile(newProfile);
       closeAuthModal();
       if (name.trim()) {
         updateProfile(cred.user, { displayName: name.trim() }).catch(() => undefined);
       }
-      saveUserProfile(newProfile).catch(() => undefined);
+      saveUserProfile(newProfile, true).catch(() => undefined);
       sendEmailVerification(cred.user).catch(() => undefined);
+      startProfileSync(cred.user);
     } catch (err) {
       throw new Error(friendlyAuthError(err));
     }
@@ -204,7 +253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(cred.user);
       setProfile(buildInstantProfile(cred.user));
       closeAuthModal();
-      syncUserProfileInBackground(cred.user);
+      startProfileSync(cred.user);
     } catch (err: any) {
       const code = err?.code || '';
       if (
@@ -219,6 +268,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    stopProfileListener();
     await fbSignOut(auth);
     setUser(null);
     setProfile(null);
@@ -256,28 +306,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveAddress = async (address: Address): Promise<Address[]> => {
     if (!user) return [address];
-    const updated = await saveUserAddress(user.uid, address);
-    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    const current = profileRef.current || buildInstantProfile(user);
+    const updated = await saveUserAddress(user.uid, address, current);
+    setProfile((prev) => (prev ? { ...prev, addresses: updated, updatedAt: Date.now() } : { ...current, addresses: updated }));
     window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
 
   const removeAddress = async (addressIdOrIndex: string | number): Promise<Address[]> => {
-    if (!user || !profile) return [];
+    if (!user) return [];
+    const current = profileRef.current || buildInstantProfile(user);
     const targetId =
       typeof addressIdOrIndex === 'number'
-        ? profile.addresses?.[addressIdOrIndex]?.id || ''
+        ? current.addresses?.[addressIdOrIndex]?.id || ''
         : addressIdOrIndex;
-    const updated = targetId ? await deleteUserAddress(user.uid, targetId) : profile.addresses || [];
-    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    const updated = targetId
+      ? await deleteUserAddress(user.uid, targetId, current)
+      : current.addresses || [];
+    setProfile((prev) => (prev ? { ...prev, addresses: updated, updatedAt: Date.now() } : prev));
     window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
 
   const setDefaultAddress = async (addressId: string): Promise<Address[]> => {
     if (!user) return [];
-    const updated = await setDefaultUserAddress(user.uid, addressId);
-    setProfile((prev) => (prev ? { ...prev, addresses: updated } : prev));
+    const current = profileRef.current || buildInstantProfile(user);
+    const updated = await setDefaultUserAddress(user.uid, addressId, current);
+    setProfile((prev) => (prev ? { ...prev, addresses: updated, updatedAt: Date.now() } : prev));
     window.dispatchEvent(new CustomEvent('b4p_user_addresses_changed'));
     return updated;
   };
@@ -287,22 +342,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (name.trim()) {
       await updateProfile(user, { displayName: name.trim() });
     }
-    const base: UserProfile = profile || {
-      uid: user.uid,
-      email: user.email || '',
-      displayName: name.trim(),
-      phone: phone?.trim() || '',
-      role: 'customer',
-      addresses: [],
-      createdAt: Date.now(),
-    };
+    const base: UserProfile = profileRef.current || buildInstantProfile(user);
     const updated: UserProfile = {
       ...base,
       displayName: name.trim(),
       phone: phone !== undefined ? phone.trim() : base.phone,
+      updatedAt: Date.now(),
     };
-    await saveUserProfile(updated);
     setProfile(updated);
+    await saveUserProfile(updated);
+  };
+
+  const updatePreferences = async (preferences: UserPreferences) => {
+    if (!user) return;
+    const base: UserProfile = profileRef.current || buildInstantProfile(user);
+    const mergedPrefs: UserPreferences = { ...(base.preferences || {}), ...preferences };
+    setProfile({ ...base, preferences: mergedPrefs, updatedAt: Date.now() });
+    await saveUserPreferences(user.uid, mergedPrefs);
   };
 
   return (
@@ -330,6 +386,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         removeAddress,
         setDefaultAddress,
         updateProfileDetails,
+        updatePreferences,
       }}
     >
       {children}
