@@ -99,7 +99,7 @@ const defaultCare = {
   water: 'Dust softly with a clean, dry microfiber cloth. Avoid harsh chemical cleaners.',
   temperature: 'Suitable for climate-controlled indoor spaces.',
   fertilizer: 'Avoid abrasive pads or acidic solutions.',
-  tips: 'Indicative demo listing — final specifications and finish details will be confirmed upon supplier onboarding.',
+  tips: 'Wipe gently with a soft dry cloth and store away from direct moisture to preserve the finish.',
 };
 
 const defaultInternal = {
@@ -156,7 +156,7 @@ const p = (
   leadTime: opts.leadTime,
   installationInfo: opts.installationInfo,
   shippingInfo: opts.shippingInfo || 'Insured white-glove / protective packaging. Final dispatch timeline confirmed prior to order fulfilment.',
-  warrantyInfo: opts.warrantyInfo || 'Coverage terms to be finalized per supplier warranty agreement.',
+  warrantyInfo: opts.warrantyInfo || 'Protected by DeCorea transit replacement guarantee. See our Returns & Refunds Policy for details.',
   isDemo: opts.isDemo ?? true,
   internal: { ...defaultInternal, ...(opts.internal || {}) },
   lightRequirement: 'Bright Indirect Light',
@@ -191,7 +191,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Accent Lamp',
     {
       compareAtPrice: 899, stock: 22, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹298 (+80% retail pricing)' }, { label: 'Material', value: 'Gold-Foil Acrylic & Brass Base' }],
+      specs: [{ label: 'Material', value: 'Gold-Foil Acrylic & Brass Base' }],
     }
   ),
   p(
@@ -204,7 +204,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Cordless Lamp',
     {
       compareAtPrice: 699, stock: 26, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹229 (+80% retail pricing)' }, { label: 'Power', value: 'USB Rechargeable Base' }],
+      specs: [{ label: 'Power', value: 'USB Rechargeable Base' }],
     }
   ),
   p(
@@ -217,7 +217,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Touch Lamp',
     {
       compareAtPrice: 799, stock: 30, bestseller: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹264 (+80% retail pricing)' }, { label: 'Modes', value: '16-Colour Touch Dimming' }],
+      specs: [{ label: 'Modes', value: '16-Colour Touch Dimming' }],
     }
   ),
   p(
@@ -230,7 +230,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Freestanding Sign',
     {
       compareAtPrice: 499, stock: 28, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹158 (+80% retail pricing)' }, { label: 'Finish', value: 'Soft Blush Matte' }],
+      specs: [{ label: 'Finish', value: 'Soft Blush Matte' }],
     }
   ),
   p(
@@ -243,7 +243,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Table Showpiece',
     {
       compareAtPrice: 599, stock: 18, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹187 (+80% retail pricing)' }, { label: 'Material', value: 'Hand-Painted Metal' }],
+      specs: [{ label: 'Material', value: 'Hand-Painted Metal' }],
     }
   ),
   p(
@@ -256,7 +256,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Mosaic Lamp',
     {
       compareAtPrice: 1099, stock: 16, featured: true, bestseller: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹359 (+80% retail pricing)' }, { label: 'Material', value: 'Mosaic Glass, Iron & Wood' }],
+      specs: [{ label: 'Material', value: 'Mosaic Glass, Iron & Wood' }],
     }
   ),
   p(
@@ -269,7 +269,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     '9 Inch H',
     {
       compareAtPrice: 1899, stock: 15, featured: true, newArrival: true, indoorOutdoor: 'Both', isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹640 (+80% retail pricing)' }, { label: 'Height', value: '9 Inches' }],
+      specs: [{ label: 'Height', value: '9 Inches' }],
     }
   ),
   p(
@@ -282,7 +282,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 2',
     {
       compareAtPrice: 2999, stock: 14, featured: true, bestseller: true, indoorOutdoor: 'Both', isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Count', value: 'Set of 2 Graduated Lanterns' }],
+      specs: [{ label: 'Count', value: 'Set of 2 Graduated Lanterns' }],
     }
   ),
   p(
@@ -295,7 +295,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Hanging Lantern',
     {
       compareAtPrice: 2299, stock: 12, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹772 (+80% retail pricing)' }, { label: 'Finish', value: 'Antique Bronze Metal' }],
+      specs: [{ label: 'Finish', value: 'Antique Bronze Metal' }],
     }
   ),
   p(
@@ -308,7 +308,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 2',
     {
       compareAtPrice: 4299, stock: 12, featured: true, bestseller: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹1,499 (+80% retail pricing)' }, { label: 'Count', value: 'Pair (2 Holders)' }],
+      specs: [{ label: 'Count', value: 'Pair (2 Holders)' }],
     }
   ),
   p(
@@ -321,7 +321,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Large Rectangular',
     {
       compareAtPrice: 2799, stock: 14, featured: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹947 (+80% retail pricing)' }, { label: 'Design', value: 'Royal Heritage Motif' }],
+      specs: [{ label: 'Design', value: 'Royal Heritage Motif' }],
     }
   ),
   p(
@@ -334,7 +334,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Universal Armrest Fit',
     {
       compareAtPrice: 899, stock: 24, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹299 (+80% retail pricing)' }, { label: 'Material', value: 'Natural Slatted Bamboo Wood' }],
+      specs: [{ label: 'Material', value: 'Natural Slatted Bamboo Wood' }],
     }
   ),
   p(
@@ -347,7 +347,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 3 Trays',
     {
       compareAtPrice: 1699, stock: 18, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹572 (+80% retail pricing)' }, { label: 'Count', value: '3 Graduated Sizes' }],
+      specs: [{ label: 'Count', value: '3 Graduated Sizes' }],
     }
   ),
   p(
@@ -360,7 +360,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Boat Platter',
     {
       compareAtPrice: 1799, stock: 16, featured: true, bestseller: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹599 (+80% retail pricing)' }, { label: 'Finish', value: 'Antique Gold Filigree' }],
+      specs: [{ label: 'Finish', value: 'Antique Gold Filigree' }],
     }
   ),
   p(
@@ -373,7 +373,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 2',
     {
       compareAtPrice: 899, stock: 26, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹299 (+80% retail pricing)' }, { label: 'Count', value: 'Pair (2 Taper Holders)' }],
+      specs: [{ label: 'Count', value: 'Pair (2 Taper Holders)' }],
     }
   ),
   p(
@@ -386,7 +386,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Multi-Tier Stand',
     {
       compareAtPrice: 499, stock: 24, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹158 (+80% retail pricing)' }, { label: 'Style', value: 'Ascending Spiral Tealight Stand' }],
+      specs: [{ label: 'Style', value: 'Ascending Spiral Tealight Stand' }],
     }
   ),
   p(
@@ -399,7 +399,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 3',
     {
       compareAtPrice: 499, stock: 28, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹151 (+80% retail pricing)' }, { label: 'Count', value: '3 Graduated Heights' }],
+      specs: [{ label: 'Count', value: '3 Graduated Heights' }],
     }
   ),
   p(
@@ -412,7 +412,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Set of 3',
     {
       compareAtPrice: 799, stock: 24, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹257 (+80% retail pricing)' }, { label: 'Type', value: 'Flameless Warm LED Trio' }],
+      specs: [{ label: 'Type', value: 'Flameless Warm LED Trio' }],
     }
   ),
   p(
@@ -1078,7 +1078,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 4299, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Beige'],
-      specs: [{ label: 'PDF Base', value: '₹1,399 (+80% retail pricing)' }, { label: 'Length', value: '6 Feet' }, { label: 'Feature', value: '100% True Blackout' }],
+      specs: [{ label: 'Length', value: '6 Feet' }, { label: 'Feature', value: '100% True Blackout' }],
     }
   ),
   p(
@@ -1092,7 +1092,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 499, stock: 30, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Grey'],
-      specs: [{ label: 'PDF Base', value: '₹155 (+80% retail pricing)' }, { label: 'Pack', value: '1 Piece' }, { label: 'Finish', value: 'Transparent Embroidered Tissue Net' }],
+      specs: [{ label: 'Pack', value: '1 Piece' }, { label: 'Finish', value: 'Transparent Embroidered Tissue Net' }],
     }
   ),
   p(
@@ -1106,7 +1106,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1999, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Off-White'],
-      specs: [{ label: 'PDF Base', value: '₹641 (+80% retail pricing)' }, { label: 'Texture', value: 'Linen-Look Sheer Weave' }, { label: 'Header', value: 'Metallic Eyelets' }],
+      specs: [{ label: 'Texture', value: 'Linen-Look Sheer Weave' }, { label: 'Header', value: 'Metallic Eyelets' }],
     }
   ),
   p(
@@ -1120,7 +1120,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 3399, stock: 20, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Cream'],
-      specs: [{ label: 'PDF Base', value: '₹1,099 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 2' }, { label: 'Feature', value: 'Foldable Slatted Design' }],
+      specs: [{ label: 'Set Size', value: 'Set of 2' }, { label: 'Feature', value: 'Foldable Slatted Design' }],
     }
   ),
   p(
@@ -1134,7 +1134,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 799, stock: 28, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Multi-Colour'],
-      specs: [{ label: 'PDF Base', value: '₹249 (+80% retail pricing)' }, { label: 'Motif', value: 'Geometric Patchwork Print' }, { label: 'Use', value: 'Dining & Bedside Console' }],
+      specs: [{ label: 'Motif', value: 'Geometric Patchwork Print' }, { label: 'Use', value: 'Dining & Bedside Console' }],
     }
   ),
   p(
@@ -1148,7 +1148,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 799, stock: 28, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Cobalt Blue'],
-      specs: [{ label: 'PDF Base', value: '₹249 (+80% retail pricing)' }, { label: 'Detail', value: 'Hand-Tied Cobalt Tassels' }, { label: 'Motif', value: 'Blue Geometric Mosaic' }],
+      specs: [{ label: 'Detail', value: 'Hand-Tied Cobalt Tassels' }, { label: 'Motif', value: 'Blue Geometric Mosaic' }],
     }
   ),
   p(
@@ -1162,7 +1162,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1399, stock: 25, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Espresso Brown'],
-      specs: [{ label: 'PDF Base', value: '₹449 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 4' }, { label: 'Material', value: 'Wipe-Clean Woven PVC' }],
+      specs: [{ label: 'Set Size', value: 'Set of 4' }, { label: 'Material', value: 'Wipe-Clean Woven PVC' }],
     }
   ),
   p(
@@ -1176,7 +1176,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1399, stock: 25, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Ombré Blue'],
-      specs: [{ label: 'PDF Base', value: '₹449 (+80% retail pricing)' }, { label: 'Set Size', value: 'Set of 4' }, { label: 'Feature', value: 'Heat-Resistant & Wipe-Clean' }],
+      specs: [{ label: 'Set Size', value: 'Set of 4' }, { label: 'Feature', value: 'Heat-Resistant & Wipe-Clean' }],
     }
   ),
   p(
@@ -1190,7 +1190,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 699, stock: 22, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Sand & Terracotta'],
-      specs: [{ label: 'PDF Base', value: '₹231 (+80% retail pricing)' }, { label: 'Material', value: '100% Pure Cotton' }, { label: 'Craft', value: 'Hand-Woven with Knotted Fringes' }],
+      specs: [{ label: 'Material', value: '100% Pure Cotton' }, { label: 'Craft', value: 'Hand-Woven with Knotted Fringes' }],
     }
   ),
   p(
@@ -1204,7 +1204,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 399, stock: 30, featured: false, newArrival: true, isDemo: false,
       colorOptions: ['Navy Blue'],
-      specs: [{ label: 'PDF Base', value: '₹128 (+80% retail pricing)' }, { label: 'Pattern', value: 'Traditional Medallion Border' }, { label: 'Trim', value: 'Ivory End Fringes' }],
+      specs: [{ label: 'Pattern', value: 'Traditional Medallion Border' }, { label: 'Trim', value: 'Ivory End Fringes' }],
     }
   ),
   p(
@@ -1218,7 +1218,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 599, stock: 24, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Forest Green & Black'],
-      specs: [{ label: 'PDF Base', value: '₹184 (+80% retail pricing)' }, { label: 'Pattern', value: 'Ornate Floral Medallion' }, { label: 'Finish', value: 'Fringed Edges' }],
+      specs: [{ label: 'Pattern', value: 'Ornate Floral Medallion' }, { label: 'Finish', value: 'Fringed Edges' }],
     }
   ),
   p(
@@ -1232,7 +1232,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 2199, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Natural Jute & Multi'],
-      specs: [{ label: 'PDF Base', value: '₹697 (+80% retail pricing)' }, { label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Jute & Recycled Cotton Chindi' }],
+      specs: [{ label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Jute & Recycled Cotton Chindi' }],
     }
   ),
   p(
@@ -1246,7 +1246,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 2999, stock: 14, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Beige & Black'],
-      specs: [{ label: 'PDF Base', value: '₹995 (+80% retail pricing)' }, { label: 'Shape', value: 'Rectangular' }, { label: 'Material', value: 'Natural Braided Cotton' }],
+      specs: [{ label: 'Shape', value: 'Rectangular' }, { label: 'Material', value: 'Natural Braided Cotton' }],
     }
   ),
   p(
@@ -1260,7 +1260,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1799, stock: 18, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Natural Jute'],
-      specs: [{ label: 'PDF Base', value: '₹588 (+80% retail pricing)' }, { label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Braided Jute' }],
+      specs: [{ label: 'Shape', value: 'Round' }, { label: 'Material', value: 'Natural Braided Jute' }],
     }
   ),
   p(
@@ -1274,7 +1274,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 999, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Ochre & Maroon'],
-      specs: [{ label: 'PDF Base', value: '₹311 (+80% retail pricing)' }, { label: 'Pack', value: 'Set of 5 Covers' }, { label: 'Material', value: 'Handcrafted Jute Blend' }],
+      specs: [{ label: 'Pack', value: 'Set of 5 Covers' }, { label: 'Material', value: 'Handcrafted Jute Blend' }],
     }
   ),
   p(
@@ -1288,7 +1288,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1299, stock: 20, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Slate Grey'],
-      specs: [{ label: 'PDF Base', value: '₹399 (+80% retail pricing)' }, { label: 'Fabric', value: 'Ribbed Corduroy & Ivory Lace' }, { label: 'Care', value: 'Gentle hand wash recommended' }],
+      specs: [{ label: 'Fabric', value: 'Ribbed Corduroy & Ivory Lace' }, { label: 'Care', value: 'Gentle hand wash recommended' }],
     }
   ),
   p(
@@ -1302,7 +1302,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1199, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
       colorOptions: ['Off-White & Black'],
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (Price on Catalog in PDF — editable in /decoreapanel)' }, { label: 'Detail', value: 'Tufted Diamonds & 4 Corner Tassels' }, { label: 'Style', value: 'Woven Lumbar Cover' }],
+      specs: [{ label: 'Detail', value: 'Tufted Diamonds & 4 Corner Tassels' }, { label: 'Style', value: 'Woven Lumbar Cover' }],
     }
   ),
   p(
@@ -1316,7 +1316,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     {
       compareAtPrice: 1099, stock: 22, featured: true, newArrival: true, isDemo: false,
       colorOptions: ['Natural Beige'],
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (Price on Catalog in PDF — editable in /decoreapanel)' }, { label: 'Motif', value: 'Embroidered Palm Tree' }, { label: 'Fabric', value: 'Woven Slub Fabric' }],
+      specs: [{ label: 'Motif', value: 'Embroidered Palm Tree' }, { label: 'Fabric', value: 'Woven Slub Fabric' }],
     }
   ),
 
@@ -1331,7 +1331,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 2)',
     {
       compareAtPrice: 2999, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '13 × 19 in (Set of 2)' }],
+      specs: [{ label: 'Size', value: '13 × 19 in (Set of 2)' }],
     }
   ),
   p(
@@ -1344,7 +1344,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 2)',
     {
       compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 2 Framed Prints' }],
+      specs: [{ label: 'Pack', value: 'Set of 2 Framed Prints' }],
     }
   ),
   p(
@@ -1357,7 +1357,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Gallery Set of 7',
     {
       compareAtPrice: 2999, stock: 15, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹998 (+80% retail pricing)' }, { label: 'Size', value: '9 × 13 in (Set of 7)' }],
+      specs: [{ label: 'Size', value: '9 × 13 in (Set of 7)' }],
     }
   ),
   p(
@@ -1370,7 +1370,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Gallery Set of 6',
     {
       compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 6 Framed Prints' }],
+      specs: [{ label: 'Pack', value: 'Set of 6 Framed Prints' }],
     }
   ),
   p(
@@ -1383,7 +1383,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Figurine',
     {
       compareAtPrice: 2999, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Finish', value: 'Antique Bronze' }],
+      specs: [{ label: 'Finish', value: 'Antique Bronze' }],
     }
   ),
   p(
@@ -1396,7 +1396,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Ceramic Sculpture',
     {
       compareAtPrice: 1999, stock: 20, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Finish', value: 'Gloss Black & Dove Grey Ceramic' }],
+      specs: [{ label: 'Finish', value: 'Gloss Black & Dove Grey Ceramic' }],
     }
   ),
   p(
@@ -1409,7 +1409,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Framed Print',
     {
       compareAtPrice: 1699, stock: 22, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Style', value: 'Indian Folk Peacock' }],
+      specs: [{ label: 'Style', value: 'Indian Folk Peacock' }],
     }
   ),
   p(
@@ -1422,7 +1422,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     '3D Wall Art (Set of 3)',
     {
       compareAtPrice: 3799, stock: 12, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 3 Framed Reliefs' }],
+      specs: [{ label: 'Pack', value: 'Set of 3 Framed Reliefs' }],
     }
   ),
   p(
@@ -1435,7 +1435,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Gallery Set of 6',
     {
       compareAtPrice: 3499, stock: 14, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Frame', value: 'Matte Black (Set of 6)' }],
+      specs: [{ label: 'Frame', value: 'Matte Black (Set of 6)' }],
     }
   ),
   p(
@@ -1448,7 +1448,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Gallery Set of 6',
     {
       compareAtPrice: 2999, stock: 15, featured: false, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 6 Framed Prints' }],
+      specs: [{ label: 'Pack', value: 'Set of 6 Framed Prints' }],
     }
   ),
   p(
@@ -1461,7 +1461,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Figurine',
     {
       compareAtPrice: 2499, stock: 14, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Base', value: 'Marble-Finish Rectangular Plinth' }],
+      specs: [{ label: 'Base', value: 'Marble-Finish Rectangular Plinth' }],
     }
   ),
   p(
@@ -1474,7 +1474,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Table Sculpture (200 mm)',
     {
       compareAtPrice: 1599, stock: 24, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹499 (+80% retail pricing)' }, { label: 'Height', value: '200 mm' }],
+      specs: [{ label: 'Height', value: '200 mm' }],
     }
   ),
   p(
@@ -1487,7 +1487,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 4)',
     {
       compareAtPrice: 1799, stock: 18, featured: false, newArrival: true, isDemo: false,
-      specs: [{ label: 'Pricing Note', value: 'Indicative estimate (editable in /decoreapanel)' }, { label: 'Pack', value: 'Set of 4 Framed Prints' }],
+      specs: [{ label: 'Pack', value: 'Set of 4 Framed Prints' }],
     }
   ),
   p(
@@ -1500,7 +1500,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 4)',
     {
       compareAtPrice: 1699, stock: 20, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹549 (+80% retail pricing)' }, { label: 'Pack', value: 'Set of 4 Framed Prints' }],
+      specs: [{ label: 'Pack', value: 'Set of 4 Framed Prints' }],
     }
   ),
   p(
@@ -1513,7 +1513,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 4)',
     {
       compareAtPrice: 2999, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 4)' }],
+      specs: [{ label: 'Size', value: '10 × 13 in (Set of 4)' }],
     }
   ),
   p(
@@ -1526,7 +1526,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 4)',
     {
       compareAtPrice: 2999, stock: 16, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 4)' }],
+      specs: [{ label: 'Size', value: '10 × 13 in (Set of 4)' }],
     }
   ),
   p(
@@ -1539,7 +1539,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 2)',
     {
       compareAtPrice: 2499, stock: 18, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹799 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 2)' }],
+      specs: [{ label: 'Size', value: '10 × 13 in (Set of 2)' }],
     }
   ),
   p(
@@ -1552,7 +1552,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Gallery Canvas (20×30 in)',
     {
       compareAtPrice: 5999, stock: 10, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹1,995 (+80% retail pricing)' }, { label: 'Size', value: '20 × 30 in' }],
+      specs: [{ label: 'Size', value: '20 × 30 in' }],
     }
   ),
   p(
@@ -1565,7 +1565,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Canvas Art (12×18 in)',
     {
       compareAtPrice: 2999, stock: 14, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '12 × 18 in' }],
+      specs: [{ label: 'Size', value: '12 × 18 in' }],
     }
   ),
   p(
@@ -1578,7 +1578,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Square Canvas (50×50 cm)',
     {
       compareAtPrice: 2699, stock: 16, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹849 (+80% retail pricing)' }, { label: 'Size', value: '50 × 50 cm' }],
+      specs: [{ label: 'Size', value: '50 × 50 cm' }],
     }
   ),
   p(
@@ -1591,7 +1591,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 3)',
     {
       compareAtPrice: 2399, stock: 18, featured: false, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹749 (+80% retail pricing)' }, { label: 'Size', value: '10 × 13 in (Set of 3)' }],
+      specs: [{ label: 'Size', value: '10 × 13 in (Set of 3)' }],
     }
   ),
   p(
@@ -1604,7 +1604,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Art (Set of 3)',
     {
       compareAtPrice: 2999, stock: 20, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹999 (+80% retail pricing)' }, { label: 'Size', value: '13 × 19 in (Set of 3)' }],
+      specs: [{ label: 'Size', value: '13 × 19 in (Set of 3)' }],
     }
   ),
   p(
@@ -1617,7 +1617,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Woven Wall Hanging',
     {
       compareAtPrice: 1699, stock: 22, featured: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹549 (+80% retail pricing)' }, { label: 'Material', value: 'Natural Banana Fiber' }],
+      specs: [{ label: 'Material', value: 'Natural Banana Fiber' }],
     }
   ),
   p(
@@ -1630,7 +1630,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Wall Hook Decor',
     {
       compareAtPrice: 149, stock: 40, featured: false, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹41 (+80% retail pricing)' }, { label: 'Mount', value: 'Self-Adhesive Decorative Hook' }],
+      specs: [{ label: 'Mount', value: 'Self-Adhesive Decorative Hook' }],
     }
   ),
   p(
@@ -1643,7 +1643,7 @@ export const DECOREA_CATALOGUE: Product[] = [
     'Metal Wall Art (45×45 cm)',
     {
       compareAtPrice: 3999, stock: 12, featured: true, bestseller: true, newArrival: true, isDemo: false,
-      specs: [{ label: 'PDF Base', value: '₹1,311 (+80% retail pricing)' }, { label: 'Size', value: '45 × 45 cm' }],
+      specs: [{ label: 'Size', value: '45 × 45 cm' }],
     }
   ),
 

@@ -51,7 +51,7 @@ export const ShiprocketSummary: React.FC<{ orders: Order[]; onChanged?: () => vo
     <div className="bg-white border border-[#E5E2D9] rounded-xl p-4 space-y-3 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-serif font-bold text-base text-[#1A1A1A]">Shipping (Shiprocket)</h3>
-        <a href={SHIPROCKET_HOME} target="_blank" rel="noreferrer" className="text-[#2D4A27] font-semibold underline underline-offset-2">
+        <a href={SHIPROCKET_HOME} target="_blank" rel="noopener noreferrer" className="text-[#2D4A27] font-semibold underline underline-offset-2">
           Open Shiprocket (wallet recharge, KYC, weight disputes) ↗
         </a>
       </div>
@@ -153,7 +153,7 @@ export const ShiprocketOrderPanel: React.FC<{ order: Order; onChanged?: () => vo
         <a
           href={`https://app.shiprocket.in/seller/orders/details/${order.shiprocketOrderId}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="text-[#2D4A27] underline underline-offset-2"
         >
           Open in Shiprocket ↗

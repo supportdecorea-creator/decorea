@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               </h4>
               <div className="flex items-center gap-4 text-[#FAF0E2]/85">
                 {[
-                  ['https://facebook.com/decoreaa', 'fa-brands fa-facebook-f', 'Facebook'],
+                  ['https://www.facebook.com/share/1CmataMwdx/', 'fa-brands fa-facebook-f', 'Facebook'],
                   ['https://instagram.com/indian.decorea', 'fa-brands fa-instagram', 'Instagram'],
                   ['https://pinterest.com/decoreaa', 'fa-brands fa-pinterest-p', 'Pinterest'],
                   ['https://youtube.com/@decoreaa', 'fa-brands fa-youtube', 'YouTube'],
@@ -50,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                     key={label}
                     href={href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label={label}
                     className="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center hover:border-[#C49652] hover:bg-[#9C6823] hover:text-white transition-all duration-300"
                   >
@@ -143,7 +143,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
                 </a>
               </li>
               <li>
-                <a href="https://wa.me/918700458551" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
+                <a href="https://wa.me/918700458551" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#E5CAA0] transition-colors">
                   <i className="fa-brands fa-whatsapp text-[#C49652]" aria-hidden="true" />
                   <span>+91 87004 58551</span>
                 </a>

@@ -5,7 +5,7 @@ import {
   INITIAL_HOMEPAGE_CMS,
 } from '../data/initialSettings';
 
-const SETTINGS_KEY = 'decorea_store_settings_v1';
+const SETTINGS_KEY = 'decorea_store_settings_v2';
 const PAYMENT_KEY = 'decorea_payment_settings_v1';
 const CMS_KEY = 'decorea_homepage_cms_v1';
 

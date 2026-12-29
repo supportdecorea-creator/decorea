@@ -616,7 +616,7 @@ export const UserOrdersPage: React.FC<UserOrdersPageProps> = ({ navigate }) => {
                     <a
                       href={`https://wa.me/918700458551?text=${encodeURIComponent(`Hi DeCorea Concierge, I need help with my Order #${ord.orderNumber}`)}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-xs text-[#9C6823] font-bold hover:underline flex items-center gap-1"
                     >
                       <MessageCircle className="w-4 h-4 text-[#9C6823]" />

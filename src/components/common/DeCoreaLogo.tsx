@@ -5,11 +5,12 @@ interface DeCoreaLogoProps {
   className?: string;
   showText?: boolean;
   textColor?: string;
-  variant?: 'horizontal' | 'full-circle' | 'icon-only' | 'light';
+  variant?: 'horizontal' | 'full-circle' | 'icon-only' | 'light' | 'white';
   onClick?: () => void;
 }
 
 export const DECOREA_LOGO_SRC = '/decorea-logo.png';
+export const DECOREA_LOGO_WHITE_SRC = '/decorea-logo-white.png';
 
 /**
  * Official DeCorea Maison & Atelier horizontal crest logo.
@@ -24,6 +25,25 @@ export const DeCoreaLogo: React.FC<DeCoreaLogoProps> = ({
 }) => {
   const n = typeof size === 'number' ? size : parseInt(String(size), 10) || 64;
   const h = Math.max(n, 48);
+
+  if (variant === 'white') {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex items-center justify-center bg-white cursor-pointer select-none focus:outline-none ${className}`}
+        title="DeCorea — Maison & Atelier"
+      >
+        <img
+          src={DECOREA_LOGO_WHITE_SRC}
+          alt="DeCorea Maison & Atelier"
+          style={{ height: Math.max(n, 36), width: 'auto' }}
+          className="object-contain"
+          draggable={false}
+        />
+      </button>
+    );
+  }
 
   if (variant === 'light') {
     return (

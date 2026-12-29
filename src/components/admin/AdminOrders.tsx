@@ -719,7 +719,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ orders, onRefresh }) =
                   <a
                     href={`https://wa.me/${selectedOrder.customerPhone.replace(/[^0-9]/g, '')}`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="ml-2 text-[10px] text-[#2D4A27] font-bold underline flex items-center gap-0.5"
                   >
                     WhatsApp <ExternalLink className="w-2.5 h-2.5" />
@@ -757,7 +757,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ orders, onRefresh }) =
               <a
                 href={`/track-order?id=${encodeURIComponent(selectedOrder.orderNumber)}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-4 py-2 border border-[#2D4A27] text-[#2D4A27] hover:bg-[#2D4A27] hover:text-white font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
               >
                 Customer Tracking View <ExternalLink className="w-3 h-3" />
@@ -813,7 +813,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ orders, onRefresh }) =
                 </span>
               </div>
               <div className="flex justify-between text-[#5A5A5A]">
-                <span>GST (18% included):</span>
+                <span>GST (2% included):</span>
                 <span>₹{selectedOrder.tax.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-sm font-bold text-[#1A1A1A] pt-2 border-t border-[#E5E2D9]">

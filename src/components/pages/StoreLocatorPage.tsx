@@ -51,7 +51,7 @@ export const StoreLocatorPage: React.FC<{ navigate: (path: string) => void }> = 
           <a
             href="https://wa.me/918700458551"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="flex items-center gap-3 p-4 rounded-2xl bg-[#FAF0E2] border border-[#DFD1BC] hover:border-[#9C6823] transition-colors"
           >
             <MessageCircle className="w-4 h-4 text-[#9C6823] shrink-0" />

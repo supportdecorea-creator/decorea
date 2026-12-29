@@ -121,7 +121,7 @@ export const AdminServiceEnquiries: React.FC = () => {
                 <a
                   href={`https://wa.me/${digits(e.phone)}?text=${encodeURIComponent(`Hi ${e.fullName}, this is DeCorea regarding your enquiry for ${e.enquiryType.toLowerCase()}.`)}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366] text-white text-xs font-bold"
                 >
                   <MessageCircle className="w-3.5 h-3.5" /> WhatsApp

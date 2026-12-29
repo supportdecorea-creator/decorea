@@ -255,7 +255,7 @@ export const CancelOrderModal: React.FC<{
                   <a
                     href="/refund-policy"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="underline font-semibold text-[#9C6823]"
                   >
                     Cancellation &amp; Refund Policy
@@ -264,7 +264,7 @@ export const CancelOrderModal: React.FC<{
                   <a
                     href="/terms-and-conditions"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="underline font-semibold text-[#9C6823]"
                   >
                     Terms &amp; Conditions

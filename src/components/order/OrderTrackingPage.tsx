@@ -492,7 +492,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                     <a
                       href={courierTrack?.trackUrl || order.shiprocketTrackUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="font-semibold text-[#9C6823] hover:text-[#0D1B2A] underline underline-offset-2"
                     >
                       Open courier page
@@ -704,7 +704,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                   `Hi DeCorea Concierge, I have a query about my order #${order.orderNumber}`
                 )}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-5 py-3 rounded-full bg-[#0D1B2A] hover:bg-[#9C6823] text-[#FAF0E2] text-[11px] font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 shrink-0 transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5" />

@@ -70,12 +70,12 @@ export const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
   showGstBreakdown: false,
   pricesIncludeGst: true,
   defaultHsn: '',
-  defaultGstRate: 0,
+  defaultGstRate: 2,
   categoryTax: {},
-  shippingGstRate: 18,
+  shippingGstRate: 2,
 };
 
-const LOCAL_KEY = 'decorea_invoice_settings_v2';
+const LOCAL_KEY = 'decorea_invoice_settings_v3';
 let cache: InvoiceSettings | null = null;
 
 const merge = (x: Partial<InvoiceSettings> | null | undefined): InvoiceSettings => ({

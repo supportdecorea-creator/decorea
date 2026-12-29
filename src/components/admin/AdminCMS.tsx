@@ -175,7 +175,7 @@ export const AdminCMS: React.FC = () => {
           <a
             href="/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="px-3.5 py-2 bg-[#2D4A27] hover:bg-[#1F341C] text-white text-xs font-bold rounded flex items-center gap-1.5 transition-colors shadow-xs"
           >
             <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />

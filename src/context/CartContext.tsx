@@ -184,7 +184,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const shippingCharge = subtotal >= freeDeliveryThreshold || items.length === 0 ? 0 : standardDelivery;
 
   const taxableAmount = Math.max(0, subtotal - discount);
-  const taxRate = settings.taxRatePercentage || 0;
+  const taxRate = settings.taxRatePercentage ?? 2;
   // No GST on live plants: tax only the non-plant items, after their share of the discount.
   const nonPlantSubtotal = items.reduce(
     (acc, curr) => (isPlantCategory(curr.product.category) ? acc : acc + (curr.unitPrice ?? curr.product.price) * curr.quantity),

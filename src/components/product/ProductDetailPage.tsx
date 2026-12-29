@@ -384,33 +384,37 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         <span>Specifications</span>
                       </h3>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-5 gap-x-4 text-xs">
-                        {product.specs && product.specs.length > 0 ? (
-                          product.specs.map((sp, i) => (
-                            <div key={`${sp.label}-${i}`}>
-                              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">{sp.label}</span>
-                              <span className="block font-semibold text-[#0D1B2A] mt-1">{sp.value}</span>
-                            </div>
-                          ))
-                        ) : (
-                          <>
-                            <div>
-                              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Material</span>
-                              <span className="block font-semibold text-[#0D1B2A] mt-1">{product.material || 'Artisan Crafted'}</span>
-                            </div>
-                            <div>
-                              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Collection</span>
-                              <span className="block font-semibold text-[#0D1B2A] mt-1 capitalize">{product.subCategory || product.category.replace('-', ' ')}</span>
-                            </div>
-                            <div>
-                              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Selected Size</span>
-                              <span className="block font-semibold text-[#0D1B2A] mt-1">{activeVariant.size}</span>
-                            </div>
-                            <div>
-                              <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Reference SKU</span>
-                              <span className="block font-semibold text-[#0D1B2A] mt-1">{product.sku}</span>
-                            </div>
-                          </>
-                        )}
+                        {(() => {
+                          const publicSpecs = (product.specs || []).filter(
+                            (sp) =>
+                              !/pdf|pricing note|wholesale|supplier|decoreapanel|\+80%|indicative/i.test(
+                                `${sp.label} ${sp.value}`
+                              )
+                          );
+                          return publicSpecs.length > 0 ? (
+                            publicSpecs.map((sp, i) => (
+                              <div key={`${sp.label}-${i}`}>
+                                <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">{sp.label}</span>
+                                <span className="block font-semibold text-[#0D1B2A] mt-1">{sp.value}</span>
+                              </div>
+                            ))
+                          ) : (
+                            <>
+                              <div>
+                                <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Material</span>
+                                <span className="block font-semibold text-[#0D1B2A] mt-1">{product.material || 'Artisan Crafted'}</span>
+                              </div>
+                              <div>
+                                <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Collection</span>
+                                <span className="block font-semibold text-[#0D1B2A] mt-1 capitalize">{product.subCategory || product.category.replace('-', ' ')}</span>
+                              </div>
+                              <div>
+                                <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Selected Size</span>
+                                <span className="block font-semibold text-[#0D1B2A] mt-1">{activeVariant.size}</span>
+                              </div>
+                            </>
+                          );
+                        })()}
                         {product.dimensions && (
                           <div>
                             <span className="block text-[9.5px] uppercase tracking-[0.18em] text-[#8E8170]">Dimensions</span>
@@ -528,11 +532,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                 )}
               </div>
-              {product.isDemo && (
-                <p className="mt-3 text-[11px] leading-relaxed text-[#6C6052] bg-[#FAF0E2] border border-[#DFD1BC] rounded-xl px-3.5 py-2.5">
-                  <strong className="text-[#0D1B2A]">Indicative Preview Listing:</strong> Reference pricing, lead time, imagery, and final specifications are pending supplier confirmation.
-                </p>
-              )}
             </div>
 
             {/* Size Selector Pills */}

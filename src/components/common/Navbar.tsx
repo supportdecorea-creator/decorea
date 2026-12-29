@@ -888,7 +888,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                   <a
                     href="https://instagram.com/indian.decorea"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label="Instagram"
                     className="w-8 h-8 rounded-full bg-white border border-[#E6DAC7] text-[#0D1B2A] flex items-center justify-center active:scale-90 transition-transform"
                   >
@@ -897,7 +897,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath = '/', navigate }) =
                   <a
                     href="https://wa.me/918700458551"
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label="WhatsApp"
                     className="w-8 h-8 rounded-full bg-[#0D1B2A] text-[#FAF0E2] flex items-center justify-center active:scale-90 transition-transform"
                   >

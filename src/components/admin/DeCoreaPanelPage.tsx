@@ -21,6 +21,10 @@ import {
   ArrowRight,
   FileText,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Star,
 } from 'lucide-react';
 import { Product, Category, Order, ProductVariant, Coupon } from '../../types';
 import { getAllProducts, saveProduct, deleteProduct, resetCatalogueToDefaults } from '../../services/productService';
@@ -38,22 +42,43 @@ import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { DeCoreaLogo } from '../common/DeCoreaLogo';
 import { PlantImage } from '../../utils/imageFallback';
 import { printInvoice } from '../../utils/invoice';
+import { AdminAnalyticsView } from './AdminAnalyticsView';
 
-const PANEL_CREDS_KEY = 'decorea_panel_creds_v1';
-const PANEL_SESSION_KEY = 'decorea_panel_auth_v1';
+const PANEL_CREDS_KEY = 'decorea_panel_creds_v2';
+const LEGACY_PANEL_CREDS_KEY = 'decorea_panel_creds_v1';
+const PANEL_SESSION_KEY = 'decorea_panel_auth_v2';
 const COUPONS_KEY = 'decorea_coupons_v1';
+const SEC_SALT = 'dc-sec-v2::';
+const DEFAULT_ADMIN_ID_HASH = '09b06707ef77052a2747772e67fac4eaa9b56ced9db1a32413d80f1efc340194';
+const DEFAULT_ADMIN_PASS_HASH = '716de861bd7fccb8b2ea644deefbbf463a958aa7a4c65a08ce1117c37bbc08bf';
+const DELETE_KEY_HASH = '59c64c6bd3b720acab06bb15caeda7c2e15805444612942bdb9117cc30253ca8';
+const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
+const LOCKOUT_AFTER = 5;
+const LOCKOUT_MS = 60 * 1000;
 
-const getStoredCreds = (): { id: string; password: string } => {
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(SEC_SALT + value);
+  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+const getStoredCredHashes = (): { idHash: string; passHash: string } => {
   try {
+    // Purge legacy plain-text credentials if ever stored
+    if (localStorage.getItem(LEGACY_PANEL_CREDS_KEY)) {
+      localStorage.removeItem(LEGACY_PANEL_CREDS_KEY);
+    }
     const raw = localStorage.getItem(PANEL_CREDS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed?.id && parsed?.password) return parsed;
+      if (parsed?.idHash && parsed?.passHash) return parsed;
     }
   } catch {
     /* ignore */
   }
-  return { id: 'admin@decorea.in', password: 'DeCorea@2026' };
+  return { idHash: DEFAULT_ADMIN_ID_HASH, passHash: DEFAULT_ADMIN_PASS_HASH };
 };
 
 const readCoupons = (): Coupon[] => {
@@ -105,26 +130,43 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [toast, setToast] = useState<{ msg: string; type?: 'ok' | 'err' } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date>(new Date());
+  const [liveClock, setLiveClock] = useState<Date>(new Date());
 
-  // Universal 2-Step Verification modal for EVERY crucial admin action
+  // Universal 2-Step Verification modal (+ mandatory passkey for deletes / critical actions)
   const [verifyAction, setVerifyAction] = useState<{
     title: string;
     summary: string;
     confirmLabel: string;
     tone?: 'default' | 'danger';
+    requirePasskey?: boolean;
     onConfirm: () => Promise<void> | void;
   } | null>(null);
   const [verifyChecked, setVerifyChecked] = useState(false);
+  const [verifyPasskey, setVerifyPasskey] = useState('');
+  const [verifyErr, setVerifyErr] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
+
+  // Brute-force login protection
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState<number>(0);
+
+  // Password-gated Razorpay Key reveal inside Settings
+  const [rzpUnlocked, setRzpUnlocked] = useState(false);
+  const [rzpUnlockModal, setRzpUnlockModal] = useState(false);
+  const [rzpUnlockPass, setRzpUnlockPass] = useState('');
+  const [rzpUnlockErr, setRzpUnlockErr] = useState<string | null>(null);
 
   const requestTwoStep = (cfg: {
     title: string;
     summary: string;
     confirmLabel: string;
     tone?: 'default' | 'danger';
+    requirePasskey?: boolean;
     onConfirm: () => Promise<void> | void;
   }) => {
     setVerifyChecked(false);
+    setVerifyPasskey('');
+    setVerifyErr(null);
     setVerifyAction(cfg);
   };
 
@@ -154,6 +196,11 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [pDesc, setPDesc] = useState('');
   const [pImgUrl, setPImgUrl] = useState('');
   const [pImages, setPImages] = useState<string[]>([]);
+  const [dragImgIdx, setDragImgIdx] = useState<number | null>(null);
+  const [productCatFilter, setProductCatFilter] = useState<string>('all');
+  const [productStockFilter, setProductStockFilter] = useState<'all' | 'low' | 'out' | 'mto'>('all');
+  const [productSort, setProductSort] = useState<'default' | 'price-asc' | 'price-desc' | 'stock-asc' | 'name'>('default');
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [pVariants, setPVariants] = useState<ProductVariant[]>([{ size: 'Standard', price: 999 }]);
   const [pFeatured, setPFeatured] = useState(true);
   const [pNew, setPNew] = useState(true);
@@ -172,7 +219,9 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [sPurchaseStatus, setSPurchaseStatus] = useState<'Not Started' | 'Negotiating' | 'Ordered' | 'Stocked'>('Not Started');
   const [sExpectedDispatch, setSExpectedDispatch] = useState('');
 
-  // Category Form
+  // Category Form & Inspector
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [detailCategory, setDetailCategory] = useState<Category | null>(null);
   const [cName, setCName] = useState('');
   const [cSlug, setCSlug] = useState('');
   const [cSubs, setCSubs] = useState('');
@@ -188,18 +237,27 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [oBusy, setOBusy] = useState(false);
   const [cancelStep, setCancelStep] = useState<'idle' | 'reason' | 'confirm'>('idle');
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelPasskey, setCancelPasskey] = useState('');
+  const [cancelErr, setCancelErr] = useState<string | null>(null);
 
-  // Coupon Form
+  // Coupon Form & Inspector
+  const [editingCouponId, setEditingCouponId] = useState<string | null>(null);
+  const [detailCoupon, setDetailCoupon] = useState<Coupon | null>(null);
   const [cpCode, setCpCode] = useState('');
   const [cpVal, setCpVal] = useState('10');
   const [cpMin, setCpMin] = useState('2999');
+  const [cpMax, setCpMax] = useState('5000');
+  const [cpExpiry, setCpExpiry] = useState('2028-12-31');
+  const [cpDesc, setCpDesc] = useState('');
+  const [cpActive, setCpActive] = useState(true);
 
   // Settings
   const [announcementText, setAnnouncementText] = useState(homepageCMS.announcementText || settings.announcementBarText || '');
+  const [gstPct, setGstPct] = useState<string>(String(settings.taxRatePercentage ?? 2));
   const [rzpKey, setRzpKey] = useState(paymentSettings.razorpayKeyId || '');
   const [onlineOn, setOnlineOn] = useState(paymentSettings.onlinePaymentsEnabled !== false);
   const [codOn, setCodOn] = useState(paymentSettings.codEnabled !== false);
-  const [newAdminId, setNewAdminId] = useState(() => getStoredCreds().id);
+  const [newAdminId, setNewAdminId] = useState('');
   const [newAdminPass, setNewAdminPass] = useState('');
 
   const flash = (msg: string, type: 'ok' | 'err' = 'ok') => {
@@ -221,6 +279,63 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
     }
   };
 
+  // Keep private admin panel out of search engines while mounted
+  useEffect(() => {
+    const prev = document.querySelector('meta[name="robots"]')?.getAttribute('content') || '';
+    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    meta.content = 'noindex, nofollow, noarchive';
+    return () => {
+      if (meta && prev) meta.content = prev;
+    };
+  }, []);
+
+  // Auto-lock Razorpay Key after 60s or when switching tabs
+  useEffect(() => {
+    if (tab !== 'settings' && rzpUnlocked) setRzpUnlocked(false);
+  }, [tab, rzpUnlocked]);
+
+  useEffect(() => {
+    if (!rzpUnlocked) return;
+    const t = window.setTimeout(() => setRzpUnlocked(false), 60_000);
+    return () => window.clearTimeout(t);
+  }, [rzpUnlocked]);
+
+  // Idle auto-logout after 20 minutes of inactivity
+  useEffect(() => {
+    if (!authed) return;
+    let timer = window.setTimeout(() => {
+      sessionStorage.removeItem(PANEL_SESSION_KEY);
+      setAuthed(false);
+      setRzpUnlocked(false);
+      setLoginErr('Session locked after 20 minutes of inactivity.');
+    }, IDLE_TIMEOUT_MS);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        sessionStorage.removeItem(PANEL_SESSION_KEY);
+        setAuthed(false);
+        setRzpUnlocked(false);
+        setLoginErr('Session locked after 20 minutes of inactivity.');
+      }, IDLE_TIMEOUT_MS);
+    };
+    ['mousemove', 'keydown', 'click', 'scroll'].forEach((ev) => window.addEventListener(ev, reset, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      ['mousemove', 'keydown', 'click', 'scroll'].forEach((ev) => window.removeEventListener(ev, reset));
+    };
+  }, [authed]);
+
+  useEffect(() => {
+    if (!authed) return;
+    const tick = window.setInterval(() => setLiveClock(new Date()), 1000);
+    return () => window.clearInterval(tick);
+  }, [authed]);
+
   useEffect(() => {
     if (!authed) return;
     refreshAll();
@@ -237,22 +352,49 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
     };
   }, [authed]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const creds = getStoredCreds();
-    if (loginId.trim().toLowerCase() === creds.id.toLowerCase() && loginPass === creds.password) {
+    const now = Date.now();
+    if (lockedUntil > now) {
+      const secs = Math.ceil((lockedUntil - now) / 1000);
+      setLoginErr(`Too many failed attempts. Try again in ${secs}s.`);
+      return;
+    }
+    const creds = getStoredCredHashes();
+    const [idHash, passHash] = await Promise.all([
+      sha256Hex(loginId.trim().toLowerCase()),
+      sha256Hex(loginPass),
+    ]);
+    if (idHash === creds.idHash && passHash === creds.passHash) {
       sessionStorage.setItem(PANEL_SESSION_KEY, '1');
       setLoginErr(null);
+      setFailedAttempts(0);
+      setLockedUntil(0);
       setAuthed(true);
     } else {
-      setLoginErr('Invalid Admin ID or Password.');
+      const nextFails = failedAttempts + 1;
+      setFailedAttempts(nextFails);
+      if (nextFails >= LOCKOUT_AFTER) {
+        setLockedUntil(Date.now() + LOCKOUT_MS);
+        setFailedAttempts(0);
+        setLoginErr('Too many failed attempts. Panel locked for 60 seconds.');
+      } else {
+        setLoginErr(`Invalid Admin ID or Password. (${LOCKOUT_AFTER - nextFails} attempts remaining)`);
+      }
     }
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem(PANEL_SESSION_KEY);
-    setAuthed(false);
-    setLoginPass('');
+    requestTwoStep({
+      title: 'Confirm Sign Out',
+      summary: 'You will be signed out of /decoreapanel on this browser and must re-enter your Admin ID and Password to return.',
+      confirmLabel: 'Confirm Sign Out',
+      onConfirm: () => {
+        sessionStorage.removeItem(PANEL_SESSION_KEY);
+        setAuthed(false);
+        setLoginPass('');
+      },
+    });
   };
 
   const handleImageFiles = (files: FileList | null) => {
@@ -276,6 +418,57 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
       };
       reader.readAsDataURL(f);
     });
+  };
+
+  const moveImage = (from: number, to: number) => {
+    setPImages((prev) => {
+      if (to < 0 || to >= prev.length || from === to) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  };
+
+  const setCoverImage = (idx: number) => {
+    if (idx <= 0) return;
+    moveImage(idx, 0);
+  };
+
+  const startEditProduct = (p: Product) => {
+    setTab('products');
+    setEditingId(p.id);
+    setPName(p.name);
+    setPSku(p.sku || '');
+    setPCategory(p.category);
+    setPSubCategory(p.subCategory || '');
+    setPCollections((p.collections || []).join(', '));
+    setPPrice(String(p.price));
+    setPCompare(p.compareAtPrice ? String(p.compareAtPrice) : '');
+    setPStock(String(p.stock));
+    setPMaterial(p.material || '');
+    setPDimensions(p.dimensions || '');
+    setPWeight(p.weight || '');
+    setPShort(p.shortDescription || '');
+    setPDesc(p.description || '');
+    setPImages(p.images || []);
+    setPVariants(p.variants?.length ? p.variants : [{ size: p.plantSize || 'Standard', price: p.price }]);
+    setPFeatured(p.featured);
+    setPNew(p.newArrival);
+    setPBestseller(p.bestseller);
+    setPIsDemo(Boolean(p.isDemo));
+    setPMadeToOrder(Boolean(p.madeToOrder));
+    setPLeadTime(p.leadTime || '');
+    setSSupplierName(p.internal?.supplierName || '');
+    setSSupplierContact(p.internal?.supplierContact || '');
+    setSWholesaleCost(p.internal?.wholesaleCost !== undefined ? String(p.internal.wholesaleCost) : '');
+    setSMoq(p.internal?.moq !== undefined ? String(p.internal.moq) : '');
+    setSSampleStatus(p.internal?.sampleStatus || 'Pending');
+    setSImagePerm(p.internal?.imagePermission || 'Demo Only');
+    setSQualityStatus(p.internal?.qualityStatus || 'Unchecked');
+    setSPurchaseStatus(p.internal?.purchaseStatus || 'Not Started');
+    setSExpectedDispatch(p.internal?.expectedDispatch || '');
+    setDetailProduct(null);
   };
 
   const resetProductForm = () => {
@@ -475,6 +668,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
     setONote('');
     setCancelStep('idle');
     setCancelReason('');
+    setCancelPasskey('');
   };
 
   /** Strictly advances the order ONE step forward — gated by 2-step verification. */
@@ -595,21 +789,31 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
 
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
-      (p) =>
+    let list = products.filter((p) => {
+      if (productCatFilter !== 'all' && p.category !== productCatFilter) return false;
+      if (productStockFilter === 'low' && !(p.stock > 0 && p.stock <= 5)) return false;
+      if (productStockFilter === 'out' && p.stock > 0) return false;
+      if (productStockFilter === 'mto' && !p.madeToOrder) return false;
+      if (!q) return true;
+      return (
         p.name.toLowerCase().includes(q) ||
         (p.sku || '').toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-    );
-  }, [products, productSearch]);
+        p.category.toLowerCase().includes(q) ||
+        (p.subCategory || '').toLowerCase().includes(q) ||
+        (p.material || '').toLowerCase().includes(q)
+      );
+    });
+    if (productSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    else if (productSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+    else if (productSort === 'stock-asc') list = [...list].sort((a, b) => a.stock - b.stock);
+    else if (productSort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }, [products, productSearch, productCatFilter, productStockFilter, productSort]);
 
   // Metrics
   const activeOrdersCount = orders.filter((o) => o.orderStatus !== 'Delivered' && !isCancelled(o)).length;
   const deliveredOrdersCount = orders.filter((o) => o.orderStatus === 'Delivered').length;
   const cancelledOrdersCount = orders.filter((o) => isCancelled(o)).length;
-  const paidOrders = orders.filter((o) => o.paymentStatus === 'paid').length;
-  const totalRevenue = orders.filter((o) => !isCancelled(o)).reduce((sum, o) => sum + (o.total || 0), 0);
 
   const subscribers: { email: string; ts: number }[] = (() => {
     try {
@@ -636,12 +840,12 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   // ---------------- PURE WHITE LOGIN SCREEN ----------------
   if (!authed) {
     return (
-      <div className="min-h-screen bg-white text-gray-900 flex items-center justify-center p-4">
+      <div className="decorea-admin-ui min-h-screen bg-white text-gray-900 flex items-center justify-center p-4">
         <div className="w-full max-w-sm bg-white border border-gray-200 rounded-2xl p-8 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
           <div className="flex flex-col items-center text-center mb-7">
-            <DeCoreaLogo size={36} variant="dark" />
+            <DeCoreaLogo size={54} variant="white" />
             <h1 className="text-lg font-semibold text-gray-900 mt-4">Admin Sign In</h1>
-            <p className="text-xs text-gray-500 mt-1">Sign in to manage DeCorea orders, products &amp; settings.</p>
+            <p className="text-xs text-gray-600 mt-1">Sign in to manage DeCorea orders, products &amp; settings.</p>
           </div>
 
           {loginErr && (
@@ -658,7 +862,8 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                 required
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value)}
-                placeholder="admin@decorea.in"
+                placeholder="Enter admin ID"
+                autoComplete="username"
                 className={inputCls}
               />
             </div>
@@ -696,12 +901,12 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
 
   // ---------------- PURE WHITE MINIMAL ADMIN PANEL ----------------
   return (
-    <div className="min-h-screen flex bg-white text-gray-900 font-sans">
+    <div className="decorea-admin-ui min-h-screen flex bg-white text-gray-900">
       {/* Desktop Sidebar — stays pinned while content scrolls */}
       <aside className="w-60 bg-white border-r border-gray-200 hidden md:flex md:sticky md:top-0 md:h-screen flex-col shrink-0">
-        <div className="h-16 px-5 border-b border-gray-200 flex items-center justify-between">
-          <DeCoreaLogo size={26} variant="dark" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">Admin</span>
+        <div className="h-16 px-5 border-b border-gray-200 flex items-center justify-between bg-white">
+          <DeCoreaLogo size={38} variant="white" />
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 bg-gray-100 px-2 py-0.5 rounded">Admin</span>
         </div>
         <nav className="flex-1 p-3 space-y-0.5">
           {NAV.map((n) => (
@@ -753,9 +958,12 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
             <h1 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
               {NAV.find((n) => n.id === tab)?.label}
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-medium shrink-0">
+            <span
+              title={`Last synced at ${lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium tabular-nums shrink-0"
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live · {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              Live · {liveClock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -810,82 +1018,16 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
         )}
 
         <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-          {/* ---------------- OVERVIEW ---------------- */}
+          {/* ---------------- OVERVIEW & LIVE ANALYTICS ---------------- */}
           {tab === 'overview' && (
-            <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { label: 'Total Revenue', val: `₹${totalRevenue.toLocaleString('en-IN')}`, sub: `${paidOrders} paid online` },
-                  { label: 'Active Orders', val: String(activeOrdersCount), sub: `${orders.length} total orders` },
-                  { label: 'Delivered', val: String(deliveredOrdersCount), sub: `${cancelledOrdersCount} cancelled` },
-                  { label: 'Products Live', val: String(products.length), sub: `${categories.length} categories` },
-                ].map((k) => (
-                  <div key={k.label} className="bg-white border border-gray-200 rounded-xl p-5">
-                    <p className="text-xs font-medium text-gray-500">{k.label}</p>
-                    <p className="text-2xl sm:text-3xl font-semibold text-gray-900 mt-1.5">{k.val}</p>
-                    <p className="text-[11px] text-gray-400 mt-1">{k.sub}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-gray-900">Recent Orders</h2>
-                  <button
-                    type="button"
-                    onClick={() => setTab('orders')}
-                    className="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer"
-                  >
-                    View all →
-                  </button>
-                </div>
-                {orders.length === 0 ? (
-                  <p className="text-xs text-gray-500 p-8 text-center">No orders yet. Orders placed via Razorpay or COD appear here.</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider text-[10px]">
-                        <tr>
-                          <th className="py-3 px-5">Order</th>
-                          <th className="py-3 px-4">Customer</th>
-                          <th className="py-3 px-4">Payment</th>
-                          <th className="py-3 px-4">Total</th>
-                          <th className="py-3 px-4">Status</th>
-                          <th className="py-3 px-5 text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {orders.slice(0, 8).map((o) => {
-                          const cancelled = isCancelled(o);
-                          return (
-                            <tr key={o.id} className={cancelled ? 'grayscale bg-gray-50 text-gray-500' : 'hover:bg-gray-50'}>
-                              <td className="py-3.5 px-5 font-mono font-semibold text-gray-900">#{o.orderNumber}</td>
-                              <td className="py-3.5 px-4">{o.customerName}</td>
-                              <td className="py-3.5 px-4 uppercase text-[11px]">{o.paymentMethod} · {o.paymentStatus}</td>
-                              <td className="py-3.5 px-4 font-medium">₹{o.total.toLocaleString('en-IN')}</td>
-                              <td className="py-3.5 px-4">
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadgeClass(o.orderStatus)}`}>
-                                  {o.orderStatus}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-5 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => openOrderEditor(o)}
-                                  className="text-xs font-medium text-gray-900 underline underline-offset-2 cursor-pointer"
-                                >
-                                  Manage
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </>
+            <AdminAnalyticsView
+              orders={orders}
+              products={products}
+              categories={categories}
+              onManageOrder={openOrderEditor}
+              onEditProduct={startEditProduct}
+              onGoTab={(nextTab) => setTab(nextTab)}
+            />
           )}
 
           {/* ---------------- ORDERS & STRICT FORWARD TRACKING ---------------- */}
@@ -1033,15 +1175,89 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   </button>
                 </div>
                 {pImages.length > 0 && (
-                  <div className="grid grid-cols-4 gap-2">
-                    {pImages.map((img, i) => (
-                      <div key={i} className="relative aspect-square bg-white border border-gray-200 rounded-lg overflow-hidden">
-                        <img src={img} alt="" className="w-full h-full object-contain p-1" />
-                        <button type="button" onClick={() => setPImages((prev) => prev.filter((_, idx) => idx !== i))} className="absolute top-0.5 right-0.5 bg-gray-900 text-white rounded p-0.5 cursor-pointer">
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[10.5px] text-gray-500">
+                      <span className="font-semibold text-gray-700">Photo Order ({pImages.length})</span>
+                      <span>Drag or use arrows · #1 is cover</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {pImages.map((img, i) => (
+                        <div
+                          key={`${i}-${img.slice(0, 24)}`}
+                          draggable
+                          onDragStart={() => setDragImgIdx(i)}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            if (dragImgIdx !== null && dragImgIdx !== i) {
+                              moveImage(dragImgIdx, i);
+                            }
+                            setDragImgIdx(null);
+                          }}
+                          onDragEnd={() => setDragImgIdx(null)}
+                          className={`group relative rounded-lg border bg-white overflow-hidden cursor-grab active:cursor-grabbing transition-all ${
+                            dragImgIdx === i
+                              ? 'border-gray-900 ring-2 ring-gray-900/20 opacity-60'
+                              : i === 0
+                              ? 'border-gray-900'
+                              : 'border-gray-200 hover:border-gray-400'
+                          }`}
+                        >
+                          <div className="aspect-square w-full bg-white">
+                            <img src={img} alt={`Product photo ${i + 1}`} className="w-full h-full object-contain p-1 pointer-events-none" />
+                          </div>
+                          <span
+                            className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${
+                              i === 0 ? 'bg-gray-900 text-white' : 'bg-white/95 text-gray-700 border border-gray-200'
+                            }`}
+                          >
+                            {i === 0 ? '#1 Cover' : `#${i + 1}`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPImages((prev) => prev.filter((_, idx) => idx !== i))}
+                            aria-label="Remove photo"
+                            className="absolute top-1 right-1 bg-gray-900/90 hover:bg-red-600 text-white rounded p-0.5 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                          <div className="flex items-center justify-between gap-0.5 px-1 py-1 bg-gray-50 border-t border-gray-100">
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              onClick={() => moveImage(i, i - 1)}
+                              title="Move left"
+                              aria-label="Move photo earlier"
+                              className="p-0.5 rounded hover:bg-gray-200 disabled:opacity-25 text-gray-700 cursor-pointer"
+                            >
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                            </button>
+                            {i > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => setCoverImage(i)}
+                                title="Set as Cover (#1)"
+                                className="px-1 py-0.5 rounded bg-white border border-gray-200 hover:border-gray-900 text-[9px] font-semibold text-gray-700 inline-flex items-center gap-0.5 cursor-pointer"
+                              >
+                                <Star className="w-2.5 h-2.5" /> #1
+                              </button>
+                            ) : (
+                              <span className="text-[9px] font-semibold text-emerald-700">Main</span>
+                            )}
+                            <button
+                              type="button"
+                              disabled={i === pImages.length - 1}
+                              onClick={() => moveImage(i, i + 1)}
+                              title="Move right"
+                              aria-label="Move photo later"
+                              className="p-0.5 rounded hover:bg-gray-200 disabled:opacity-25 text-gray-700 cursor-pointer"
+                            >
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 
@@ -1104,94 +1320,130 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
               </form>
 
               <div className="lg:col-span-7 lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto lg:pr-1 space-y-4">
-                <div className="lg:sticky lg:top-0 lg:z-10 lg:bg-white lg:pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="relative flex-1 max-w-xs">
-                    <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
-                    <input
-                      type="text"
-                      value={productSearch}
-                      onChange={(e) => setProductSearch(e.target.value)}
-                      placeholder="Search products or SKU..."
-                      className="w-full h-9 pl-9 pr-3 rounded-lg border border-gray-200 bg-white text-xs focus:outline-none focus:border-gray-900"
-                    />
+                <div className="lg:sticky lg:top-0 lg:z-10 lg:bg-white lg:pb-3 space-y-2 border-b border-gray-100">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="relative flex-1 max-w-xs">
+                      <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        value={productSearch}
+                        onChange={(e) => setProductSearch(e.target.value)}
+                        placeholder="Search name, SKU, material..."
+                        className="w-full h-9 pl-9 pr-3 rounded-lg border border-gray-200 bg-white text-xs focus:outline-none focus:border-gray-900"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input ref={csvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { handleImportCSV(e.target.files?.[0]); e.target.value = ''; }} />
+                      <button type="button" onClick={() => csvRef.current?.click()} className="px-3 h-9 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
+                        Import CSV
+                      </button>
+                      <button type="button" onClick={handleExportCSV} className="px-3 h-9 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
+                        Export CSV
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          requestTwoStep({
+                            title: 'Restore Default Catalogue',
+                            summary: `This will restore the default DeCorea catalogue and may overwrite local edits.`,
+                            confirmLabel: 'Confirm Restore',
+                            tone: 'danger',
+                            requirePasskey: true,
+                            onConfirm: async () => {
+                              await resetCatalogueToDefaults();
+                              await refreshAll();
+                              flash('Default catalogue restored.');
+                            },
+                          })
+                        }
+                        className="px-2.5 h-9 rounded-lg text-xs text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" /> Reset
+                      </button>
+                    </div>
                   </div>
+                  {/* Rich Filter & Sort Bar */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <input ref={csvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { handleImportCSV(e.target.files?.[0]); e.target.value = ''; }} />
-                    <button type="button" onClick={() => csvRef.current?.click()} className="px-3 h-9 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-                      Import CSV
-                    </button>
-                    <button type="button" onClick={handleExportCSV} className="px-3 h-9 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-                      Export CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        requestTwoStep({
-                          title: 'Restore Default Catalogue',
-                          summary: 'This will restore the default 85 DeCorea products and may overwrite local edits.',
-                          confirmLabel: 'Confirm Restore',
-                          tone: 'danger',
-                          onConfirm: async () => {
-                            await resetCatalogueToDefaults();
-                            await refreshAll();
-                            flash('Default catalogue restored.');
-                          },
-                        })
-                      }
-                      className="px-2.5 h-9 rounded-lg text-xs text-gray-500 hover:text-gray-900 inline-flex items-center gap-1 cursor-pointer"
+                    <select
+                      value={productCatFilter}
+                      onChange={(e) => setProductCatFilter(e.target.value)}
+                      className="h-8 px-2.5 rounded-lg border border-gray-200 bg-white text-[11px] text-gray-700"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> Reset
-                    </button>
+                      <option value="all">All Categories ({products.length})</option>
+                      {categories.map((c) => (
+                        <option key={c.slug} value={c.slug}>{c.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={productStockFilter}
+                      onChange={(e) => setProductStockFilter(e.target.value as any)}
+                      className="h-8 px-2.5 rounded-lg border border-gray-200 bg-white text-[11px] text-gray-700"
+                    >
+                      <option value="all">All Stock</option>
+                      <option value="low">Low Stock (≤5)</option>
+                      <option value="out">Out of Stock</option>
+                      <option value="mto">Made to Order</option>
+                    </select>
+                    <select
+                      value={productSort}
+                      onChange={(e) => setProductSort(e.target.value as any)}
+                      className="h-8 px-2.5 rounded-lg border border-gray-200 bg-white text-[11px] text-gray-700"
+                    >
+                      <option value="default">Default Order</option>
+                      <option value="name">Name (A–Z)</option>
+                      <option value="price-asc">Price: Low → High</option>
+                      <option value="price-desc">Price: High → Low</option>
+                      <option value="stock-asc">Stock: Low → High</option>
+                    </select>
+                    <span className="text-[11px] text-gray-400 ml-auto">{filteredProducts.length} shown</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredProducts.map((p) => (
-                    <div key={p.id} className="bg-white border border-gray-200 rounded-xl p-3 flex gap-3 items-center">
-                      <div className="w-14 h-14 bg-white border border-gray-200 rounded-lg shrink-0 overflow-hidden p-1">
+                  {filteredProducts.map((p) => {
+                    const disc = p.compareAtPrice && p.compareAtPrice > p.price ? Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100) : null;
+                    return (
+                    <div key={p.id} className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-3 flex gap-3 items-start transition-colors">
+                      <div className="relative w-16 h-16 bg-white border border-gray-200 rounded-lg shrink-0 overflow-hidden p-1">
                         <PlantImage src={p.images[0]} alt={p.name} className="w-full h-full object-contain" />
+                        <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-gray-900/80 text-white text-[8.5px] font-mono leading-tight">
+                          {p.images?.length || 0}p
+                        </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-mono text-gray-400 truncate">{p.sku} · {p.category}</p>
-                        <p className="text-xs font-semibold text-gray-900 truncate">{p.name}</p>
-                        <p className="text-[11px] text-gray-500 mt-0.5">₹{p.price.toLocaleString('en-IN')} · Stock {p.stock}</p>
-                        <div className="flex gap-3 mt-1 text-[11px]">
+                        <div className="flex items-center justify-between gap-1">
+                          <p className="text-[10px] font-mono text-gray-400 truncate">{p.sku} · {p.category}</p>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 ${
+                              p.stock <= 0 ? 'bg-red-50 text-red-700' : p.stock <= 5 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-700'
+                            }`}
+                          >
+                            {p.stock <= 0 ? 'Out' : `${p.stock} in stock`}
+                          </span>
+                        </div>
+                        <p className="text-xs font-semibold text-gray-900 truncate mt-0.5">{p.name}</p>
+                        <div className="flex items-center gap-1.5 text-[11px] mt-0.5">
+                          <span className="font-semibold text-gray-900">₹{p.price.toLocaleString('en-IN')}</span>
+                          {p.compareAtPrice && p.compareAtPrice > p.price && (
+                            <span className="text-gray-400 line-through text-[10px]">₹{p.compareAtPrice.toLocaleString('en-IN')}</span>
+                          )}
+                          {disc && <span className="text-[9.5px] font-semibold text-emerald-700">-{disc}%</span>}
+                        </div>
+                        {p.material && (
+                          <p className="text-[10px] text-gray-400 truncate mt-0.5">{p.material}</p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px]">
                           <button
                             type="button"
-                            onClick={() => {
-                              setEditingId(p.id);
-                              setPName(p.name);
-                              setPSku(p.sku || '');
-                              setPCategory(p.category);
-                              setPSubCategory(p.subCategory || '');
-                              setPCollections((p.collections || []).join(', '));
-                              setPPrice(String(p.price));
-                              setPCompare(p.compareAtPrice ? String(p.compareAtPrice) : '');
-                              setPStock(String(p.stock));
-                              setPMaterial(p.material || '');
-                              setPDimensions(p.dimensions || '');
-                              setPWeight(p.weight || '');
-                              setPShort(p.shortDescription || '');
-                              setPDesc(p.description || '');
-                              setPImages(p.images || []);
-                              setPVariants(p.variants?.length ? p.variants : [{ size: p.plantSize || 'Standard', price: p.price }]);
-                              setPFeatured(p.featured);
-                              setPNew(p.newArrival);
-                              setPBestseller(p.bestseller);
-                              setPIsDemo(Boolean(p.isDemo));
-                              setPMadeToOrder(Boolean(p.madeToOrder));
-                              setPLeadTime(p.leadTime || '');
-                              setSSupplierName(p.internal?.supplierName || '');
-                              setSSupplierContact(p.internal?.supplierContact || '');
-                              setSWholesaleCost(p.internal?.wholesaleCost !== undefined ? String(p.internal.wholesaleCost) : '');
-                              setSMoq(p.internal?.moq !== undefined ? String(p.internal.moq) : '');
-                              setSSampleStatus(p.internal?.sampleStatus || 'Pending');
-                              setSImagePerm(p.internal?.imagePermission || 'Demo Only');
-                              setSQualityStatus(p.internal?.qualityStatus || 'Unchecked');
-                              setSPurchaseStatus(p.internal?.purchaseStatus || 'Not Started');
-                              setSExpectedDispatch(p.internal?.expectedDispatch || '');
-                            }}
-                            className="text-gray-700 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                            onClick={() => setDetailProduct(p)}
+                            className="text-gray-600 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3" /> Details
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditProduct(p)}
+                            className="text-gray-800 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Edit2 className="w-3 h-3" /> Edit
                           </button>
@@ -1203,6 +1455,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                                 summary: `SKU ${p.sku} will be removed from the storefront catalog.`,
                                 confirmLabel: 'Confirm Delete',
                                 tone: 'danger',
+                                requirePasskey: true,
                                 onConfirm: async () => {
                                   await deleteProduct(p.id);
                                   await refreshAll();
@@ -1217,7 +1470,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                         </div>
                       </div>
                     </div>
-                  ))}
+                  );})}
                 </div>
               </div>
             </div>
@@ -1230,54 +1483,129 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                 onSubmit={async (e) => {
                   e.preventDefault();
                   if (!cName.trim()) return;
-                  await saveCategory({ name: cName.trim(), slug: cSlug.trim() || undefined, description: cDesc.trim(), subCategories: cSubs.split(',').map((s) => s.trim()).filter(Boolean), active: true });
+                  await saveCategory({
+                    id: editingCatId || undefined,
+                    name: cName.trim(),
+                    slug: cSlug.trim() || undefined,
+                    description: cDesc.trim(),
+                    subCategories: cSubs.split(',').map((s) => s.trim()).filter(Boolean),
+                    active: true,
+                  });
+                  setEditingCatId(null);
                   setCName(''); setCSlug(''); setCSubs(''); setCDesc('');
                   refreshAll();
-                  flash('Category saved.');
+                  flash(editingCatId ? 'Category updated.' : 'Category saved.');
                 }}
                 className="lg:col-span-4 lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto bg-white border border-gray-200 rounded-xl p-5 space-y-3 h-fit"
               >
-                <h2 className="text-sm font-semibold text-gray-900">Add Category</h2>
-                <input required type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Name" className={inputCls} />
+                <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                  <h2 className="text-sm font-semibold text-gray-900">{editingCatId ? 'Edit Category' : 'Add Category'}</h2>
+                  {editingCatId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCatId(null);
+                        setCName(''); setCSlug(''); setCSubs(''); setCDesc('');
+                      }}
+                      className="text-xs text-gray-500 underline cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+                <input required type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Name *" className={inputCls} />
                 <input type="text" value={cSlug} onChange={(e) => setCSlug(e.target.value)} placeholder="Slug (auto if blank)" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
                 <input type="text" value={cSubs} onChange={(e) => setCSubs(e.target.value)} placeholder="Sub-categories (comma sep)" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
                 <textarea rows={2} value={cDesc} onChange={(e) => setCDesc(e.target.value)} placeholder="Description" className="w-full p-3 rounded-lg border border-gray-200 text-xs" />
-                <button type="submit" className="w-full h-9 rounded-lg bg-gray-900 text-white text-xs font-medium cursor-pointer">
-                  <Plus className="w-3.5 h-3.5 inline mr-1" /> Save Category
+                <button type="submit" className="w-full h-9 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium cursor-pointer">
+                  <Plus className="w-3.5 h-3.5 inline mr-1" /> {editingCatId ? 'Save Changes' : 'Save Category'}
                 </button>
-                <button type="button" onClick={async () => { await restoreInitialCategories(); refreshAll(); flash('Default categories restored.'); }} className="w-full h-9 rounded-lg border border-gray-200 text-xs text-gray-600 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() =>
+                    requestTwoStep({
+                      title: 'Restore Default Categories',
+                      summary: 'This will restore the default DeCorea category structure and may overwrite local category changes.',
+                      confirmLabel: 'Confirm Restore',
+                      tone: 'danger',
+                      requirePasskey: true,
+                      onConfirm: async () => {
+                        await restoreInitialCategories();
+                        await refreshAll();
+                        flash('Default categories restored.');
+                      },
+                    })
+                  }
+                  className="w-full h-9 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 cursor-pointer"
+                >
                   Restore Defaults
                 </button>
               </form>
               <div className="lg:col-span-8 lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto lg:pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
-                {categories.map((c) => (
-                  <div key={c.id} className="bg-white border border-gray-200 rounded-xl p-4 flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">{c.name}</p>
-                      <p className="text-[11px] font-mono text-gray-400">/{c.slug}</p>
-                      {c.subCategories?.length > 0 && <p className="text-xs text-gray-500 mt-1">{c.subCategories.join(' · ')}</p>}
+                {categories.map((c) => {
+                  const catProdCount = products.filter((p) => p.category === c.slug).length;
+                  return (
+                    <div key={c.id} className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-gray-900 truncate">{c.name}</p>
+                            <p className="text-[11px] font-mono text-gray-500">/{c.slug}</p>
+                          </div>
+                          <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[10px] font-semibold shrink-0 tabular-nums">
+                            {catProdCount} items
+                          </span>
+                        </div>
+                        {c.description && <p className="text-xs text-gray-600 mt-1.5 line-clamp-2">{c.description}</p>}
+                        {c.subCategories?.length > 0 && (
+                          <p className="text-[11px] text-gray-500 mt-1.5 line-clamp-1">{c.subCategories.join(' · ')}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 pt-2.5 border-t border-gray-100 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setDetailCategory(c)}
+                          className="text-gray-700 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" /> Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCatId(c.id);
+                            setCName(c.name);
+                            setCSlug(c.slug);
+                            setCSubs((c.subCategories || []).join(', '));
+                            setCDesc(c.description || '');
+                          }}
+                          className="text-gray-800 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit2 className="w-3 h-3" /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            requestTwoStep({
+                              title: `Delete Category "${c.name}"`,
+                              summary: `Category /${c.slug} (${catProdCount} linked products) will be permanently removed from admin listings.`,
+                              confirmLabel: 'Confirm Delete',
+                              tone: 'danger',
+                              requirePasskey: true,
+                              onConfirm: async () => {
+                                await deleteCategory(c.id);
+                                await refreshAll();
+                                flash('Category removed.');
+                              },
+                            })
+                          }
+                          className="text-red-600 hover:text-red-800 font-medium inline-flex items-center gap-1 cursor-pointer ml-auto"
+                        >
+                          <Trash2 className="w-3 h-3" /> Delete
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        requestTwoStep({
-                          title: `Delete Category "${c.name}"`,
-                          summary: `Category /${c.slug} will be removed from admin listings.`,
-                          confirmLabel: 'Confirm Delete',
-                          tone: 'danger',
-                          onConfirm: async () => {
-                            await deleteCategory(c.id);
-                            await refreshAll();
-                            flash('Category removed.');
-                          },
-                        })
-                      }
-                      className="text-red-600 p-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1289,47 +1617,124 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!cpCode.trim()) return;
-                  const next = [{ id: `cp-${Date.now()}`, code: cpCode.toUpperCase().trim(), discountType: 'percentage' as const, discountValue: Number(cpVal) || 10, minOrderValue: Number(cpMin) || 0, expiryDate: '2028-12-31', usedCount: 0, active: true, description: `${cpVal}% off above ₹${cpMin}` }, ...coupons];
+                  const existing = editingCouponId ? coupons.find((x) => x.id === editingCouponId) : undefined;
+                  const updatedCoupon: Coupon = {
+                    id: editingCouponId || `cp-${Date.now()}`,
+                    code: cpCode.toUpperCase().trim(),
+                    discountType: 'percentage',
+                    discountValue: Number(cpVal) || 10,
+                    minOrderValue: Number(cpMin) || 0,
+                    maxDiscount: Number(cpMax) || 5000,
+                    expiryDate: cpExpiry || '2028-12-31',
+                    usedCount: existing?.usedCount || 0,
+                    active: cpActive,
+                    description: cpDesc.trim() || `${cpVal}% off above ₹${cpMin}`,
+                  };
+                  const next = editingCouponId
+                    ? coupons.map((x) => (x.id === editingCouponId ? updatedCoupon : x))
+                    : [updatedCoupon, ...coupons];
                   setCoupons(next);
                   localStorage.setItem(COUPONS_KEY, JSON.stringify(next));
-                  setCpCode('');
-                  flash('Coupon created.');
+                  setEditingCouponId(null);
+                  setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true);
+                  flash(editingCouponId ? 'Coupon updated.' : 'Coupon created.');
                 }}
                 className="md:col-span-4 md:sticky md:top-[84px] md:max-h-[calc(100vh-108px)] md:overflow-y-auto bg-white border border-gray-200 rounded-xl p-5 space-y-3 h-fit"
               >
-                <h2 className="text-sm font-semibold text-gray-900">Create Coupon</h2>
-                <input required type="text" value={cpCode} onChange={(e) => setCpCode(e.target.value.toUpperCase())} placeholder="CODE (e.g. LUXE20)" className={`${inputCls} uppercase`} />
-                <input type="number" value={cpVal} onChange={(e) => setCpVal(e.target.value)} placeholder="Discount %" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
-                <input type="number" value={cpMin} onChange={(e) => setCpMin(e.target.value)} placeholder="Min Order ₹" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
-                <button type="submit" className="w-full h-9 rounded-lg bg-gray-900 text-white text-xs font-medium cursor-pointer">Save Coupon</button>
+                <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                  <h2 className="text-sm font-semibold text-gray-900">{editingCouponId ? 'Edit Coupon' : 'Create Coupon'}</h2>
+                  {editingCouponId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCouponId(null);
+                        setCpCode(''); setCpVal('10'); setCpMin('2999'); setCpMax('5000'); setCpExpiry('2028-12-31'); setCpDesc(''); setCpActive(true);
+                      }}
+                      className="text-xs text-gray-500 underline cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+                <input required type="text" value={cpCode} onChange={(e) => setCpCode(e.target.value.toUpperCase())} placeholder="CODE (e.g. LUXE20)" className={`${inputCls} uppercase font-mono`} />
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" value={cpVal} onChange={(e) => setCpVal(e.target.value)} placeholder="Discount %" className="h-9 px-3 rounded-lg border border-gray-200 text-xs" />
+                  <input type="number" value={cpMin} onChange={(e) => setCpMin(e.target.value)} placeholder="Min Order ₹" className="h-9 px-3 rounded-lg border border-gray-200 text-xs" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" value={cpMax} onChange={(e) => setCpMax(e.target.value)} placeholder="Max Discount ₹" className="h-9 px-3 rounded-lg border border-gray-200 text-xs" />
+                  <input type="date" value={cpExpiry} onChange={(e) => setCpExpiry(e.target.value)} className="h-9 px-3 rounded-lg border border-gray-200 text-xs" />
+                </div>
+                <input type="text" value={cpDesc} onChange={(e) => setCpDesc(e.target.value)} placeholder="Short description" className="w-full h-9 px-3 rounded-lg border border-gray-200 text-xs" />
+                <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                  <input type="checkbox" checked={cpActive} onChange={(e) => setCpActive(e.target.checked)} className="accent-gray-900" />
+                  Active &amp; usable at checkout
+                </label>
+                <button type="submit" className="w-full h-9 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium cursor-pointer">
+                  {editingCouponId ? 'Save Changes' : 'Save Coupon'}
+                </button>
               </form>
               <div className="md:col-span-8 md:max-h-[calc(100vh-108px)] md:overflow-y-auto md:pr-1 space-y-3">
                 {coupons.map((cp) => (
-                  <div key={cp.id} className="bg-white border border-gray-200 rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                      <p className="font-mono font-semibold text-sm text-gray-900">{cp.code}</p>
-                      <p className="text-xs text-gray-500">{cp.discountValue}% off · Min order ₹{cp.minOrderValue}</p>
+                  <div key={cp.id} className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-mono font-semibold text-sm text-gray-900">{cp.code}</p>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${cp.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>
+                          {cp.active ? 'Active' : 'Paused'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        {cp.discountValue}% off · Min ₹{cp.minOrderValue.toLocaleString('en-IN')} · Used {cp.usedCount || 0}× · Exp {cp.expiryDate}
+                      </p>
+                      {cp.description && <p className="text-[11px] text-gray-500 mt-0.5 truncate">{cp.description}</p>}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        requestTwoStep({
-                          title: `Delete Coupon "${cp.code}"`,
-                          summary: `Customers will no longer be able to apply coupon code ${cp.code}.`,
-                          confirmLabel: 'Confirm Delete',
-                          tone: 'danger',
-                          onConfirm: () => {
-                            const next = coupons.filter((x) => x.id !== cp.id);
-                            setCoupons(next);
-                            localStorage.setItem(COUPONS_KEY, JSON.stringify(next));
-                            flash('Coupon deleted.');
-                          },
-                        })
-                      }
-                      className="text-red-600 text-xs font-medium cursor-pointer"
-                    >
-                      Delete
-                    </button>
+                    <div className="flex items-center gap-3 text-[11px] shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setDetailCoupon(cp)}
+                        className="text-gray-700 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" /> Details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCouponId(cp.id);
+                          setCpCode(cp.code);
+                          setCpVal(String(cp.discountValue));
+                          setCpMin(String(cp.minOrderValue));
+                          setCpMax(String(cp.maxDiscount || 5000));
+                          setCpExpiry(cp.expiryDate || '2028-12-31');
+                          setCpDesc(cp.description || '');
+                          setCpActive(cp.active !== false);
+                        }}
+                        className="text-gray-800 hover:text-gray-900 font-medium inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit2 className="w-3 h-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          requestTwoStep({
+                            title: `Delete Coupon "${cp.code}"`,
+                            summary: `Customers will no longer be able to apply coupon code ${cp.code}.`,
+                            confirmLabel: 'Confirm Delete',
+                            tone: 'danger',
+                            requirePasskey: true,
+                            onConfirm: () => {
+                              const next = coupons.filter((x) => x.id !== cp.id);
+                              setCoupons(next);
+                              localStorage.setItem(COUPONS_KEY, JSON.stringify(next));
+                              flash('Coupon deleted.');
+                            },
+                          })
+                        }
+                        className="text-red-600 hover:text-red-800 font-medium inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" /> Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1365,8 +1770,48 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   <input type="text" value={announcementText} onChange={(e) => setAnnouncementText(e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Razorpay Key ID (Public)</label>
-                  <input type="text" value={rzpKey} onChange={(e) => setRzpKey(e.target.value)} placeholder="rzp_live_..." className={inputCls} />
+                  <label className="block text-xs font-medium text-gray-700 mb-1">GST Tax Rate (%)</label>
+                  <input type="number" min={0} max={28} step="0.5" value={gstPct} onChange={(e) => setGstPct(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-medium text-gray-700">Razorpay Key ID (Protected)</label>
+                    {rzpUnlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => setRzpUnlocked(false)}
+                        className="text-[11px] font-medium text-gray-600 hover:text-gray-900 underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <Lock className="w-3 h-3" /> Lock Key
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRzpUnlockPass('');
+                          setRzpUnlockErr(null);
+                          setRzpUnlockModal(true);
+                        }}
+                        className="text-[11px] font-semibold text-gray-900 hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <Lock className="w-3 h-3" /> Unlock with Password
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type={rzpUnlocked ? 'text' : 'password'}
+                    disabled={!rzpUnlocked}
+                    value={rzpUnlocked ? rzpKey : rzpKey ? '••••••••••••••••••••••••' : ''}
+                    onChange={(e) => setRzpKey(e.target.value)}
+                    placeholder={rzpUnlocked ? 'Enter Razorpay public key' : 'Protected — unlock with admin password'}
+                    autoComplete="off"
+                    className={`${inputCls} ${!rzpUnlocked ? 'bg-gray-50 text-gray-500 cursor-not-allowed tracking-widest' : 'font-mono text-xs'}`}
+                  />
+                  <p className="text-[10.5px] text-gray-500 mt-1">
+                    {rzpUnlocked
+                      ? 'Key unlocked for editing. Automatically re-locks in 60 seconds.'
+                      : 'Hidden for security. Enter your admin password to view or change.'}
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-6 text-xs text-gray-700">
                   <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={onlineOn} onChange={(e) => setOnlineOn(e.target.checked)} className="accent-gray-900" /> Razorpay Online Enabled</label>
@@ -1377,12 +1822,13 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   onClick={() =>
                     requestTwoStep({
                       title: 'Confirm Store & Payment Settings Update',
-                      summary: `Save announcement text, Razorpay Key ID (${rzpKey || 'unchanged'}), Online=${onlineOn ? 'ON' : 'OFF'}, COD=${codOn ? 'ON' : 'OFF'}.`,
+                      summary: `Save announcement text, GST=${Number(gstPct) || 0}%, Razorpay Key (${rzpUnlocked ? 'updated' : 'hidden / unchanged'}), Online=${onlineOn ? 'ON' : 'OFF'}, COD=${codOn ? 'ON' : 'OFF'}.`,
                       confirmLabel: 'Confirm Save Settings',
                       onConfirm: async () => {
-                        await updateStoreSettings({ ...settings, announcementBarText: announcementText });
+                        await updateStoreSettings({ ...settings, announcementBarText: announcementText, taxRatePercentage: Math.max(0, Number(gstPct) || 0) });
                         await updateHomepageCMS({ ...homepageCMS, announcementText });
                         await updatePaymentSettings({ ...paymentSettings, razorpayKeyId: rzpKey, onlinePaymentsEnabled: onlineOn, codEnabled: codOn });
+                        setRzpUnlocked(false);
                         flash('Store settings saved.');
                       },
                     })
@@ -1394,28 +1840,32 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
               </div>
 
               <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-                <h2 className="text-sm font-semibold text-gray-900">Admin Panel Login (/decoreapanel)</h2>
+                <h2 className="text-sm font-semibold text-gray-900">Admin Panel Login Security</h2>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Admin ID / Email</label>
-                  <input type="text" value={newAdminId} onChange={(e) => setNewAdminId(e.target.value)} className={inputCls} />
+                  <label className="block text-xs font-medium text-gray-700 mb-1">New Admin ID / Email</label>
+                  <input type="text" value={newAdminId} onChange={(e) => setNewAdminId(e.target.value)} placeholder="Leave blank to keep current ID" className={inputCls} autoComplete="off" />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">New Password</label>
-                  <input type="password" value={newAdminPass} onChange={(e) => setNewAdminPass(e.target.value)} placeholder="Leave blank to keep current" className={inputCls} />
+                  <input type="password" value={newAdminPass} onChange={(e) => setNewAdminPass(e.target.value)} placeholder="Leave blank to keep current" className={inputCls} autoComplete="new-password" />
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     requestTwoStep({
                       title: 'Confirm Admin Credentials Update',
-                      summary: `Update admin login ID to "${newAdminId.trim() || getStoredCreds().id}"${newAdminPass.trim() ? ' with a new password' : ' (keeping current password)'}.`,
+                      summary: `Save updated admin login credentials (stored securely as SHA-256 hashes — never plain text).`,
                       confirmLabel: 'Confirm Update Credentials',
                       tone: 'danger',
-                      onConfirm: () => {
-                        const current = getStoredCreds();
-                        localStorage.setItem(PANEL_CREDS_KEY, JSON.stringify({ id: newAdminId.trim() || current.id, password: newAdminPass.trim() || current.password }));
+                      requirePasskey: true,
+                      onConfirm: async () => {
+                        const current = getStoredCredHashes();
+                        const idHash = newAdminId.trim() ? await sha256Hex(newAdminId.trim().toLowerCase()) : current.idHash;
+                        const passHash = newAdminPass.trim() ? await sha256Hex(newAdminPass.trim()) : current.passHash;
+                        localStorage.setItem(PANEL_CREDS_KEY, JSON.stringify({ idHash, passHash }));
+                        setNewAdminId('');
                         setNewAdminPass('');
-                        flash('Admin credentials updated (this browser).');
+                        flash('Admin credentials updated securely (SHA-256 hashed).');
                       },
                     })
                   }
@@ -1428,6 +1878,109 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
           )}
         </main>
       </div>
+
+      {/* ---------------- PRODUCT DETAIL INSPECTOR MODAL ---------------- */}
+      {detailProduct && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setDetailProduct(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200"
+          >
+            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-3 z-10">
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono text-gray-400">{detailProduct.sku} · {detailProduct.category}</p>
+                <h2 className="text-sm sm:text-base font-semibold text-gray-900 truncate">{detailProduct.name}</h2>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/product/${detailProduct.slug}`)}
+                  className="h-8 px-2.5 rounded-lg border border-gray-200 text-xs text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" /> Live Page
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startEditProduct(detailProduct)}
+                  className="h-8 px-3 rounded-lg bg-gray-900 text-white text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit2 className="w-3 h-3" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailProduct(null)}
+                  className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 space-y-5 text-xs">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Gallery Photos in Storefront Order ({detailProduct.images?.length || 0})
+                </p>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {(detailProduct.images || []).map((img, i) => (
+                    <div key={i} className="relative aspect-square rounded-lg border border-gray-200 bg-white overflow-hidden p-1">
+                      <img src={img} alt="" className="w-full h-full object-contain" />
+                      <span className={`absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${i === 0 ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-700'}`}>
+                        {i === 0 ? '#1 Cover' : `#${i + 1}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+                <div><span className="text-[10px] text-gray-400 uppercase block">Price</span><span className="font-semibold text-gray-900">₹{detailProduct.price.toLocaleString('en-IN')}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">MRP</span><span className="font-medium text-gray-600">{detailProduct.compareAtPrice ? `₹${detailProduct.compareAtPrice.toLocaleString('en-IN')}` : '—'}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Stock</span><span className="font-semibold text-gray-900">{detailProduct.stock} units</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Type</span><span className="font-medium text-gray-700">{detailProduct.madeToOrder ? 'Made to Order' : 'Ready to Ship'}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Material</span><span className="text-gray-800">{detailProduct.material || '—'}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Dimensions</span><span className="text-gray-800">{detailProduct.dimensions || '—'}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Weight</span><span className="text-gray-800">{detailProduct.weight || '—'}</span></div>
+                <div><span className="text-[10px] text-gray-400 uppercase block">Sub-category</span><span className="text-gray-800">{detailProduct.subCategory || '—'}</span></div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-semibold text-gray-900">Description</p>
+                <p className="text-gray-600 leading-relaxed">{detailProduct.shortDescription}</p>
+                {detailProduct.description && detailProduct.description !== detailProduct.shortDescription && (
+                  <p className="text-gray-600 leading-relaxed">{detailProduct.description}</p>
+                )}
+              </div>
+
+              {(detailProduct.collections || []).length > 0 && (
+                <div>
+                  <p className="font-semibold text-gray-900 mb-1.5">Collections</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {detailProduct.collections?.map((c) => (
+                      <span key={c} className="px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-[10.5px] text-gray-700">{c}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-4 space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Internal Sourcing (Admin Only — Hidden on Storefront)</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[11px]">
+                  <div><span className="text-gray-400 block">Supplier</span><span className="text-gray-800">{detailProduct.internal?.supplierName || '—'}</span></div>
+                  <div><span className="text-gray-400 block">Contact</span><span className="text-gray-800">{detailProduct.internal?.supplierContact || '—'}</span></div>
+                  <div><span className="text-gray-400 block">Wholesale Cost</span><span className="text-gray-800">{detailProduct.internal?.wholesaleCost !== undefined ? `₹${detailProduct.internal.wholesaleCost}` : '—'}</span></div>
+                  <div><span className="text-gray-400 block">MOQ</span><span className="text-gray-800">{detailProduct.internal?.moq ?? '—'}</span></div>
+                  <div><span className="text-gray-400 block">Sample Status</span><span className="text-gray-800">{detailProduct.internal?.sampleStatus || '—'}</span></div>
+                  <div><span className="text-gray-400 block">Dispatch</span><span className="text-gray-800">{detailProduct.internal?.expectedDispatch || '—'}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ---------------- ORDER DETAIL & STRICT ONE-STEP FORWARD MODAL ---------------- */}
       {selectedOrder && (() => {
@@ -1668,15 +2221,39 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                       <div className="p-3.5 rounded-xl bg-neutral-100 border border-neutral-400 space-y-2.5">
                         <p className="font-semibold text-neutral-900">Step 2: Confirm Permanent Cancellation</p>
                         <p className="text-neutral-600">Reason: <strong>{cancelReason}</strong>. Cancelled orders cannot be reopened or moved forward.</p>
+                        <div>
+                          <label className="block text-[11px] font-medium text-neutral-800 mb-1">
+                            Enter your security passkey to confirm cancellation:
+                          </label>
+                          <input
+                            type="password"
+                            autoComplete="off"
+                            value={cancelPasskey}
+                            onChange={(e) => {
+                              setCancelPasskey(e.target.value);
+                              setCancelErr(null);
+                            }}
+                            placeholder="Enter security passkey"
+                            className="w-full h-9 px-3 rounded-lg border border-neutral-300 bg-white text-xs font-mono"
+                          />
+                          {cancelErr && <p className="text-[11px] text-red-600 mt-1">{cancelErr}</p>}
+                        </div>
                         <div className="flex gap-2 justify-end">
-                          <button type="button" onClick={() => setCancelStep('reason')} className="px-3 py-1.5 rounded-lg border border-neutral-400 bg-white text-xs cursor-pointer">
+                          <button type="button" onClick={() => { setCancelStep('reason'); setCancelErr(null); }} className="px-3 py-1.5 rounded-lg border border-neutral-400 bg-white text-xs cursor-pointer">
                             Back
                           </button>
                           <button
                             type="button"
-                            disabled={oBusy}
-                            onClick={handleConfirmAdminCancel}
-                            className="px-4 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+                            disabled={oBusy || !cancelPasskey.trim()}
+                            onClick={async () => {
+                              const hash = await sha256Hex(cancelPasskey.trim());
+                              if (hash !== DELETE_KEY_HASH) {
+                                setCancelErr('Invalid security passkey.');
+                                return;
+                              }
+                              await handleConfirmAdminCancel();
+                            }}
+                            className="px-4 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-medium cursor-pointer disabled:opacity-40"
                           >
                             {oBusy ? 'Cancelling...' : 'Confirm Cancel'}
                           </button>
@@ -1691,84 +2268,272 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
         );
       })()}
 
-      {/* ---------------- UNIVERSAL 2-STEP VERIFICATION MODAL ---------------- */}
-      {verifyAction && (
+      {/* ---------------- CATEGORY DETAILS MODAL ---------------- */}
+      {detailCategory && (
         <div
-          className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4"
-          onClick={() => !verifyBusy && setVerifyAction(null)}
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setDetailCategory(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl p-6 space-y-4 text-xs"
+            className="bg-white rounded-xl max-w-md w-full border border-gray-200 shadow-2xl p-6 space-y-4 text-xs"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">
-                  Step 2 of 2 · Verification Required
-                </p>
-                <h3 className="text-base font-semibold text-gray-900 mt-1">{verifyAction.title}</h3>
+                <p className="text-[10px] font-mono text-gray-500">/{detailCategory.slug}</p>
+                <h2 className="text-base font-semibold text-gray-900 mt-0.5">{detailCategory.name}</h2>
               </div>
-              {!verifyBusy && (
-                <button
-                  type="button"
-                  onClick={() => setVerifyAction(null)}
-                  className="p-1 rounded hover:bg-gray-100 text-gray-500 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+              <button type="button" onClick={() => setDetailCategory(null)} className="p-1 rounded hover:bg-gray-100 text-gray-500 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-
-            <p className="text-gray-600 leading-relaxed bg-gray-50 border border-gray-200 rounded-xl p-3.5">
-              {verifyAction.summary}
-            </p>
-
-            <label className="flex items-start gap-2.5 text-gray-800 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={verifyChecked}
-                onChange={(e) => setVerifyChecked(e.target.checked)}
-                className="accent-gray-900 mt-0.5 w-4 h-4 shrink-0"
-              />
-              <span>
-                I have reviewed this action carefully and confirm it should be executed immediately.
-              </span>
-            </label>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                disabled={verifyBusy}
-                onClick={() => setVerifyAction(null)}
-                className="px-4 py-2 rounded-lg border border-gray-200 bg-white text-gray-700 font-medium cursor-pointer disabled:opacity-50"
-              >
-                Cancel
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2.5">
+              <div><span className="text-[10px] uppercase tracking-wider text-gray-500 block">Products Linked</span><span className="font-semibold text-gray-900">{products.filter((p) => p.category === detailCategory.slug).length} products</span></div>
+              <div><span className="text-[10px] uppercase tracking-wider text-gray-500 block">Description</span><span className="text-gray-700 leading-relaxed">{detailCategory.description || '—'}</span></div>
+              <div><span className="text-[10px] uppercase tracking-wider text-gray-500 block">Sub-categories</span><span className="text-gray-700">{detailCategory.subCategories?.length ? detailCategory.subCategories.join(' · ') : 'None'}</span></div>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button type="button" onClick={() => navigate(`/collections/${detailCategory.slug}`)} className="px-3 py-2 rounded-lg border border-gray-200 text-gray-700 font-medium cursor-pointer inline-flex items-center gap-1">
+                <ExternalLink className="w-3.5 h-3.5" /> Store View
               </button>
               <button
                 type="button"
-                disabled={!verifyChecked || verifyBusy}
-                onClick={async () => {
-                  setVerifyBusy(true);
-                  try {
-                    await verifyAction.onConfirm();
-                    setVerifyAction(null);
-                    setVerifyChecked(false);
-                  } finally {
-                    setVerifyBusy(false);
-                  }
+                onClick={() => {
+                  setEditingCatId(detailCategory.id);
+                  setCName(detailCategory.name);
+                  setCSlug(detailCategory.slug);
+                  setCSubs((detailCategory.subCategories || []).join(', '));
+                  setCDesc(detailCategory.description || '');
+                  setDetailCategory(null);
                 }}
-                className={`px-4 py-2 rounded-lg text-white font-medium cursor-pointer disabled:opacity-40 ${
-                  verifyAction.tone === 'danger'
-                    ? 'bg-neutral-900 hover:bg-neutral-700'
-                    : 'bg-gray-900 hover:bg-gray-800'
-                }`}
+                className="px-4 py-2 rounded-lg bg-gray-900 text-white font-medium cursor-pointer"
               >
-                {verifyBusy ? 'Processing...' : verifyAction.confirmLabel}
+                Edit Category
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* ---------------- COUPON DETAILS MODAL ---------------- */}
+      {detailCoupon && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setDetailCoupon(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl max-w-md w-full border border-gray-200 shadow-2xl p-6 space-y-4 text-xs"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Coupon Details</p>
+                <h2 className="text-base font-mono font-bold text-gray-900 mt-0.5">{detailCoupon.code}</h2>
+              </div>
+              <button type="button" onClick={() => setDetailCoupon(null)} className="p-1 rounded hover:bg-gray-100 text-gray-500 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 bg-gray-50 border border-gray-200 rounded-xl p-4">
+              <div><span className="text-[10px] uppercase text-gray-500 block">Status</span><span className="font-semibold text-gray-900">{detailCoupon.active ? 'Active' : 'Paused'}</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Discount</span><span className="font-semibold text-gray-900">{detailCoupon.discountValue}% off</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Min Order</span><span className="font-medium text-gray-800">₹{detailCoupon.minOrderValue.toLocaleString('en-IN')}</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Max Discount</span><span className="font-medium text-gray-800">₹{(detailCoupon.maxDiscount || 5000).toLocaleString('en-IN')}</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Times Used</span><span className="font-medium text-gray-800">{detailCoupon.usedCount || 0}</span></div>
+              <div><span className="text-[10px] uppercase text-gray-500 block">Expiry Date</span><span className="font-medium text-gray-800">{detailCoupon.expiryDate || '—'}</span></div>
+            </div>
+            {detailCoupon.description && <p className="text-gray-600">{detailCoupon.description}</p>}
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingCouponId(detailCoupon.id);
+                  setCpCode(detailCoupon.code);
+                  setCpVal(String(detailCoupon.discountValue));
+                  setCpMin(String(detailCoupon.minOrderValue));
+                  setCpMax(String(detailCoupon.maxDiscount || 5000));
+                  setCpExpiry(detailCoupon.expiryDate || '2028-12-31');
+                  setCpDesc(detailCoupon.description || '');
+                  setCpActive(detailCoupon.active !== false);
+                  setDetailCoupon(null);
+                }}
+                className="px-4 py-2 rounded-lg bg-gray-900 text-white font-medium cursor-pointer"
+              >
+                Edit Coupon
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------------- RAZORPAY KEY UNLOCK MODAL (ADMIN PASSWORD REQUIRED) ---------------- */}
+      {rzpUnlockModal && (
+        <div
+          className="fixed inset-0 z-[75] bg-black/60 flex items-center justify-center p-4"
+          onClick={() => setRzpUnlockModal(false)}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const creds = getStoredCredHashes();
+              const hash = await sha256Hex(rzpUnlockPass);
+              if (hash === creds.passHash) {
+                setRzpUnlocked(true);
+                setRzpUnlockModal(false);
+                setRzpUnlockPass('');
+                setRzpUnlockErr(null);
+              } else {
+                setRzpUnlockErr('Incorrect admin password.');
+              }
+            }}
+            className="bg-white rounded-2xl max-w-sm w-full border border-gray-200 shadow-2xl p-6 space-y-4 text-xs"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">Protected Key Access</p>
+                <h3 className="text-base font-semibold text-gray-900 mt-1">Verify Admin Password</h3>
+              </div>
+              <button type="button" onClick={() => setRzpUnlockModal(false)} className="p-1 rounded hover:bg-gray-100 text-gray-500 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              Enter your admin password to temporarily reveal or edit the Razorpay Key ID. It will automatically re-lock after 60 seconds.
+            </p>
+            <input
+              type="password"
+              required
+              autoFocus
+              value={rzpUnlockPass}
+              onChange={(e) => { setRzpUnlockPass(e.target.value); setRzpUnlockErr(null); }}
+              placeholder="Admin password"
+              autoComplete="current-password"
+              className={inputCls}
+            />
+            {rzpUnlockErr && <p className="text-[11px] text-red-600">{rzpUnlockErr}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setRzpUnlockModal(false)} className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 font-medium cursor-pointer">
+                Cancel
+              </button>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-gray-900 text-white font-medium cursor-pointer inline-flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Unlock
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ---------------- UNIVERSAL 2-STEP VERIFICATION MODAL ---------------- */}
+      {verifyAction && (() => {
+        const canConfirm = verifyChecked && (!verifyAction.requirePasskey || verifyPasskey.trim().length > 0) && !verifyBusy;
+        return (
+          <div
+            className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4"
+            onClick={() => !verifyBusy && setVerifyAction(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl max-w-md w-full border border-gray-200 shadow-2xl p-6 space-y-4 text-xs"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                    {verifyAction.requirePasskey ? 'Double Security Verification' : 'Confirmation Required'}
+                  </p>
+                  <h3 className="text-base font-semibold text-gray-900 mt-1">{verifyAction.title}</h3>
+                </div>
+                {!verifyBusy && (
+                  <button
+                    type="button"
+                    onClick={() => setVerifyAction(null)}
+                    className="p-1 rounded hover:bg-gray-100 text-gray-500 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <p className="text-gray-700 leading-relaxed bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+                {verifyAction.summary}
+              </p>
+
+              <label className="flex items-start gap-2.5 text-gray-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={verifyChecked}
+                  onChange={(e) => setVerifyChecked(e.target.checked)}
+                  className="accent-gray-900 mt-0.5 w-4 h-4 shrink-0"
+                />
+                <span>
+                  I have reviewed this action carefully and confirm it should be executed immediately.
+                </span>
+              </label>
+
+              {verifyAction.requirePasskey && (
+                <div className="space-y-1.5 pt-1">
+                  <label className="block text-[11px] font-medium text-gray-800">
+                    Enter your admin security passkey to unlock confirmation:
+                  </label>
+                  <input
+                    type="password"
+                    autoFocus
+                    autoComplete="off"
+                    value={verifyPasskey}
+                    onChange={(e) => { setVerifyPasskey(e.target.value); setVerifyErr(null); }}
+                    placeholder="Security passkey"
+                    className="w-full h-10 px-3 rounded-lg border border-gray-300 bg-white text-xs font-mono text-gray-900 focus:outline-none focus:border-gray-900"
+                  />
+                  {verifyErr && (
+                    <p className="text-[11px] text-red-600">{verifyErr}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={verifyBusy}
+                  onClick={() => setVerifyAction(null)}
+                  className="px-4 py-2 rounded-lg border border-gray-200 bg-white text-gray-700 font-medium cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!canConfirm}
+                  onClick={async () => {
+                    if (verifyAction.requirePasskey) {
+                      const hash = await sha256Hex(verifyPasskey.trim());
+                      if (hash !== DELETE_KEY_HASH) {
+                        setVerifyErr('Incorrect security passkey.');
+                        return;
+                      }
+                    }
+                    setVerifyBusy(true);
+                    try {
+                      await verifyAction.onConfirm();
+                      setVerifyAction(null);
+                      setVerifyChecked(false);
+                      setVerifyPasskey('');
+                      setVerifyErr(null);
+                    } finally {
+                      setVerifyBusy(false);
+                    }
+                  }}
+                  className={`px-4 py-2 rounded-lg text-white font-medium cursor-pointer disabled:opacity-40 ${
+                    verifyAction.tone === 'danger'
+                      ? 'bg-red-600 hover:bg-red-700'
+                      : 'bg-gray-900 hover:bg-gray-800'
+                  }`}
+                >
+                  {verifyBusy ? 'Processing...' : verifyAction.confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

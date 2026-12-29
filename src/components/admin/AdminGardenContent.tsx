@@ -409,7 +409,7 @@ export const AdminGardenContent: React.FC = () => {
           <p className="text-[11px] text-[#5A5A5A]">Every heading, text, button, list, tip, FAQ, form option and photo on the page. Projects are edited in the Projects tab.</p>
         </div>
         <div className="flex items-center gap-2">
-          <a href="/garden-services" target="_blank" rel="noreferrer" className="px-3 py-2 bg-white border border-[#D5D2C9] rounded-md font-bold text-[#1F3B22] flex items-center gap-1.5">
+          <a href="/garden-services" target="_blank" rel="noopener noreferrer" className="px-3 py-2 bg-white border border-[#D5D2C9] rounded-md font-bold text-[#1F3B22] flex items-center gap-1.5">
             <ExternalLink className="w-3.5 h-3.5" /> View page
           </a>
           {confirmReset ? (

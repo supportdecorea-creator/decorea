@@ -779,7 +779,7 @@ export const GardenServicesPage: React.FC<{ navigate: (path: string) => void }> 
               <a
                 href={`https://wa.me/${whatsappNum}?text=${encodeURIComponent(C.hero.whatsappMessage || 'Hi DeCorea, I want to book a gardening consultation')}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto px-7 py-3.5 rounded-full border border-white/60 hover:bg-white/15 text-white text-sm font-semibold transition-colors text-center cursor-pointer"
               >
                 {C.hero.whatsappButton || 'WhatsApp Us'}
@@ -1131,7 +1131,7 @@ export const GardenServicesPage: React.FC<{ navigate: (path: string) => void }> 
                         <a
                           href={`https://wa.me/${whatsappNum}?text=${waText}`}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#1F6B3A] hover:bg-[#185730] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                         >
                           <MessageCircle className="w-4 h-4" /> Also send on WhatsApp
@@ -1307,7 +1307,7 @@ export const GardenServicesPage: React.FC<{ navigate: (path: string) => void }> 
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-x-6 text-xs sm:text-sm text-center">
               <span className="text-[#6B645A]">Prefer to talk directly?</span>
               <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                <a href={`https://wa.me/${whatsappNum}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-[#1F4A2C] hover:text-[#1F6B3A]">
+                <a href={`https://wa.me/${whatsappNum}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-[#1F4A2C] hover:text-[#1F6B3A]">
                   <MessageCircle className="w-4 h-4 text-[#1FA855]" /> WhatsApp {prettyPhone(whatsappNum)}
                 </a>
                 <a href={`tel:+${whatsappNum}`} className="inline-flex items-center gap-1.5 font-semibold text-[#1F4A2C] hover:text-[#1F6B3A]">

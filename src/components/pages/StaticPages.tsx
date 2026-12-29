@@ -124,7 +124,7 @@ export const ContactUsPage: React.FC = () => {
                 </div>
               </a>
 
-              <a href={WA_LINK} target="_blank" rel="noreferrer" className="flex items-start gap-3 p-4 rounded-2xl bg-[#FAF0E2] border border-[#DFD1BC] hover:border-[#9C6823] transition-colors">
+              <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 rounded-2xl bg-[#FAF0E2] border border-[#DFD1BC] hover:border-[#9C6823] transition-colors">
                 <MessageCircle className="w-4 h-4 text-[#9C6823] mt-0.5 shrink-0" />
                 <div>
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-[#6C6052]">WhatsApp</span>

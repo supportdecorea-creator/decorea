@@ -6,6 +6,29 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Security headers for the entire storefront & API
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(self)"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+
+# Keep private admin route out of search engines
+[[headers]]
+  for = "/decoreapanel"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/decoreapanel/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
 # Single-page app: every other address serves index.html (functions with a `path` run before this)
 [[redirects]]
   from = "/*"

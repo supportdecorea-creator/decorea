@@ -109,7 +109,7 @@ export const CancelledOrderCard: React.FC<{ order: Order; navigate: (path: strin
             `Hi DeCorea Concierge, I need help with my cancelled order #${order.orderNumber}`
           )}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="px-6 py-3 rounded-full border border-neutral-400 hover:bg-neutral-100 font-semibold text-neutral-900 transition-colors"
         >
           Contact Support
