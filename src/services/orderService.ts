@@ -63,7 +63,11 @@ const writeOrders = (orders: Order[], changed?: Order) => {
   }
 };
 
-export async function syncLocalOrdersToCloud(uid?: string, email?: string): Promise<number> {
+export async function syncLocalOrdersToCloud(
+  uid?: string,
+  email?: string,
+  existingCloudIds?: Set<string>
+): Promise<number> {
   const activeUid = uid || auth.currentUser?.uid || '';
   const activeEmail = (email || auth.currentUser?.email || '').trim().toLowerCase();
   if (!activeUid || !auth.currentUser || auth.currentUser.uid !== activeUid) return 0;
@@ -72,6 +76,7 @@ export async function syncLocalOrdersToCloud(uid?: string, email?: string): Prom
     (o) =>
       o &&
       o.id &&
+      !existingCloudIds?.has(o.id) &&
       (o.customerId === activeUid ||
         (activeEmail && (o.customerEmail || '').trim().toLowerCase() === activeEmail)) &&
       (o.orderStatus === 'Pending' || o.orderStatus === 'Confirmed') &&
@@ -93,10 +98,10 @@ export async function syncLocalOrdersToCloud(uid?: string, email?: string): Prom
       delete payload.shiprocketOrderId;
       delete payload.notifiedAt;
       delete payload.invoiceNumber;
-      await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload, { merge: true }), 8000);
+      await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload), 8000);
       synced += 1;
     } catch {
-      // Stop early if Firestore API is disabled or rules deny writes
+      // Stop early if Firestore rules deny writes
       break;
     }
   }
@@ -289,11 +294,9 @@ export function subscribeToCustomerOrders(
   mergeAndEmit();
 
   const unsubs: Array<() => void> = [];
+  let backfilledOnce = false;
 
   if (cleanUid && auth.currentUser?.uid === cleanUid) {
-    // Automatically push any locally-cached orders (placed while offline / before Firestore was enabled)
-    void syncLocalOrdersToCloud(cleanUid, cleanEmail);
-
     try {
       const qUid = query(collection(db, ORDERS_COLLECTION), where('customerId', '==', cleanUid));
       unsubs.push(
@@ -301,11 +304,20 @@ export function subscribeToCustomerOrders(
           qUid,
           (snap) => {
             uidOrders.clear();
+            const existingIds = new Set<string>();
             snap.forEach((d) => {
               const data = d.data() as Order;
-              if (data?.id) uidOrders.set(data.id, data);
+              if (data?.id) {
+                uidOrders.set(data.id, data);
+                existingIds.add(data.id);
+              }
             });
             mergeAndEmit();
+            // Once server responds, upload any missing local orders once (never hits admin-only update rule)
+            if (!snap.metadata.fromCache && !backfilledOnce) {
+              backfilledOnce = true;
+              void syncLocalOrdersToCloud(cleanUid, cleanEmail, existingIds);
+            }
           },
           () => undefined
         )
