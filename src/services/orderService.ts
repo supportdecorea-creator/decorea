@@ -63,8 +63,44 @@ const writeOrders = (orders: Order[], changed?: Order) => {
   }
 };
 
-export async function syncLocalOrdersToCloud(): Promise<number> {
-  return 0;
+export async function syncLocalOrdersToCloud(uid?: string, email?: string): Promise<number> {
+  const activeUid = uid || auth.currentUser?.uid || '';
+  const activeEmail = (email || auth.currentUser?.email || '').trim().toLowerCase();
+  if (!activeUid || !auth.currentUser || auth.currentUser.uid !== activeUid) return 0;
+
+  const localMine = readOrders().filter(
+    (o) =>
+      o &&
+      o.id &&
+      (o.customerId === activeUid ||
+        (activeEmail && (o.customerEmail || '').trim().toLowerCase() === activeEmail)) &&
+      (o.orderStatus === 'Pending' || o.orderStatus === 'Confirmed') &&
+      Array.isArray(o.items) &&
+      o.items.length > 0 &&
+      o.items.length <= 30
+  );
+  if (localMine.length === 0) return 0;
+
+  let synced = 0;
+  for (const order of localMine) {
+    try {
+      const payload: Record<string, any> = stripUndefined({
+        ...order,
+        customerId: activeUid,
+        customerEmail: (order.customerEmail || activeEmail).trim().toLowerCase(),
+      });
+      // Strip server-only fields blocked by validNewOrder rule
+      delete payload.shiprocketOrderId;
+      delete payload.notifiedAt;
+      delete payload.invoiceNumber;
+      await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload, { merge: true }), 8000);
+      synced += 1;
+    } catch {
+      // Stop early if Firestore API is disabled or rules deny writes
+      break;
+    }
+  }
+  return synced;
 }
 
 export async function createOrder(
@@ -255,6 +291,9 @@ export function subscribeToCustomerOrders(
   const unsubs: Array<() => void> = [];
 
   if (cleanUid && auth.currentUser?.uid === cleanUid) {
+    // Automatically push any locally-cached orders (placed while offline / before Firestore was enabled)
+    void syncLocalOrdersToCloud(cleanUid, cleanEmail);
+
     try {
       const qUid = query(collection(db, ORDERS_COLLECTION), where('customerId', '==', cleanUid));
       unsubs.push(

@@ -38,6 +38,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
     user,
     profile,
     loading: authLoading,
+    syncError,
     promptSignOut,
     saveAddress,
     removeAddress,
@@ -340,6 +341,12 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
             <span className="text-[#0D1B2A] font-semibold">My Account</span>
           </p>
           <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#0D1B2A]">My Account</h1>
+          {syncError && (
+            <div className="mt-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
+              <i className="fa-solid fa-triangle-exclamation mt-0.5 text-amber-600" aria-hidden="true" />
+              <span>{syncError}</span>
+            </div>
+          )}
         </div>
 
         {/* Modal: Edit Profile Info */}

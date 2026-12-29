@@ -62,6 +62,7 @@ interface AuthContextType {
   profile: UserProfile | null;
   isAdmin: boolean;
   loading: boolean;
+  syncError: string | null;
   isAuthModalOpen: boolean;
   authModalTab: 'login' | 'register' | 'forgot' | 'admin';
   openAuthModal: (tab?: 'login' | 'register' | 'forgot' | 'admin') => void;
@@ -90,6 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'login' | 'register' | 'forgot' | 'admin'>('login');
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
@@ -140,6 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     profileUnsubRef.current = subscribeToUserProfile(
       fbUser.uid,
       ({ profile: remote, exists, fromCache }) => {
+        if (!fromCache) setSyncError(null);
         if (exists && remote) {
           // Firestore is the single source of truth across desktop, tablet & phone
           const normalized: UserProfile = {
@@ -156,7 +159,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           seededOnce = true;
           saveUserProfile(seeded, true).catch((err) => {
             console.warn('Initial cloud profile creation failed:', err);
+            setSyncError('Cloud sync is currently unavailable. Please enable Cloud Firestore for this store to sync details across devices.');
           });
+        }
+      },
+      (err: any) => {
+        const code = err?.code || '';
+        const msg = String(err?.message || '');
+        if (code === 'permission-denied' || msg.includes('PERMISSION_DENIED') || msg.includes('disabled')) {
+          setSyncError('Cloud account sync is paused because the database service is disabled or blocked. Data shown below is stored only on this device.');
         }
       }
     );
@@ -191,6 +202,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         stopProfileListener();
         setProfile(null);
         setIsAdmin(false);
+        setSyncError(null);
         setLoading(false);
       }
     });
@@ -273,6 +285,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setProfile(null);
     setIsAdmin(false);
+    setSyncError(null);
   };
 
   const promptSignOut = () => setIsSignOutModalOpen(true);
@@ -368,6 +381,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile,
         isAdmin,
         loading,
+        syncError,
         isAuthModalOpen,
         authModalTab,
         openAuthModal,
