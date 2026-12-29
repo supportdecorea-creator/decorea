@@ -16,6 +16,7 @@ import { CancelledOrderCard, isOrderCancelled } from './CancelledOrderCard';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { PlantImage } from '../../utils/imageFallback';
 import { printInvoice } from '../../utils/invoice';
+import { getPaidViaLabel } from '../../utils/paymentLabel';
 
 interface OrderSuccessProps {
   orderNumber: string;
@@ -331,7 +332,7 @@ export const OrderSuccess: React.FC<OrderSuccessProps> = ({ orderNumber, navigat
                       {order.shippingAddress.city}, {order.shippingAddress.state} — {order.shippingAddress.pincode}
                     </p>
                     <p className="text-[#6C6052] text-[10.5px] pt-1 font-mono">
-                      {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid Online · Razorpay'}
+                      {getPaidViaLabel(order)}
                     </p>
                   </div>
                 </div>

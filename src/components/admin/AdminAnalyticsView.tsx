@@ -11,6 +11,10 @@ import {
 import { Category, Order, Product } from '../../types';
 import { ORDER_FLOW } from '../../services/orderService';
 import { PlantImage } from '../../utils/imageFallback';
+import { getPaidViaLabel } from '../../utils/paymentLabel';
+
+const toLocalDayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 interface AdminAnalyticsViewProps {
   orders: Order[];
@@ -83,7 +87,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
     };
   }, [orders, products]);
 
-  // Revenue over last 7 / 30 days
+  // Revenue over last 7 / 30 days (local timezone so IST orders always land on today's bar!)
   const series = useMemo(() => {
     const days: { key: string; label: string; revenue: number; count: number }[] = [];
     const now = new Date();
@@ -91,7 +95,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
     for (let i = range - 1; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(now.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+      const key = toLocalDayKey(d);
       days.push({
         key,
         label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
@@ -102,14 +106,15 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
     const map = new Map(days.map((d) => [d.key, d]));
     orders.forEach((o) => {
       if (isCancelled(o)) return;
-      const key = new Date(o.createdAt).toISOString().slice(0, 10);
+      const key = toLocalDayKey(new Date(o.createdAt));
       const bucket = map.get(key);
       if (bucket) {
         bucket.revenue += o.total || 0;
         bucket.count += 1;
       }
     });
-    const maxRev = Math.max(1000, ...days.map((d) => d.revenue));
+    // Scale cleanly to actual revenue so even small test orders render clearly
+    const maxRev = Math.max(10, ...days.map((d) => d.revenue));
     return { days, maxRev };
   }, [orders, range]);
 
@@ -234,7 +239,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
             icon: <BarChart3 className="w-4 h-4 text-blue-700" />,
           },
           {
-            label: 'Razorpay Online',
+            label: 'Online Payments',
             val: `₹${metrics.razorpayRevenue.toLocaleString('en-IN')}`,
             sub: `${metrics.onlinePct}% of net sales`,
             icon: <CreditCard className="w-4 h-4 text-indigo-700" />,
@@ -400,7 +405,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
 
           <div className="space-y-2 text-xs">
             {[
-              { color: 'bg-gray-900', label: 'Razorpay Online', val: metrics.razorpayRevenue, count: metrics.razorpayOrders },
+              { color: 'bg-gray-900', label: 'Online (UPI / Card)', val: metrics.razorpayRevenue, count: metrics.razorpayOrders },
               { color: 'bg-gray-400', label: 'Cash on Delivery', val: metrics.codRevenue, count: metrics.codOrders },
               { color: 'bg-gray-200', label: 'Cancelled / Refunded', val: metrics.cancelledValue, count: metrics.cancelledOrders.length },
             ].map((row) => (
@@ -586,18 +591,19 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
           </button>
         </div>
         {orders.length === 0 ? (
-          <p className="text-xs text-gray-500 p-8 text-center">No orders yet. Orders placed via Razorpay or COD appear here in real time.</p>
+          <p className="text-xs text-gray-500 p-8 text-center">No orders yet. Orders placed online or via COD appear here in real time.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th className="py-3 px-5">Order</th>
+                  <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Customer</th>
+                  <th className="py-3 px-4">Items</th>
                   <th className="py-3 px-4">Payment</th>
                   <th className="py-3 px-4">Total</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-5 text-right">Action</th>
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -605,22 +611,41 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
                   const cancelled = isCancelled(o);
                   return (
                     <tr key={o.id} className={cancelled ? 'grayscale bg-gray-50 text-gray-500' : 'hover:bg-gray-50'}>
-                      <td className="py-3.5 px-5 font-mono font-semibold text-gray-900">#{o.orderNumber}</td>
-                      <td className="py-3.5 px-4">{o.customerName}</td>
-                      <td className="py-3.5 px-4 uppercase text-[11px]">{o.paymentMethod} · {o.paymentStatus}</td>
-                      <td className="py-3.5 px-4 font-medium">₹{o.total.toLocaleString('en-IN')}</td>
+                      <td className="py-3.5 px-4 font-mono font-semibold text-gray-900 whitespace-nowrap">
+                        #{o.orderNumber}
+                        <div className="text-[10px] font-sans font-normal text-gray-400">
+                          {new Date(o.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      </td>
                       <td className="py-3.5 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadgeClass(o.orderStatus)}`}>
+                        <div className="font-medium text-gray-900">{o.customerName}</div>
+                        <div className="text-[10.5px] text-gray-500">{o.shippingAddress?.city || '—'} · {o.customerPhone}</div>
+                      </td>
+                      <td className="py-3.5 px-4 max-w-[200px]">
+                        <div className="truncate font-medium text-gray-800">
+                          {o.items?.[0]?.name || `${o.items?.length || 0} item`}
+                        </div>
+                        <div className="text-[10.5px] text-gray-500">
+                          {o.items?.reduce((s, i) => s + i.quantity, 0)} pc
+                          {(o.items?.length || 0) > 1 ? ` · +${o.items.length - 1} more` : ''}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 text-[11px] font-medium text-gray-800 whitespace-nowrap">
+                        {getPaidViaLabel(o)}
+                      </td>
+                      <td className="py-3.5 px-4 font-semibold text-gray-900 whitespace-nowrap">₹{o.total.toLocaleString('en-IN')}</td>
+                      <td className="py-3.5 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${statusBadgeClass(o.orderStatus)}`}>
                           {o.orderStatus}
                         </span>
                       </td>
-                      <td className="py-3.5 px-5 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => onManageOrder(o)}
                           className="text-xs font-medium text-gray-900 underline underline-offset-2 cursor-pointer"
                         >
-                          Manage
+                          Details
                         </button>
                       </td>
                     </tr>

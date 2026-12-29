@@ -624,44 +624,65 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                 </h3>
 
                 <div className="space-y-3">
-          {/* Razorpay Online */}
+          {/* Online Payment */}
                   {onlineAvailable && (
                     <label
-                      className={`block p-4 border-2 transition-all cursor-pointer ${
+                      className={`block p-4 rounded-2xl border-2 transition-all cursor-pointer ${
                         paymentMethod === 'razorpay'
-                          ? 'border-[#1E2B3A] bg-[#F3EFE8]/70'
-                          : 'border-[#E6E0D6] hover:border-[#B08956] bg-white'
+                          ? 'border-[#0D1B2A] bg-[#FAF0E2]/65'
+                          : 'border-[#E6E0D6] hover:border-[#9C6823] bg-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-start gap-3">
                           <input
                             type="radio"
                             name="paymentMethod"
                             checked={paymentMethod === 'razorpay'}
                             onChange={() => setPaymentMethod('razorpay')}
-                            className="w-4 h-4 accent-[#1E2B3A]"
+                            className="w-4 h-4 mt-0.5 accent-[#0D1B2A]"
                           />
                           <div>
-                            <span className="font-semibold text-sm text-[#1E2B3A] block">
-                              Pay Online — UPI, Cards, NetBanking, Wallets (Razorpay)
+                            <span className="font-semibold text-sm text-[#0D1B2A] block">
+                              Pay Online — UPI, Cards, Net Banking &amp; Wallets
                             </span>
-                            <span className="text-[11px] text-[#5C554B]">
-                              Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay — secured by Razorpay
+                            <span className="text-[11px] text-[#5C554B] block mt-0.5">
+                              Instant &amp; encrypted online checkout
                             </span>
-                            {serverRazorpayReady && payConfig?.mode === 'test' && (
-                              <span className="mt-1 inline-block bg-[#FBF3E4] border border-[#EED9B3] px-2 py-0.5 text-[10px] font-semibold text-[#7A541C]">
-                                RAZORPAY TEST MODE — no real money charged
+                            {/* Accepted payment logos */}
+                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5" aria-label="Accepted online payment methods">
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-white text-[#1A1F71] text-[9px] font-black italic border border-[#DFD1BC]">VISA</span>
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-[#1C2632] border border-[#DFD1BC]" title="Mastercard">
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#EB001B] inline-block" />
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#F79E1B] inline-block -ml-1" />
                               </span>
-                            )}
-                            {serverRazorpayReady && payConfig?.mode === 'live' && (
-                              <span className="mt-1 inline-block bg-[#F2E5D2] border border-[#DFD1BC] px-2 py-0.5 text-[10px] font-semibold text-[#0D1B2A]">
-                                SECURE LIVE CHECKOUT — Razorpay Verified
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-white text-[#0B3B8C] text-[9px] font-extrabold border border-[#DFD1BC]">
+                                Ru<span className="text-[#F37021]">Pay</span>
+                              </span>
+                              <span className="inline-flex items-center justify-center gap-0.5 h-6 px-2 rounded bg-white text-[#1F2937] text-[9px] font-extrabold border border-[#DFD1BC]">
+                                UPI
+                                <span className="inline-block w-0 h-0 border-l-[3.5px] border-l-[#F37021] border-y-[2.5px] border-y-transparent" />
+                              </span>
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-white text-[#3C4043] text-[9px] font-bold border border-[#DFD1BC]">
+                                <span className="font-extrabold text-[#4285F4]">G</span>Pay
+                              </span>
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-white text-[#5F259F] text-[9px] font-extrabold border border-[#DFD1BC]">PhonePe</span>
+                              <span className="inline-flex items-center justify-center h-6 px-2 rounded bg-white text-[#002E6E] text-[9px] font-extrabold border border-[#DFD1BC]">
+                                pay<span className="text-[#00BAF2]">tm</span>
+                              </span>
+                              <span className="inline-flex items-center justify-center gap-1 h-6 px-2 rounded bg-white text-[#0D1B2A] text-[8.5px] font-bold border border-[#DFD1BC]">
+                                <i className="fa-solid fa-building-columns text-[8px]" aria-hidden="true" />
+                                Net Banking
+                              </span>
+                            </div>
+                            {serverRazorpayReady && payConfig?.mode === 'test' && (
+                              <span className="mt-2 inline-block bg-[#FBF3E4] border border-[#EED9B3] px-2 py-0.5 rounded text-[10px] font-semibold text-[#7A541C]">
+                                TEST MODE — no real money charged
                               </span>
                             )}
                           </div>
                         </div>
-                        <CreditCard className="w-5 h-5 text-[#1E2B3A] hidden sm:block" />
+                        <CreditCard className="w-5 h-5 text-[#0D1B2A] hidden sm:block shrink-0" />
                       </div>
                     </label>
                   )}
@@ -754,7 +775,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-[#7A7A7A]">Payment</dt>
-                      <dd className="font-semibold text-right">{paymentMethod === 'cod' ? 'Cash on Delivery' : 'Pay online (Razorpay)'}</dd>
+                      <dd className="font-semibold text-right">{paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment (UPI / Card / Net Banking)'}</dd>
                     </div>
                     <div>
                       <dt className="text-[#7A7A7A]">Deliver to</dt>
@@ -955,7 +976,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
               <div className="mt-6 pt-4 border-t border-[#F0EBDF] space-y-2 text-xs text-[#5C554B]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#B08956] shrink-0" />
-                  <span>Secure payments by Razorpay — UPI, cards, netbanking, or Cash on Delivery</span>
+                  <span>100% secure checkout — UPI, cards, net banking, wallets, or Cash on Delivery</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-[#B08956] shrink-0" />

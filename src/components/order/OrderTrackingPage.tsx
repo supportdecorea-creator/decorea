@@ -24,6 +24,7 @@ import { pushOrderToShiprocket, syncShiprocket, ShiprocketTracking } from '../..
 import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { PlantImage } from '../../utils/imageFallback';
 import { printInvoice } from '../../utils/invoice';
+import { getPaidViaLabel } from '../../utils/paymentLabel';
 
 export interface OrderTrackingPageProps {
   initialOrderNumber?: string;
@@ -509,7 +510,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                     <div className="pt-2 border-t border-[#F0E6D7] flex items-center justify-between gap-2 text-[11px]">
                       <span className="text-[#6C6052]">Payment</span>
                       <span className="font-bold text-[#0D1B2A] uppercase">
-                        {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid · Razorpay'}
+                        {getPaidViaLabel(order)}
                       </span>
                     </div>
                   </div>

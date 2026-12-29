@@ -1,4 +1,5 @@
 import { Order, StoreSettings } from '../types';
+import { getPaidViaLabel } from './paymentLabel';
 import { InvoiceSettings, getInvoiceSettings, getInvoiceSettingsNow } from '../services/invoiceSettingsService';
 
 const esc = (v: unknown) =>
@@ -179,7 +180,7 @@ export function buildInvoiceHtml(order: Order, settings?: Partial<StoreSettings>
   }
 
   const payment = paidOnline
-    ? `Paid online via Razorpay${inv.showPaymentId && order.razorpayPaymentId ? ` (Payment ID: ${esc(order.razorpayPaymentId)})` : ''}`
+    ? `${getPaidViaLabel(order)}${inv.showPaymentId && order.razorpayPaymentId ? ` (Ref ID: ${esc(order.razorpayPaymentId)})` : ''}`
     : order.paymentStatus === 'paid'
     ? 'Cash on Delivery - paid'
     : `Cash on Delivery - ₹${money(order.total)} to be paid on delivery`;

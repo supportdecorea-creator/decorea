@@ -44,6 +44,7 @@ import { useStoreSettings } from '../../context/StoreSettingsContext';
 import { DeCoreaLogo } from '../common/DeCoreaLogo';
 import { PlantImage } from '../../utils/imageFallback';
 import { printInvoice } from '../../utils/invoice';
+import { getPaidViaLabel, getPaymentMethodLabel } from '../../utils/paymentLabel';
 import { AdminAnalyticsView } from './AdminAnalyticsView';
 
 const PANEL_CREDS_KEY = 'decorea_panel_creds_v2';
@@ -1101,31 +1102,69 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                             key={o.id}
                             className={cancelled ? 'grayscale bg-gray-50 text-gray-500' : 'hover:bg-gray-50'}
                           >
-                            <td className="py-3.5 px-4 font-mono font-semibold text-gray-900">
+                            <td className="py-3.5 px-4 font-mono font-semibold text-gray-900 whitespace-nowrap">
                               #{o.orderNumber}
-                              <div className="text-[10px] font-sans font-normal text-gray-400">
-                                {new Date(o.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                              <div className="text-[10px] font-sans font-normal text-gray-500">
+                                {new Date(o.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                               </div>
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <div className="font-medium text-gray-900">{o.customerName}</div>
-                              <div className="text-gray-500 text-[11px]">{o.shippingAddress?.city || '—'} · {o.customerPhone}</div>
-                            </td>
-                            <td className="py-3.5 px-4">{o.items?.reduce((s, i) => s + i.quantity, 0)} pc</td>
-                            <td className="py-3.5 px-4">
-                              <span className="uppercase text-[11px] font-medium text-gray-700">
-                                {o.paymentMethod === 'razorpay' ? 'Razorpay' : 'COD'} · {o.paymentStatus}
-                              </span>
-                              {o.razorpayPaymentId && (
-                                <div className="text-[10px] font-mono text-gray-400">{o.razorpayPaymentId}</div>
+                              {o.invoiceNumber && (
+                                <div className="text-[9.5px] font-mono text-gray-400">{o.invoiceNumber}</div>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 font-medium text-gray-900">₹{o.total.toLocaleString('en-IN')}</td>
+                            <td className="py-3.5 px-4">
+                              <div className="font-semibold text-gray-900">{o.customerName}</div>
+                              <div className="text-gray-600 text-[11px]">{o.customerPhone}</div>
+                              {o.customerEmail && <div className="text-gray-400 text-[10.5px] truncate max-w-[180px]">{o.customerEmail}</div>}
+                              <div className="text-gray-500 text-[10.5px]">
+                                {[o.shippingAddress?.city, o.shippingAddress?.state, o.shippingAddress?.pincode].filter(Boolean).join(', ') || '—'}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 min-w-[180px]">
+                              <div className="space-y-1.5">
+                                {(o.items || []).slice(0, 2).map((it, idx) => (
+                                  <div key={idx} className="flex items-center gap-2">
+                                    <img src={it.image} alt="" className="w-8 h-8 rounded border border-gray-200 bg-white object-contain p-0.5 shrink-0" />
+                                    <div className="min-w-0">
+                                      <p className="font-medium text-gray-900 truncate max-w-[140px]">{it.name}</p>
+                                      <p className="text-[10px] text-gray-500">Qty {it.quantity} · ₹{(it.price * it.quantity).toLocaleString('en-IN')}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                                {(o.items?.length || 0) > 2 && (
+                                  <span className="text-[10px] text-gray-500">+{(o.items?.length || 0) - 2} more item(s)</span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <span className="text-[11px] font-semibold text-gray-900 block">
+                                {getPaidViaLabel(o)}
+                              </span>
+                              <span className="text-[10px] text-gray-500 uppercase">
+                                {o.paymentStatus}
+                                {o.couponCode ? ` · Coupon: ${o.couponCode}` : ''}
+                              </span>
+                              {o.razorpayPaymentId && (
+                                <div className="text-[10px] font-mono text-gray-400">Ref: {o.razorpayPaymentId}</div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="font-semibold text-gray-900">₹{o.total.toLocaleString('en-IN')}</div>
+                              <div className="text-[10px] text-gray-500">
+                                Sub ₹{(o.subtotal ?? o.total).toLocaleString('en-IN')}
+                                {(o.tax || 0) > 0 ? ` · GST ₹${o.tax}` : ''}
+                              </div>
+                              {(o.discount || 0) > 0 && (
+                                <div className="text-[10px] text-emerald-700">Disc −₹{o.discount}</div>
+                              )}
+                            </td>
                             <td className="py-3.5 px-4">
                               {o.trackingNumber ? (
-                                <span className="text-gray-800">{o.deliveryCourier}: <span className="font-mono">{o.trackingNumber}</span></span>
+                                <div className="text-gray-800">
+                                  <div className="font-medium">{o.deliveryCourier || 'Courier'}</div>
+                                  <div className="font-mono text-[10.5px]">{o.trackingNumber}</div>
+                                </div>
                               ) : (
-                                <span className="text-gray-400">—</span>
+                                <span className="text-gray-400">{o.currentLocation || 'Pending dispatch'}</span>
                               )}
                             </td>
                             <td className="py-3.5 px-4">
@@ -2175,34 +2214,75 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                   </div>
                 )}
 
-                {/* Items & Shipping Address */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="border border-gray-200 rounded-xl p-4 space-y-2">
-                    <p className="font-semibold text-gray-900">Items ({selectedOrder.items.length})</p>
-                    <div className="divide-y divide-gray-100">
-                      {selectedOrder.items.map((it, i) => (
-                        <div key={i} className="py-2 flex items-center gap-2.5">
-                          <img src={it.image} alt="" className="w-10 h-10 rounded object-contain border border-gray-200 bg-white p-0.5 shrink-0" />
-                          <div className="min-w-0 flex-1">
-                            <p className="font-medium text-gray-900 truncate">{it.name}</p>
-                            <p className="text-[11px] text-gray-500">Qty {it.quantity} · ₹{it.price.toLocaleString('en-IN')}</p>
-                          </div>
+                {/* Full Itemized Products & Price Breakdown */}
+                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                  <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                    <p className="font-semibold text-gray-900">
+                      Ordered Items ({selectedOrder.items.reduce((s, i) => s + i.quantity, 0)} units across {selectedOrder.items.length} item{selectedOrder.items.length === 1 ? '' : 's'})
+                    </p>
+                    <span className="text-[10.5px] font-mono text-gray-500">
+                      {new Date(selectedOrder.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <div className="divide-y divide-gray-100 px-4">
+                    {selectedOrder.items.map((it, i) => (
+                      <div key={i} className="py-2.5 flex items-center gap-3">
+                        <img src={it.image} alt="" className="w-12 h-12 rounded-lg object-contain border border-gray-200 bg-white p-0.5 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-gray-900 truncate">{it.name}</p>
+                          <p className="text-[10.5px] text-gray-500">
+                            {[it.sku && `SKU: ${it.sku}`, it.selectedSize, it.selectedWeight, it.selectedPotColor].filter(Boolean).join(' · ')}
+                          </p>
+                          <p className="text-[11px] text-gray-600 mt-0.5">
+                            Qty {it.quantity} × ₹{it.price.toLocaleString('en-IN')}
+                          </p>
                         </div>
-                      ))}
-                    </div>
+                        <span className="font-semibold text-gray-900 shrink-0">
+                          ₹{(it.price * it.quantity).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="px-4 py-3 bg-gray-50 border-t border-gray-200 space-y-1 text-[11.5px] text-gray-600">
+                    <div className="flex justify-between"><span>Subtotal</span><span className="font-medium text-gray-900">₹{(selectedOrder.subtotal ?? selectedOrder.total).toLocaleString('en-IN')}</span></div>
+                    {(selectedOrder.discount || 0) > 0 && (
+                      <div className="flex justify-between text-emerald-700 font-medium"><span>Discount{selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ''}</span><span>−₹{Number(selectedOrder.discount).toLocaleString('en-IN')}</span></div>
+                    )}
+                    <div className="flex justify-between"><span>Shipping</span><span>{(selectedOrder.shippingCharge || 0) === 0 ? 'Free' : `₹${selectedOrder.shippingCharge}`}</span></div>
+                    <div className="flex justify-between"><span>GST</span><span>₹{(selectedOrder.tax || 0).toLocaleString('en-IN')}</span></div>
+                    <div className="flex justify-between pt-1.5 border-t border-gray-200 text-sm font-bold text-gray-900"><span>Grand Total</span><span>₹{selectedOrder.total.toLocaleString('en-IN')}</span></div>
+                  </div>
+                </div>
+
+                {/* Full Customer, Shipping & Payment Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="border border-gray-200 rounded-xl p-4 space-y-1 text-gray-600">
+                    <p className="font-semibold text-gray-900 mb-1.5">Customer &amp; Delivery Address</p>
+                    <p className="font-semibold text-gray-900">{selectedOrder.shippingAddress?.fullName || selectedOrder.customerName}</p>
+                    <p>{selectedOrder.shippingAddress?.street}</p>
+                    {selectedOrder.shippingAddress?.landmark && <p>Landmark: {selectedOrder.shippingAddress.landmark}</p>}
+                    <p>{selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state} — {selectedOrder.shippingAddress?.pincode}</p>
+                    <p className="font-mono text-gray-800 pt-1">{selectedOrder.shippingAddress?.phone || selectedOrder.customerPhone}</p>
+                    {(selectedOrder.customerEmail || selectedOrder.shippingAddress?.email) && (
+                      <p className="text-gray-700 break-all">{selectedOrder.customerEmail || selectedOrder.shippingAddress?.email}</p>
+                    )}
                   </div>
 
                   <div className="border border-gray-200 rounded-xl p-4 space-y-1.5 text-gray-600">
-                    <p className="font-semibold text-gray-900 mb-1">Shipping &amp; Payment</p>
-                    <p className="font-medium text-gray-900">{selectedOrder.shippingAddress?.fullName}</p>
-                    <p>{selectedOrder.shippingAddress?.street}</p>
-                    <p>{selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state} — {selectedOrder.shippingAddress?.pincode}</p>
-                    <p className="font-mono text-gray-800">{selectedOrder.shippingAddress?.phone}</p>
-                    <p className="pt-2 border-t border-gray-100 uppercase text-[11px]">
-                      {selectedOrder.paymentMethod} · {selectedOrder.paymentStatus}
-                    </p>
+                    <p className="font-semibold text-gray-900 mb-1.5">Payment &amp; Order Meta</p>
+                    <div className="flex justify-between"><span>Method</span><span className="font-semibold text-gray-900">{getPaymentMethodLabel(selectedOrder)}</span></div>
+                    <div className="flex justify-between"><span>Status</span><span className="uppercase font-semibold text-gray-900">{selectedOrder.paymentStatus}</span></div>
+                    {selectedOrder.invoiceNumber && (
+                      <div className="flex justify-between"><span>Invoice #</span><span className="font-mono text-gray-800">{selectedOrder.invoiceNumber}</span></div>
+                    )}
                     {selectedOrder.razorpayPaymentId && (
-                      <p className="font-mono text-[10px] text-gray-500">ID: {selectedOrder.razorpayPaymentId}</p>
+                      <div className="flex justify-between gap-2"><span>Ref ID</span><span className="font-mono text-[10.5px] text-gray-700 break-all text-right">{selectedOrder.razorpayPaymentId}</span></div>
+                    )}
+                    {selectedOrder.notes && (
+                      <div className="pt-1.5 border-t border-gray-100">
+                        <span className="text-[10px] uppercase text-gray-400 block">Order Note</span>
+                        <span className="text-gray-700">{selectedOrder.notes}</span>
+                      </div>
                     )}
                   </div>
                 </div>
