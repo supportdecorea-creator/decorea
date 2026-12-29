@@ -104,6 +104,22 @@
   letter-spacing: -0.02em;
 }
 
+/* Off-screen paint skipping for smoother 60–120fps scrolling on mobile & desktop */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 540px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-fadeIn {
+    animation: none !important;
+  }
+}
+
 /* Silky horizontal swipe snapping for mobile strips */
 .decorea-h-scroll {
   scroll-snap-type: x proximity;

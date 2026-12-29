@@ -19,7 +19,7 @@ interface ProductCardProps {
  * - Bold dark title, inline price + strikethrough MRP + soft "% OFF" pill
  * - Sleek full-width midnight-navy "Add to cart" pill button
  */
-export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate }) => {
+const ProductCardInner: React.FC<ProductCardProps> = ({ product, navigate }) => {
   const { addToCart, setIsCartDrawerOpen } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
@@ -55,7 +55,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate }) =
   return (
     <article
       id={`product-card-${product.id}`}
-      className="group flex flex-col h-full rounded-2xl bg-white border border-[#E6DAC7] overflow-hidden shadow-[0_6px_20px_-14px_rgba(13,27,42,0.16)] hover:shadow-[0_20px_40px_-18px_rgba(13,27,42,0.28)] hover:-translate-y-1 transition-all duration-500 ease-out will-change-transform"
+      className="group flex flex-col h-full rounded-2xl bg-white border border-[#E6DAC7] overflow-hidden shadow-[0_6px_20px_-14px_rgba(13,27,42,0.16)] hover:shadow-[0_20px_40px_-18px_rgba(13,27,42,0.28)] hover:-translate-y-1 transition-all duration-500 ease-out"
     >
       {/* Rounded Photo Frame (no hover image swap) */}
       <div
@@ -148,3 +148,5 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, navigate }) =
     </article>
   );
 };
+
+export const ProductCard = React.memo(ProductCardInner);

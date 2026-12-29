@@ -44,9 +44,9 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   <motion.div
     initial={{ y }}
     whileInView={{ y: 0 }}
-    viewport={{ once: true, amount: 0.04 }}
+    viewport={{ once: true, amount: 'some' }}
     transition={{ duration, delay, ease: DECOREA_EASE }}
-    className={`will-change-transform ${className}`}
+    className={className}
   >
     {children}
   </motion.div>
@@ -69,13 +69,13 @@ export const ScrollCardItem: React.FC<ScrollCardItemProps> = ({
   <motion.div
     initial={{ y: 56 }}
     whileInView={{ y: 0 }}
-    viewport={{ once: true, amount: 0.02 }}
+    viewport={{ once: true, amount: 'some' }}
     transition={{
       duration: 0.75,
       delay: Math.min((index % 4) * 0.08, 0.24),
       ease: DECOREA_EASE,
     }}
-    className={`h-full will-change-transform ${className}`}
+    className={`h-full ${className}`}
   >
     {children}
   </motion.div>

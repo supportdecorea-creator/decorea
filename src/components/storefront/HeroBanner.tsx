@@ -49,6 +49,7 @@ const SLIDES: Slide[] = [
 export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
   const [index, setIndex] = useState(0);
   const count = SLIDES.length;
+  const touchStartX = React.useRef<number | null>(null);
 
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + count) % count), [count]);
@@ -60,13 +61,30 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
     return () => window.clearInterval(t);
   }, [next]);
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) next();
+      else prev();
+    }
+  };
+
   return (
     <section
       className="bg-[#FAF0E2] px-2.5 sm:px-5 lg:px-8 pt-2.5 sm:pt-3 pb-4 sm:pb-7"
       aria-roledescription="carousel"
       aria-label="Featured Collections"
     >
-      <div className="relative mx-auto max-w-[1400px] h-[60vh] min-h-[420px] sm:h-[66vh] sm:min-h-[500px] max-h-[700px] overflow-hidden rounded-2xl sm:rounded-[28px] bg-[#0D1B2A] shadow-[0_24px_52px_-26px_rgba(13,27,42,0.4)] group">
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative mx-auto max-w-[1400px] h-[60vh] min-h-[420px] sm:h-[66vh] sm:min-h-[500px] max-h-[700px] overflow-hidden rounded-2xl sm:rounded-[28px] bg-[#0D1B2A] shadow-[0_24px_52px_-26px_rgba(13,27,42,0.4)] group touch-pan-y"
+      >
         {SLIDES.map((slide, i) => (
           <div
             key={slide.capsTitle}
@@ -77,6 +95,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ navigate }) => {
             <img
               src={slide.src}
               alt={`${slide.italicTitle} ${slide.capsTitle}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding={i === 0 ? 'sync' : 'async'}
+              fetchPriority={i === 0 ? 'high' : 'low'}
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#070D15]/55 via-[#070D15]/48 to-[#070D15]/70" />

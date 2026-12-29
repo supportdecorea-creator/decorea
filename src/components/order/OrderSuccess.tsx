@@ -26,6 +26,7 @@ interface OrderSuccessProps {
 const STEPS: { label: OrderStatus; desc: string }[] = [
   { label: 'Pending', desc: 'Order received and awaiting confirmation.' },
   { label: 'Confirmed', desc: 'Order verified by our studio team.' },
+  { label: 'Processing', desc: 'Preparing and quality-checking your pieces.' },
   { label: 'Packed', desc: 'Carefully wrapped in protective packaging.' },
   { label: 'Shipped', desc: 'Handed over to our courier partner.' },
   { label: 'Out for Delivery', desc: 'With the local delivery executive.' },

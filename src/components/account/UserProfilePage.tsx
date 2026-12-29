@@ -20,7 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { Address, Product, Order } from '../../types';
-import { getCustomerOrders } from '../../services/orderService';
+import { getCustomerOrders, subscribeToAllOrders } from '../../services/orderService';
 import { getProducts } from '../../services/productService';
 import { ProductCard } from '../common/ProductCard';
 import { OrderTrackingPage } from '../order/OrderTrackingPage';
@@ -117,20 +117,32 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({ navigate, onQu
   };
 
   useEffect(() => {
-    if (user?.uid || profile?.uid) {
-      const uid = user?.uid || profile?.uid || '';
-      const email = user?.email || profile?.email || undefined;
-      getCustomerOrders(uid, email)
+    const uid = user?.uid || profile?.uid || '';
+    const email = (user?.email || profile?.email || '').toLowerCase();
+    if (!uid && !email) return;
+
+    const loadMine = () => {
+      getCustomerOrders(uid, email || undefined)
         .then((res) => {
           const safe = Array.isArray(res) ? res : [];
           setCustomerOrders(safe);
           setOrdersCount(safe.length);
         })
-        .catch(() => {
-          setCustomerOrders([]);
-          setOrdersCount(0);
-        });
-    }
+        .catch(() => undefined);
+    };
+    loadMine();
+
+    const unsub = subscribeToAllOrders((allOrders) => {
+      const mine = allOrders.filter(
+        (o) =>
+          (uid && o.customerId === uid) ||
+          (email && (o.customerEmail || '').toLowerCase() === email)
+      );
+      setCustomerOrders(mine);
+      setOrdersCount(mine.length);
+    });
+
+    return () => unsub();
   }, [user, profile]);
 
   useEffect(() => {

@@ -145,6 +145,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
   const steps: { label: OrderStatus; desc: string; icon: string }[] = [
     { label: 'Pending', desc: 'Order Placed', icon: 'fa-solid fa-clipboard-check' },
     { label: 'Confirmed', desc: 'Atelier Verified', icon: 'fa-solid fa-gem' },
+    { label: 'Processing', desc: 'Quality Check & Prep', icon: 'fa-solid fa-layer-group' },
     { label: 'Packed', desc: 'Cushioned & Sealed', icon: 'fa-solid fa-box-open' },
     { label: 'Shipped', desc: 'In Transit', icon: 'fa-solid fa-truck-fast' },
     { label: 'Out for Delivery', desc: 'With Local Courier', icon: 'fa-solid fa-route' },

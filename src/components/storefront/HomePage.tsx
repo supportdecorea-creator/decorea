@@ -518,7 +518,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
       </section>
 
       {/* 10. Dining & Bar Highlights */}
-      <section className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-22">
+      <section className="cv-auto max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-22">
         <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12" y={14}>
           <div>
             <p className="text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">Heirloom Tableware</p>
@@ -551,7 +551,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
       {/* 10b. Furniture Collection (Extended Catalogue) */}
       {furnitureSelection.length > 0 && (
-        <section className="bg-[#F2E5D2]/82 backdrop-blur-[1px] border-y border-[#DFD1BC] py-16 sm:py-22">
+        <section className="cv-auto bg-[#F2E5D2]/82 backdrop-blur-[1px] border-y border-[#DFD1BC] py-16 sm:py-22">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
             <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12" y={14}>
               <div>
@@ -587,7 +587,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
       {/* 10c. The Maison Collection & The Heritage Edit */}
       {maisonSelection.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-20">
+        <section className="cv-auto max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-20">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10" y={14}>
             <div>
               <p className="text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">Signature Edit</p>
@@ -620,7 +620,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
       )}
 
       {heritageSelection.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 pb-16 sm:pb-20">
+        <section className="cv-auto max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 pb-16 sm:pb-20">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10" y={14}>
             <div>
               <p className="text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">Indian Craftsmanship</p>
@@ -654,7 +654,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
       {/* 10d. Lighting Collection */}
       {lightingSelection.length > 0 && (
-        <section className="bg-[#F2E5D2]/82 backdrop-blur-[1px] border-y border-[#DFD1BC] py-16 sm:py-22">
+        <section className="cv-auto bg-[#F2E5D2]/82 backdrop-blur-[1px] border-y border-[#DFD1BC] py-16 sm:py-22">
           <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12">
             <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12" y={14}>
               <div>
@@ -690,7 +690,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
       {/* 10e. Bedroom Essentials & Curated Gifting */}
       {bedroomSelection.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-20">
+        <section className="cv-auto max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 py-16 sm:py-20">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10" y={14}>
             <div>
               <p className="text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">Rest &amp; Sanctuary</p>
@@ -723,7 +723,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
       )}
 
       {giftingSelection.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 pb-16 sm:pb-20">
+        <section className="cv-auto max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 pb-16 sm:pb-20">
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10" y={14}>
             <div>
               <p className="text-[10px] tracking-[0.28em] uppercase text-[#A67C46] font-medium">Bespoke Presentation</p>
@@ -765,7 +765,7 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate, onQuickView }) => 
 
       {/* 11. Split Editorial Banner: Living Sanctuary (Rounded Container) */}
       <ScrollReveal y={22}>
-      <section className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 pb-16 sm:pb-24">
+      <section className="cv-auto max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8 pb-16 sm:pb-24">
         <div className="rounded-3xl overflow-hidden bg-[#0D1B2A] shadow-[0_24px_50px_-24px_rgba(13,27,42,0.35)] grid grid-cols-1 lg:grid-cols-2 min-h-[440px]">
           <div className="relative h-[340px] lg:h-auto overflow-hidden">
             <img src={IMG.linenCushion} alt="Belgian linen cushions" loading="lazy" className="w-full h-full object-cover" />

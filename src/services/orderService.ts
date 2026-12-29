@@ -14,16 +14,18 @@ import { deductProductStock } from './productService';
 const ORDERS_STORAGE_KEY = 'decorea_orders_db_v1';
 const ORDERS_COLLECTION = 'orders';
 
+const stripUndefined = <T,>(obj: T): T => JSON.parse(JSON.stringify(obj));
+
 const syncOrderToCloud = async (order: Order): Promise<void> => {
   try {
     const cleanCustomerId = auth.currentUser ? auth.currentUser.uid : 'guest';
-    const payload: Order = {
+    const payload: Order = stripUndefined({
       ...order,
       customerId: order.customerId || cleanCustomerId,
-    };
-    await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload, { merge: true }), 4500);
+    });
+    await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, order.id), payload, { merge: true }), 8000);
   } catch (err) {
-    console.warn('Firestore order sync skipped (kept locally):', err);
+    console.warn('Firestore order sync delayed/skipped (kept locally):', err);
   }
 };
 
@@ -92,8 +94,8 @@ export async function createOrder(
           orderData.paymentMethod === 'cod'
             ? 'Order placed with Cash on Delivery.'
             : orderData.paymentStatus === 'paid'
-            ? 'Order confirmed — paid online via Razorpay.'
-            : 'Order placed — awaiting Razorpay payment confirmation.',
+            ? 'Order confirmed — online payment received.'
+            : 'Order placed — awaiting online payment confirmation.',
       },
     ],
   };
@@ -150,13 +152,29 @@ export async function getOrdersByCustomer(customerId: string, email?: string): P
   if (customerId && auth.currentUser?.uid === customerId) {
     try {
       const q = query(collection(db, ORDERS_COLLECTION), where('customerId', '==', customerId));
-      const snap = await withTimeout(getDocs(q), 4500);
+      const snap = await withTimeout(getDocs(q), 8000);
       snap.forEach((d) => {
         const data = d.data() as Order;
         if (data?.id) byId.set(data.id, data);
       });
     } catch {
       /* fallback to local orders */
+    }
+  }
+
+  if (email) {
+    try {
+      const qe = query(collection(db, ORDERS_COLLECTION), where('customerEmail', '==', email));
+      const snapE = await withTimeout(getDocs(qe), 8000);
+      snapE.forEach((d) => {
+        const data = d.data() as Order;
+        if (data?.id) {
+          const ex = byId.get(data.id);
+          if (!ex || (data.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(data.id, data);
+        }
+      });
+    } catch {
+      /* ignore if rules restrict email query */
     }
   }
 
@@ -386,7 +404,7 @@ export async function updateOrderStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), updated, { merge: true }), 4500).catch(
+  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000).catch(
     () => undefined
   );
   return updated;
@@ -419,10 +437,10 @@ export async function updatePaymentStatus(
       {
         status: nextStatus,
         timestamp: now,
-        location: 'DeCorea Payment Gateway',
+        location: 'DeCorea Order Desk',
         note:
           paymentStatus === 'paid'
-            ? `Online payment verified via Razorpay${razorpayPaymentId ? ` (ID: ${razorpayPaymentId})` : ''}.`
+            ? `Online payment verified${razorpayPaymentId ? ` (Ref: ${razorpayPaymentId})` : ''}.`
             : `Payment status updated to ${paymentStatus}.`,
       },
     ],
@@ -430,7 +448,7 @@ export async function updatePaymentStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), updated, { merge: true }), 4500).catch(
+  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000).catch(
     () => undefined
   );
   return updated;

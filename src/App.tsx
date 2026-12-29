@@ -46,8 +46,20 @@ export default function App() {
     if (window.history.state?.b4pOverlay) window.history.replaceState({}, '', path);
     else window.history.pushState({}, '', path);
     setCurrentPath(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
+
+  // Prefetch the two most-visited storefront routes during browser idle time for instant clicks
+  useEffect(() => {
+    const idle = (window as any).requestIdleCallback || ((cb: () => void) => window.setTimeout(cb, 1800));
+    const handle = idle(() => {
+      void import('./components/catalogue/ProductListingPage');
+      void import('./components/product/ProductDetailPage');
+    });
+    return () => {
+      if ((window as any).cancelIdleCallback) (window as any).cancelIdleCallback(handle);
+    };
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -219,10 +231,10 @@ export default function App() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentPath}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.36, ease: DECOREA_EASE }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: DECOREA_EASE }}
                     >
                       <Suspense
                         fallback={
