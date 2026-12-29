@@ -15,8 +15,9 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
-import { Address, Order, OrderItem, PaymentMethod } from '../../types';
+import { Address, Coupon, Order, OrderItem, PaymentMethod } from '../../types';
 import { createOrder, updatePaymentStatus } from '../../services/orderService';
+import { getAllCoupons } from '../../services/couponService';
 import { pushOrderToShiprocket } from '../../services/shiprocketService';
 import { orderPlaced } from '../../services/notifyService';
 import { processRazorpayCheckout, getPaymentConfig, PaymentConfig } from '../../services/paymentService';
@@ -36,8 +37,47 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
     tax,
     total,
     appliedCoupon,
+    applyCouponCode,
+    removeCoupon,
     clearCart,
   } = useCart();
+
+  // Coupon state on checkout summary
+  const [couponInput, setCouponInput] = useState('');
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>([]);
+
+  useEffect(() => {
+    const loadCoupons = () => {
+      getAllCoupons().then((list) => {
+        const today = new Date().toISOString().split('T')[0];
+        setAvailableCoupons(
+          list.filter((c) => c.active && (!c.expiryDate || c.expiryDate >= today))
+        );
+      });
+    };
+    loadCoupons();
+    window.addEventListener('b4p_store_data_changed', loadCoupons);
+    return () => window.removeEventListener('b4p_store_data_changed', loadCoupons);
+  }, []);
+
+  const handleApplyCoupon = async (rawCode?: string) => {
+    const code = (rawCode ?? couponInput).trim().toUpperCase();
+    if (!code) {
+      setCouponFeedback({ ok: false, text: 'Please enter a coupon code.' });
+      return;
+    }
+    setCouponBusy(true);
+    setCouponFeedback(null);
+    try {
+      const res = await applyCouponCode(code);
+      setCouponFeedback({ ok: res.success, text: res.message });
+      if (res.success) setCouponInput('');
+    } finally {
+      setCouponBusy(false);
+    }
+  };
 
   const { user, profile, saveAddress, openAuthModal } = useAuth();
   const { settings, paymentSettings } = useStoreSettings();
@@ -789,8 +829,93 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                 ))}
               </div>
 
+              {/* Coupon Code Box */}
+              <div className="pt-4 mt-2 border-t border-[#F0EBDF] space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C554B] flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-[#9C6823]" />
+                  <span>Have a Coupon Code?</span>
+                </p>
+
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <span className="font-mono font-bold text-emerald-900">{appliedCoupon.code}</span>
+                      <span className="text-emerald-700 ml-1.5">applied (−₹{discount.toLocaleString('en-IN')})</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeCoupon();
+                        setCouponFeedback(null);
+                      }}
+                      className="text-[11px] font-semibold text-emerald-800 hover:text-red-700 underline underline-offset-2 shrink-0 cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => {
+                          setCouponInput(e.target.value.toUpperCase());
+                          if (couponFeedback) setCouponFeedback(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleApplyCoupon();
+                          }
+                        }}
+                        placeholder="Enter coupon code"
+                        aria-label="Coupon code"
+                        className="flex-1 min-w-0 h-10 px-3.5 rounded-xl bg-[#FAF6EE] border border-[#E6DAC7] text-xs font-mono uppercase text-[#0D1B2A] placeholder:font-sans placeholder:normal-case placeholder:text-[#8E8170] focus:outline-none focus:border-[#0D1B2A]"
+                      />
+                      <button
+                        type="button"
+                        disabled={couponBusy || !couponInput.trim()}
+                        onClick={() => handleApplyCoupon()}
+                        className="h-10 px-4 rounded-xl bg-[#0D1B2A] hover:bg-[#9C6823] disabled:opacity-45 text-[#FAF0E2] text-xs font-semibold shrink-0 transition-colors cursor-pointer"
+                      >
+                        {couponBusy ? '...' : 'Apply'}
+                      </button>
+                    </div>
+
+                    {availableCoupons.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {availableCoupons.slice(0, 4).map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setCouponInput(c.code);
+                              handleApplyCoupon(c.code);
+                            }}
+                            title={c.description || `${c.discountValue}% off min ₹${c.minOrderValue}`}
+                            className="px-2.5 py-1 rounded-full bg-[#FAF0E2] hover:bg-[#F2E5D2] border border-dashed border-[#CBB89A] text-[10.5px] font-mono font-semibold text-[#0D1B2A] transition-colors cursor-pointer"
+                          >
+                            {c.code}{' '}
+                            <span className="font-sans font-normal text-[#7A4F16]">
+                              ({c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`} off)
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {couponFeedback && (
+                  <p className={`text-[11px] font-medium ${couponFeedback.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+                    {couponFeedback.text}
+                  </p>
+                )}
+              </div>
+
               {/* Price Details */}
-              <div className="space-y-2 pt-4 border-t border-[#F0EBDF] text-xs text-[#5A5A5A]">
+              <div className="space-y-2 pt-4 mt-3 border-t border-[#F0EBDF] text-xs text-[#5A5A5A]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="font-semibold text-[#1A1A1A]">₹{subtotal.toLocaleString('en-IN')}</span>

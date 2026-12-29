@@ -15,9 +15,24 @@ import { INITIAL_COUPONS } from '../data/initialSettings';
 import { isAdminSession } from '../utils/adminSession';
 
 const COUPONS_COLLECTION = 'coupons';
+const ADMIN_COUPONS_KEY = 'decorea_coupons_v1';
 const LOCAL_STORAGE_KEY = 'b4p_coupons_db';
 const DELETED_IDS_KEY = 'b4p_deleted_coupon_ids';
 const SEEDED_FLAG_KEY = 'b4p_coupons_seeded';
+
+const getAdminPanelCoupons = (): Coupon[] | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(ADMIN_COUPONS_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+};
 
 const emitStoreDataChanged = () => {
   if (typeof window !== 'undefined') {
@@ -115,6 +130,12 @@ export async function seedCouponsIfEmpty(): Promise<void> {
 }
 
 export async function getAllCoupons(): Promise<Coupon[]> {
+  // Prefer coupons managed live in /decoreapanel so edits/pauses/deletes reflect immediately at checkout
+  const adminList = getAdminPanelCoupons();
+  if (adminList !== null) {
+    return adminList;
+  }
+
   const deletedIds = getDeletedCouponIds();
   const saved = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_KEY) : null;
   const isSeeded = typeof window !== 'undefined' ? localStorage.getItem(SEEDED_FLAG_KEY) === 'true' : false;
