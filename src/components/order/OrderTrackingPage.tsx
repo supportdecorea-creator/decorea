@@ -281,201 +281,238 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
               </div>
             </div>
 
-            {/* Connected Progress Timeline (Horizontal on md+, Vertical on mobile) */}
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h3 className="font-serif font-bold text-lg text-[#0D1B2A]">
-                  Shipment Timeline
-                </h3>
-                <span className="text-xs text-[#9C6823] font-semibold">
-                  {order.orderStatus === 'Delivered'
-                    ? 'Delivered'
-                    : `Est. Delivery: ${order.estimatedDeliveryDate || defaultEstDate}`}
-                </span>
-              </div>
+            {/* 2-Column Split: LEFT = Vertical Line & Dots Timeline | RIGHT = Product Details, Courier & Address */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* LEFT: Vertical Connected Timeline */}
+              <div className="lg:col-span-5 rounded-2xl bg-white border border-[#E6DAC7] p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EFE6D8]">
+                  <h3 className="font-serif font-bold text-base text-[#0D1B2A]">
+                    Delivery Progress
+                  </h3>
+                  <span className="text-[11px] text-[#9C6823] font-semibold">
+                    {order.orderStatus === 'Delivered'
+                      ? 'Delivered'
+                      : `Est. ${order.estimatedDeliveryDate || defaultEstDate}`}
+                  </span>
+                </div>
 
-              {/* Desktop / Tablet Connected Horizontal Line */}
-              <div className="hidden md:block relative pt-4 pb-2 px-4">
-                <div className="relative flex items-start justify-between">
-                  {/* Track base line */}
-                  <div className="absolute left-6 right-6 top-5 h-[3px] bg-[#E6DAC7] rounded-full" />
-                  {/* Progress fill line */}
-                  <div
-                    className="absolute left-6 top-5 h-[3px] bg-[#0D1B2A] rounded-full transition-all duration-700"
-                    style={{ width: `calc((100% - 3rem) * ${progressPct / 100})` }}
-                  />
+                <div className="relative">
                   {steps.map((step, idx) => {
                     const isCompleted = idx < currentStepIdx;
                     const isCurrent = idx === currentStepIdx;
-                    const isDoneOrCurrent = idx <= currentStepIdx;
+                    const isLast = idx === steps.length - 1;
+                    const histEntry = order.statusHistory?.find((h) => h.status === step.label);
+
                     return (
-                      <div key={step.label} className="relative z-10 flex flex-col items-center text-center w-28">
-                        <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all ${
+                      <div key={step.label} className="relative flex items-start gap-4 pb-6 last:pb-0">
+                        {!isLast && (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute left-[11px] top-6 bottom-0 w-[2px] ${
+                              idx < currentStepIdx ? 'bg-[#0D1B2A]' : 'bg-[#E6DAC7]'
+                            }`}
+                          />
+                        )}
+                        <span
+                          className={`relative z-10 mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 border-2 transition-all ${
                             isCurrent
-                              ? 'bg-[#0D1B2A] border-[#9C6823] text-[#E5CAA0] shadow-md scale-110'
+                              ? 'bg-[#0D1B2A] border-[#9C6823] ring-4 ring-[#F2E5D2]'
                               : isCompleted
                               ? 'bg-[#0D1B2A] border-[#0D1B2A] text-[#FAF0E2]'
-                              : 'bg-[#FAF0E2] border-[#DFD1BC] text-[#9A8E7F]'
+                              : 'bg-white border-[#D6C7B2]'
                           }`}
                         >
                           {isCompleted ? (
-                            <Check className="w-4 h-4" />
+                            <Check className="w-3 h-3 text-[#FAF0E2]" />
+                          ) : isCurrent ? (
+                            <span className="w-2 h-2 rounded-full bg-[#E5CAA0]" />
                           ) : (
-                            <i className={`${step.icon} text-xs`} aria-hidden="true" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#D6C7B2]" />
+                          )}
+                        </span>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`text-sm font-semibold leading-tight ${
+                                idx <= currentStepIdx ? 'text-[#0D1B2A]' : 'text-[#8C7E6C]'
+                              }`}
+                            >
+                              {step.label}
+                            </span>
+                            {isCurrent && (
+                              <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F2E5D2] text-[#9C6823] font-bold">
+                                Current
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#6C6052] mt-0.5 leading-snug">{step.desc}</p>
+                          {histEntry?.timestamp && (
+                            <p className="text-[10.5px] text-[#9C6823] font-medium mt-1">
+                              {new Date(histEntry.timestamp).toLocaleString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
                           )}
                         </div>
-                        <span
-                          className={`mt-2.5 text-xs font-bold ${
-                            isDoneOrCurrent ? 'text-[#0D1B2A]' : 'text-[#8C7E6C]'
-                          }`}
-                        >
-                          {step.label}
-                        </span>
-                        <span className="text-[10px] text-[#6C6052] mt-0.5 leading-snug">
-                          {step.desc}
-                        </span>
                       </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Mobile Connected Vertical Timeline */}
-              <div className="md:hidden relative pl-2 space-y-5">
-                {steps.map((step, idx) => {
-                  const isCompleted = idx < currentStepIdx;
-                  const isCurrent = idx === currentStepIdx;
-                  const isLast = idx === steps.length - 1;
-                  return (
-                    <div key={step.label} className="relative flex items-start gap-4">
-                      {!isLast && (
-                        <span
-                          className={`absolute left-[15px] top-8 -bottom-5 w-[2px] ${
-                            idx < currentStepIdx ? 'bg-[#0D1B2A]' : 'bg-[#DFD1BC]'
-                          }`}
-                        />
-                      )}
+              {/* RIGHT: Product Details, Pricing, Courier & Address */}
+              <div className="lg:col-span-7 space-y-4">
+                {/* Ordered Items & Price Breakdown */}
+                <div className="rounded-2xl border border-[#E6DAC7] overflow-hidden bg-white">
+                  <div className="px-5 py-3.5 border-b border-[#EFE6D8]">
+                    <h4 className="font-serif font-bold text-sm uppercase tracking-[0.14em] text-[#0D1B2A]">
+                      Items in This Shipment ({order.items.reduce((s, i) => s + i.quantity, 0)})
+                    </h4>
+                  </div>
+                  <div className="divide-y divide-[#F0E6D7]">
+                    {order.items.map((item, i) => (
                       <div
-                        className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 ${
-                          isCurrent
-                            ? 'bg-[#0D1B2A] border-[#9C6823] text-[#E5CAA0] shadow-xs'
-                            : isCompleted
-                            ? 'bg-[#0D1B2A] border-[#0D1B2A] text-[#FAF0E2]'
-                            : 'bg-[#FAF0E2] border-[#DFD1BC] text-[#9A8E7F]'
-                        }`}
+                        key={i}
+                        className="p-3.5 sm:p-4 flex items-center justify-between gap-3 text-xs"
                       >
-                        {isCompleted ? (
-                          <Check className="w-3.5 h-3.5" />
-                        ) : (
-                          <i className={`${step.icon} text-[11px]`} aria-hidden="true" />
-                        )}
-                      </div>
-                      <div className="pt-1">
-                        <p
-                          className={`text-sm font-bold leading-none ${
-                            idx <= currentStepIdx ? 'text-[#0D1B2A]' : 'text-[#8C7E6C]'
-                          }`}
-                        >
-                          {step.label}
-                          {isCurrent && (
-                            <span className="ml-2 text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F2E5D2] text-[#9C6823] font-bold">
-                              Current
+                        <div className="flex items-center gap-3 min-w-0">
+                          <PlantImage
+                            src={item.image}
+                            alt={item.name}
+                            className="w-14 h-14 object-contain bg-white border border-[#E6DAC7] rounded-xl p-1 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <span className="font-semibold text-[#0D1B2A] block truncate">
+                              {item.name}
                             </span>
-                          )}
-                        </p>
-                        <p className="text-xs text-[#6C6052] mt-1">{step.desc}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Order Details, Courier & Delivery Address */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-[#DFD1BC] text-xs">
-              <div className="bg-[#FAF0E2] p-5 rounded-2xl border border-[#DFD1BC] space-y-3">
-                <span className="font-bold text-[#0D1B2A] flex items-center gap-2 text-xs uppercase tracking-[0.14em]">
-                  <Truck className="w-4 h-4 text-[#9C6823]" />
-                  Courier &amp; Dispatch Details
-                </span>
-                {realShipping(order).courier || realShipping(order).awb ? (
-                  <>
-                    <div>
-                      <span className="text-[#8C7E6C] text-[10px] uppercase font-bold tracking-wider block">
-                        Courier Partner
-                      </span>
-                      <p className="font-semibold text-[#0D1B2A] text-sm mt-0.5">
-                        {realShipping(order).courier || '—'}
-                      </p>
-                    </div>
-                    {realShipping(order).awb && (
-                      <div>
-                        <span className="text-[#8C7E6C] text-[10px] uppercase font-bold tracking-wider block">
-                          AWB Tracking Number
-                        </span>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="font-mono font-bold text-[#0D1B2A] bg-white px-2.5 py-1 rounded-lg border border-[#DFD1BC]">
-                            {realShipping(order).awb}
+                            <span className="text-[#6C6052] block text-[11px] mt-0.5">
+                              Qty: {item.quantity}{item.sku ? ` · SKU: ${item.sku}` : ''}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="font-bold text-[#0D1B2A]">
+                            ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyAWB(realShipping(order).awb)}
-                            className="text-[#5C5145] hover:text-[#0D1B2A] text-[11px] flex items-center gap-1 border border-[#DFD1BC] rounded-lg px-2.5 py-1 bg-white cursor-pointer"
-                          >
-                            {copiedAWB ? (
-                              <>
-                                <Check className="w-3 h-3 text-[#9C6823]" /> Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3" /> Copy
-                              </>
-                            )}
-                          </button>
+                          {order.orderStatus === 'Delivered' && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReviewModalItem({
+                                  id: item.productId,
+                                  name: item.name,
+                                  image: item.image,
+                                  slug: item.slug,
+                                })
+                              }
+                              className="px-3 py-1.5 rounded-full border border-[#9C6823] text-[#9C6823] hover:bg-[#0D1B2A] hover:border-[#0D1B2A] hover:text-[#FAF0E2] text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                            >
+                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                              Review
+                            </button>
+                          )}
                         </div>
                       </div>
+                    ))}
+                  </div>
+
+                  {/* Price Breakdown */}
+                  <div className="p-4 sm:p-5 bg-[#FAF0E2] border-t border-[#E6DAC7] space-y-1.5 text-xs text-[#5C5145]">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span className="font-semibold text-[#0D1B2A]">
+                        ₹{Number(order.subtotal || order.total).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    {(order.discount || 0) > 0 && (
+                      <div className="flex justify-between text-[#9C6823] font-semibold">
+                        <span>Discount{order.couponCode ? ` (${order.couponCode})` : ''}</span>
+                        <span>−₹{Number(order.discount).toLocaleString('en-IN')}</span>
+                      </div>
                     )}
-                  </>
-                ) : (
-                  <p className="text-[#5C5145] leading-relaxed">{COURIER_PENDING_TEXT}</p>
-                )}
-                <div>
-                  <span className="text-[#8C7E6C] text-[10px] uppercase font-bold tracking-wider block">
-                    Current Location
-                  </span>
-                  <p className="font-semibold text-[#0D1B2A] flex items-center gap-1.5 mt-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#9C6823]" />
-                    {realShipping(order).location || 'DeCorea Dispatch Atelier'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-[#FAF0E2] p-5 rounded-2xl border border-[#DFD1BC] space-y-3">
-                <span className="font-bold text-[#0D1B2A] flex items-center gap-2 text-xs uppercase tracking-[0.14em]">
-                  <MapPin className="w-4 h-4 text-[#9C6823]" />
-                  Delivery &amp; Payment Summary
-                </span>
-                <div>
-                  <p className="text-[#0D1B2A] font-bold text-sm">{order.shippingAddress.fullName}</p>
-                  <p className="text-[#5C5145] mt-0.5">{order.shippingAddress.street}</p>
-                  {order.shippingAddress.landmark && (
-                    <p className="text-[#6C6052]">Landmark: {order.shippingAddress.landmark}</p>
-                  )}
-                  <p className="text-[#0D1B2A] font-medium">
-                    {order.shippingAddress.city}, {order.shippingAddress.state} —{' '}
-                    {order.shippingAddress.pincode}
-                  </p>
-                  <p className="text-[#5C5145] mt-1 font-mono">{order.shippingAddress.phone}</p>
+                    <div className="flex justify-between">
+                      <span>Shipping</span>
+                      <span>
+                        {(order.shippingCharge || 0) === 0
+                          ? 'Free'
+                          : `₹${Number(order.shippingCharge).toLocaleString('en-IN')}`}
+                      </span>
+                    </div>
+                    {(order.tax || 0) > 0 && (
+                      <div className="flex justify-between">
+                        <span>Taxes (GST)</span>
+                        <span>₹{Number(order.tax).toLocaleString('en-IN')}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between pt-2 border-t border-[#DFD1BC] text-sm font-bold text-[#0D1B2A]">
+                      <span>Total Amount</span>
+                      <span>₹{Number(order.total).toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-[#DFD1BC] flex items-center justify-between gap-2">
-                  <span className="text-[#6C6052]">Payment</span>
-                  <span className="font-bold text-[#0D1B2A] uppercase">
-                    {order.paymentMethod === 'cod'
-                      ? 'Cash on Delivery'
-                      : `Paid Online · Razorpay`}
-                  </span>
+                {/* Courier & Delivery Address */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="bg-white p-4 rounded-2xl border border-[#E6DAC7] space-y-2.5">
+                    <span className="font-bold text-[#0D1B2A] flex items-center gap-2 text-[10px] uppercase tracking-[0.14em]">
+                      <Truck className="w-3.5 h-3.5 text-[#9C6823]" />
+                      Courier &amp; AWB
+                    </span>
+                    {realShipping(order).courier || realShipping(order).awb ? (
+                      <>
+                        <p className="font-semibold text-[#0D1B2A] text-sm">
+                          {realShipping(order).courier || '—'}
+                        </p>
+                        {realShipping(order).awb && (
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-[#0D1B2A] bg-[#FAF0E2] px-2.5 py-1 rounded-lg border border-[#DFD1BC]">
+                              {realShipping(order).awb}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyAWB(realShipping(order).awb)}
+                              className="text-[#5C5145] hover:text-[#0D1B2A] text-[11px] flex items-center gap-1 border border-[#DFD1BC] rounded-lg px-2 py-1 bg-white cursor-pointer"
+                            >
+                              {copiedAWB ? <Check className="w-3 h-3 text-[#9C6823]" /> : <Copy className="w-3 h-3" />}
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-[#5C5145] leading-relaxed">{COURIER_PENDING_TEXT}</p>
+                    )}
+                    <p className="text-[11px] text-[#6C6052] flex items-center gap-1.5 pt-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#9C6823] shrink-0" />
+                      <span>{realShipping(order).location || 'DeCorea Dispatch Atelier'}</span>
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-2xl border border-[#E6DAC7] space-y-2">
+                    <span className="font-bold text-[#0D1B2A] flex items-center gap-2 text-[10px] uppercase tracking-[0.14em]">
+                      <MapPin className="w-3.5 h-3.5 text-[#9C6823]" />
+                      Delivery &amp; Payment
+                    </span>
+                    <div className="text-[11.5px]">
+                      <p className="text-[#0D1B2A] font-bold">{order.shippingAddress.fullName}</p>
+                      <p className="text-[#5C5145] mt-0.5">{order.shippingAddress.street}</p>
+                      {order.shippingAddress.landmark && (
+                        <p className="text-[#6C6052]">Landmark: {order.shippingAddress.landmark}</p>
+                      )}
+                      <p className="text-[#0D1B2A] font-medium">
+                        {order.shippingAddress.city}, {order.shippingAddress.state} — {order.shippingAddress.pincode}
+                      </p>
+                      <p className="text-[#5C5145] mt-0.5 font-mono">{order.shippingAddress.phone}</p>
+                    </div>
+                    <div className="pt-2 border-t border-[#F0E6D7] flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#6C6052]">Payment</span>
+                      <span className="font-bold text-[#0D1B2A] uppercase">
+                        {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid · Razorpay'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -555,93 +592,6 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                 </div>
               </div>
             )}
-
-            {/* Order Items & Price Breakdown */}
-            <div className="pt-6 border-t border-[#DFD1BC] space-y-4">
-              <h4 className="font-serif font-bold text-base text-[#0D1B2A]">
-                Items in This Shipment ({order.items.length})
-              </h4>
-              <div className="divide-y divide-[#DFD1BC] rounded-2xl border border-[#DFD1BC] overflow-hidden bg-white">
-                {order.items.map((item, i) => (
-                  <div
-                    key={i}
-                    className="p-3.5 sm:p-4 flex items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <PlantImage
-                        src={item.image}
-                        alt={item.name}
-                        className="w-14 h-14 object-contain bg-white border border-[#E6DAC7] rounded-xl p-1 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <span className="font-semibold text-[#0D1B2A] block truncate">
-                          {item.name}
-                        </span>
-                        <span className="text-[#6C6052] block text-[11px] mt-0.5">
-                          Qty: {item.quantity} | SKU: {item.sku}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-bold text-[#0D1B2A]">
-                        ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                      </span>
-                      {order.orderStatus === 'Delivered' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setReviewModalItem({
-                              id: item.productId,
-                              name: item.name,
-                              image: item.image,
-                              slug: item.slug,
-                            })
-                          }
-                          className="px-3 py-1.5 rounded-full border border-[#9C6823] text-[#9C6823] hover:bg-[#0D1B2A] hover:border-[#0D1B2A] hover:text-[#FAF0E2] text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer"
-                        >
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          Review
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-
-                {/* Price Breakdown */}
-                <div className="p-4 sm:p-5 bg-[#FAF0E2] space-y-1.5 text-xs text-[#5C5145]">
-                  <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span className="font-semibold text-[#0D1B2A]">
-                      ₹{Number(order.subtotal || order.total).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  {(order.discount || 0) > 0 && (
-                    <div className="flex justify-between text-[#9C6823] font-semibold">
-                      <span>Discount</span>
-                      <span>−₹{Number(order.discount).toLocaleString('en-IN')}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span>Shipping</span>
-                    <span>
-                      {(order.shippingCharge || 0) === 0
-                        ? 'Free'
-                        : `₹${Number(order.shippingCharge).toLocaleString('en-IN')}`}
-                    </span>
-                  </div>
-                  {(order.tax || 0) > 0 && (
-                    <div className="flex justify-between">
-                      <span>Taxes (GST)</span>
-                      <span>₹{Number(order.tax).toLocaleString('en-IN')}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between pt-2 border-t border-[#DFD1BC] text-sm font-bold text-[#0D1B2A]">
-                    <span>Total Amount</span>
-                    <span>₹{Number(order.total).toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {reviewSuccessMsg && (
               <div className="p-3.5 rounded-xl bg-[#F2E5D2] border border-[#9C6823]/40 text-[#0D1B2A] text-xs font-semibold flex items-center gap-2">
