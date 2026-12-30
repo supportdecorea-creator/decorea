@@ -1,8 +1,13 @@
+import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore';
+import { db, withTimeout } from '../config/firebase';
 import { Product } from '../types';
 import { DECOREA_CATALOGUE } from '../data/decoreaCatalogue';
 
 const LOCAL_STORAGE_KEY = 'decorea_products_db_v13';
 const DELETED_IDS_KEY = 'decorea_deleted_product_ids_v13';
+const PRODUCTS_COLLECTION = 'products';
+const stripUndefined = <T,>(obj: T): T => JSON.parse(JSON.stringify(obj));
+let lastEmptyProductsCheck = 0;
 
 const emitStoreDataChanged = () => {
   if (typeof window !== 'undefined') {
@@ -70,7 +75,34 @@ export async function seedProductsIfEmpty(): Promise<void> {
 }
 
 export async function getAllProducts(): Promise<Product[]> {
-  return getLocalProducts();
+  const local = getLocalProducts();
+  const deleted = getDeletedIds();
+  if (Date.now() - lastEmptyProductsCheck < 20000) return local;
+  try {
+    const snap = await withTimeout(getDocs(collection(db, PRODUCTS_COLLECTION)), 5000);
+    if (!snap.empty) {
+      lastEmptyProductsCheck = 0;
+      const byId = new Map<string, Product>();
+      local.forEach((p) => byId.set(p.id, p));
+      snap.forEach((d) => {
+        const data = { id: d.id, ...(d.data() as Product) };
+        if (data?.id && !deleted.has(data.id)) {
+          const ex = byId.get(data.id);
+          if (!ex || (data.updatedAt || 0) >= (ex.updatedAt || 0)) {
+            byId.set(data.id, data);
+          }
+        }
+      });
+      const merged = Array.from(byId.values());
+      try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
+      return merged;
+    }
+    lastEmptyProductsCheck = Date.now();
+  } catch {
+    lastEmptyProductsCheck = Date.now();
+    /* fallback cleanly to local cache */
+  }
+  return local;
 }
 
 export async function getProducts(category?: string): Promise<Product[]> {
@@ -167,6 +199,11 @@ export async function saveProduct(
   const idx = current.findIndex((p) => p.id === id);
   const updated = idx >= 0 ? current.map((p, i) => (i === idx ? productData : p)) : [productData, ...current];
   setLocalProducts(updated);
+  try {
+    await withTimeout(setDoc(doc(db, PRODUCTS_COLLECTION, id), stripUndefined(productData), { merge: true }), 8000);
+  } catch (err) {
+    console.warn('Firestore product save skipped (saved locally):', err);
+  }
   return id;
 }
 
@@ -175,6 +212,11 @@ export async function deleteProduct(id: string): Promise<void> {
   deleted.add(id);
   saveDeletedIds(deleted);
   setLocalProducts(getLocalProducts().filter((p) => p.id !== id));
+  try {
+    await withTimeout(deleteDoc(doc(db, PRODUCTS_COLLECTION, id)), 8000);
+  } catch (err) {
+    console.warn('Firestore product delete skipped (removed locally):', err);
+  }
 }
 
 export async function deleteAllProducts(): Promise<void> {

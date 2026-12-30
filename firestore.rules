@@ -67,7 +67,22 @@ service cloud.firestore {
         || (signedIn() && resource.data.customerId == request.auth.uid)
         || (verifiedEmail() && resource.data.customerEmail == request.auth.token.email);
       allow create: if validNewOrder(orderId);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || customerCancel();
+      allow delete: if isAdmin();
+    }
+    function customerCancel() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let owns = signedIn() && (
+        before.customerId == request.auth.uid
+        || (verifiedEmail() && before.customerEmail == request.auth.token.email)
+      );
+      return owns
+        && before.orderStatus in ['Pending', 'Confirmed', 'Processing']
+        && after.orderStatus == 'Cancelled'
+        && after.diff(before).affectedKeys().hasOnly(['orderStatus', 'cancelledBy', 'cancelReason', 'updatedAt', 'statusHistory'])
+        && after.cancelledBy == 'user'
+        && (!('cancelReason' in after) || (after.cancelReason is string && after.cancelReason.size() <= 500));
     }
     function validNewOrder(orderId) {
       let d = request.resource.data;

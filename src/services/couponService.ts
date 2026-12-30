@@ -199,6 +199,8 @@ const saveAdminPanelCoupons = (coupons: Coupon[]) => {
   }
 };
 
+const stripUndefined = <T,>(obj: T): T => JSON.parse(JSON.stringify(obj));
+
 /** Persists admin coupon updates locally + dispatches live event + best-effort Firestore sync. */
 export async function syncAdminCoupons(next: Coupon[], deletedId?: string): Promise<void> {
   saveAdminPanelCoupons(next);
@@ -207,7 +209,7 @@ export async function syncAdminCoupons(next: Coupon[], deletedId?: string): Prom
       await deleteDoc(doc(db, COUPONS_COLLECTION, deletedId)).catch(() => {});
     } else {
       await Promise.all(
-        next.map((c) => setDoc(doc(db, COUPONS_COLLECTION, c.id), c, { merge: true }).catch(() => {}))
+        next.map((c) => setDoc(doc(db, COUPONS_COLLECTION, c.id), stripUndefined(c), { merge: true }).catch(() => {}))
       );
     }
   } catch {
@@ -361,7 +363,7 @@ export async function saveCoupon(coupon: Partial<Coupon> & { code: string; disco
   // 3. Sync to Firestore
   try {
     const docRef = doc(db, COUPONS_COLLECTION, id);
-    await setDoc(docRef, couponData, { merge: true });
+    await setDoc(docRef, stripUndefined(couponData), { merge: true });
   } catch (err) {
     console.warn('Firestore coupon save failed, saved locally:', err);
   }

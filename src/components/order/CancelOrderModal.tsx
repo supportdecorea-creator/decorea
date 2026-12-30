@@ -51,7 +51,12 @@ export const CancelOrderModal: React.FC<{
         return;
       }
       const full = details.trim() ? `${reason} - ${details.trim()}` : reason;
-      await cancelOrder(order.id, full.slice(0, 400));
+      const res = await cancelOrder(order.id, full.slice(0, 400));
+      if (!res.success) {
+        setError(res.error || 'Could not cancel this order. Please try again.');
+        setBusy(false);
+        return;
+      }
       setStep('done');
       onCancelled?.();
     } catch {

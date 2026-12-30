@@ -1,15 +1,18 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   onSnapshot,
   query,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { db, auth, withTimeout } from '../config/firebase';
 import { Order, OrderStatus, PaymentStatus } from '../types';
 import { deductProductStock } from './productService';
+import { orderKeyFor, postApi } from './apiAuth';
 
 const ORDERS_STORAGE_KEY = 'decorea_orders_db_v1';
 const ORDERS_COLLECTION = 'orders';
@@ -428,6 +431,7 @@ export function subscribeToOrderById(id: string, cb: (order: Order | null) => vo
   const emit = () => {
     const local = matchLocal(readOrders());
     if (cloudOrder && local) {
+      // Cloud server state is authoritative; if local is newer and already persisted, keep newest
       cb((cloudOrder.updatedAt || 0) >= (local.updatedAt || 0) ? cloudOrder : local);
     } else {
       cb(cloudOrder || local);
@@ -435,28 +439,45 @@ export function subscribeToOrderById(id: string, cb: (order: Order | null) => vo
   };
   emit();
 
-  // Real-time Firestore listener (mirrors updates from /decoreapanel instantly across devices)
-  let unsubFs: (() => void) | null = null;
+  // Real-time Firestore listener (mirrors updates from /decoreapanel & cancellations instantly across devices)
+  const unsubs: Array<() => void> = [];
+  const syncDocToLocal = (docOrder: Order) => {
+    cloudOrder = docOrder;
+    const all = readOrders();
+    const idx = all.findIndex((o) => o.id === docOrder.id);
+    if (idx >= 0) all[idx] = docOrder;
+    else all.unshift(docOrder);
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(all));
+    } catch {
+      /* ignore */
+    }
+    emit();
+  };
+
   try {
-    const q = query(collection(db, ORDERS_COLLECTION), where('orderNumber', '==', cleanId));
-    unsubFs = onSnapshot(
-      q,
-      (snap) => {
-        if (!snap.empty) {
-          cloudOrder = snap.docs[0].data() as Order;
-          const all = readOrders();
-          const idx = all.findIndex((o) => o.id === cloudOrder!.id);
-          if (idx >= 0) all[idx] = cloudOrder!;
-          else all.unshift(cloudOrder!);
-          try {
-            localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(all));
-          } catch {
-            /* ignore */
-          }
-        }
-        emit();
-      },
-      () => undefined
+    if (/^ord-[\w-]+$/i.test(cleanId)) {
+      unsubs.push(
+        onSnapshot(
+          doc(db, ORDERS_COLLECTION, cleanId),
+          (snap) => {
+            if (snap.exists()) syncDocToLocal(snap.data() as Order);
+            else emit();
+          },
+          () => undefined
+        )
+      );
+    }
+    const q = query(collection(db, ORDERS_COLLECTION), where('orderNumber', '==', cleanUpper));
+    unsubs.push(
+      onSnapshot(
+        q,
+        (snap) => {
+          if (!snap.empty) syncDocToLocal(snap.docs[0].data() as Order);
+          else emit();
+        },
+        () => undefined
+      )
     );
   } catch {
     /* ignore if Firestore unavailable */
@@ -469,7 +490,7 @@ export function subscribeToOrderById(id: string, cb: (order: Order | null) => vo
   window.addEventListener('b4p_store_data_changed', emit);
   window.addEventListener('storage', onStorage);
   return () => {
-    if (unsubFs) unsubFs();
+    unsubs.forEach((fn) => fn());
     window.removeEventListener('vb_order_live_update', emit);
     window.removeEventListener('b4p_store_data_changed', emit);
     window.removeEventListener('storage', onStorage);
@@ -587,9 +608,11 @@ export async function updateOrderStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000).catch(
-    () => undefined
-  );
+  try {
+    await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000);
+  } catch (err) {
+    console.warn('Firestore order status update failed (kept locally):', err);
+  }
   return updated;
 }
 
@@ -631,9 +654,11 @@ export async function updatePaymentStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
-  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000).catch(
-    () => undefined
-  );
+  try {
+    await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000);
+  } catch (err) {
+    console.warn('Firestore order status update failed (kept locally):', err);
+  }
   return updated;
 }
 
@@ -641,20 +666,95 @@ export async function cancelOrderByCustomer(
   orderId: string,
   reason: string
 ): Promise<{ success: boolean; error?: string }> {
-  const updated = await updateOrderStatus(orderId, 'Cancelled', `Cancelled by customer: ${reason}`);
-  if (!updated) return { success: false, error: 'Order not found' };
-  const patched: Order = { ...updated, cancelledBy: 'user', cancelReason: reason };
-  const orders = readOrders().map((o) => (o.id === orderId ? patched : o));
-  writeOrders(orders, patched);
-  withTimeout(setDoc(doc(db, ORDERS_COLLECTION, patched.id), patched, { merge: true }), 4500).catch(
-    () => undefined
+  const cleanId = (orderId || '').trim();
+  const cleanReason = (reason || 'Cancelled by customer').trim().slice(0, 400);
+  const orders = readOrders();
+  const idx = orders.findIndex(
+    (o) => o.id === cleanId || o.orderNumber.toUpperCase() === cleanId.toUpperCase()
   );
+  const current = idx >= 0 ? orders[idx] : null;
+  if (!current) return { success: false, error: 'Order not found. Please refresh and try again.' };
+
+  if (current.orderStatus === 'Cancelled') {
+    return { success: true };
+  }
+  if (!['Pending', 'Confirmed', 'Processing'].includes(current.orderStatus)) {
+    return {
+      success: false,
+      error: 'This order is already packed or shipped and cannot be cancelled online.',
+    };
+  }
+
+  const now = Date.now();
+  const cancelPatch = {
+    orderStatus: 'Cancelled' as OrderStatus,
+    cancelledBy: 'user' as const,
+    cancelReason: cleanReason,
+    updatedAt: now,
+    statusHistory: [
+      ...(current.statusHistory || []),
+      {
+        status: 'Cancelled' as OrderStatus,
+        timestamp: now,
+        location: current.currentLocation || 'Customer Cancellation Request',
+        note: `Order cancelled by customer. Reason: ${cleanReason}`,
+      },
+    ],
+  };
+
+  // Persist to Firestore FIRST (strictly 5 fields matching customerCancel() rule).
+  // Fall back to /api/orders/cancel serverless route if rules aren't updated yet or user is a guest.
+  let cloudSaved = false;
+  let lastError = '';
+
+  if (auth.currentUser) {
+    try {
+      await withTimeout(updateDoc(doc(db, ORDERS_COLLECTION, current.id), stripUndefined(cancelPatch)), 8000);
+      cloudSaved = true;
+    } catch (err: any) {
+      lastError = err?.code || err?.message || 'permission-denied';
+      console.warn('Direct Firestore cancel failed, trying API endpoint:', lastError);
+    }
+  }
+
+  if (!cloudSaved) {
+    const apiRes = await postApi<{ success?: boolean; error?: string }>('/api/orders/cancel', {
+      id: current.id,
+      reason: cleanReason,
+      key: orderKeyFor(current.orderNumber) || orderKeyFor(current.id),
+    });
+    if (apiRes.ok && apiRes.data?.success !== false) {
+      cloudSaved = true;
+    } else if (apiRes.data?.error) {
+      lastError = apiRes.data.error;
+    }
+  }
+
+  if (!cloudSaved) {
+    return {
+      success: false,
+      error:
+        lastError === 'permission-denied' || /permission/i.test(lastError)
+          ? 'Could not save cancellation to the server yet (database rules need to allow customer cancellation). Please publish the updated firestore.rules and try again.'
+          : lastError || 'Could not cancel order right now. Please check your connection and try again.',
+    };
+  }
+
+  // Only commit to local cache AFTER server confirmed cancellation — so refresh never reverts it!
+  const patched: Order = { ...current, ...cancelPatch };
+  const updatedOrders = orders.map((o) => (o.id === current.id ? patched : o));
+  writeOrders(updatedOrders, patched);
   return { success: true };
 }
 
 export const cancelOrder = cancelOrderByCustomer;
 export const deleteOrder = async (id: string): Promise<void> => {
   writeOrders(readOrders().filter((o) => o.id !== id));
+  try {
+    await withTimeout(deleteDoc(doc(db, ORDERS_COLLECTION, id)), 8000);
+  } catch (err) {
+    console.warn('Firestore order delete failed (removed locally):', err);
+  }
 };
 
 // Compatibility exports used by Account, Tracking, OrderSuccess & legacy Admin components

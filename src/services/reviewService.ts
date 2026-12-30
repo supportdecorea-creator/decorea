@@ -18,6 +18,7 @@ const REVIEWS_COLLECTION = 'reviews';
 const REVIEWS_STORAGE_KEY = 'b4p_customer_reviews';
 const DELETED_IDS_KEY = 'b4p_deleted_review_ids';
 const SEEDED_FLAG_KEY = 'b4p_reviews_seeded';
+const stripUndefined = <T,>(obj: T): T => JSON.parse(JSON.stringify(obj));
 
 const getDeletedReviewIds = (): Set<string> => {
   try {
@@ -218,7 +219,7 @@ export async function submitReview(
   // 2. Persist to Firestore asynchronously
   try {
     const docRef = doc(db, REVIEWS_COLLECTION, id);
-    await setDoc(docRef, newReview);
+    await setDoc(docRef, stripUndefined(newReview));
   } catch (err) {
     console.warn('Note: Saved review to local memory; Firestore sync bypassed:', err);
   }
@@ -241,7 +242,7 @@ export async function updateReview(reviewId: string, updates: Partial<Review>): 
 
   try {
     const docRef = doc(db, REVIEWS_COLLECTION, reviewId);
-    await updateDoc(docRef, updates);
+    await updateDoc(docRef, JSON.parse(JSON.stringify(updates)));
   } catch (err) {
     console.warn('Firestore update failed, updated locally:', err);
   }
