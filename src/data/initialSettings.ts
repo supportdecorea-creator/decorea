@@ -29,7 +29,7 @@ export const INITIAL_STORE_SETTINGS: StoreSettings = {
 
 export const INITIAL_PAYMENT_SETTINGS: PaymentSettings = {
   onlinePaymentsEnabled: true,
-  codEnabled: true,
+  codEnabled: false,
   upiEnabled: true,
   minCodAmount: 500,
   maxCodAmount: 25000,

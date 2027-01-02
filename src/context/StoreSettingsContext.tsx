@@ -7,6 +7,7 @@ import {
   saveStoreSettings,
   savePaymentSettings,
   saveHomepageCMS,
+  subscribeToPaymentSettings,
 } from '../services/settingsService';
 import {
   INITIAL_STORE_SETTINGS,
@@ -166,9 +167,14 @@ export const StoreSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     };
 
+    const unsubPayment = subscribeToPaymentSettings((livePay) => {
+      setPaymentSettings(livePay);
+    });
+
     window.addEventListener('b4p_store_data_changed', handleDataChanged);
     window.addEventListener('b4p_cms_changed', handleCMSChanged);
     return () => {
+      unsubPayment();
       window.removeEventListener('b4p_store_data_changed', handleDataChanged);
       window.removeEventListener('b4p_cms_changed', handleCMSChanged);
     };

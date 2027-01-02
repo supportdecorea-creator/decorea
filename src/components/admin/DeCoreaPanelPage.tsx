@@ -35,12 +35,16 @@ import {
   getAllOrders,
   updateOrderStatus,
   subscribeToAllOrders,
+  adminLoginServer,
+  clearAdminServerToken,
+  AdminOrdersSyncState,
   ORDER_FLOW,
   getNextOrderStatus,
   canAdminCancelStatus,
   isTerminalOrderStatus,
 } from '../../services/orderService';
 import { useStoreSettings } from '../../context/StoreSettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { DeCoreaLogo } from '../common/DeCoreaLogo';
 import { PlantImage } from '../../utils/imageFallback';
 import { printInvoice } from '../../utils/invoice';
@@ -111,6 +115,9 @@ const statusBadgeClass = (status: string) => {
 
 export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = ({ navigate }) => {
   const { settings, paymentSettings, homepageCMS, updateStoreSettings, updatePaymentSettings, updateHomepageCMS } = useStoreSettings();
+  const { user: fbUser } = useAuth();
+  const [syncState, setSyncState] = useState<AdminOrdersSyncState>('connecting');
+  const [showSyncSetupModal, setShowSyncSetupModal] = useState(false);
 
   // Auth Gate
   const [authed, setAuthed] = useState<boolean>(() => {
@@ -260,7 +267,13 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   const [gstPct, setGstPct] = useState<string>(String(settings.taxRatePercentage ?? 2));
   const [rzpKey, setRzpKey] = useState(paymentSettings.razorpayKeyId || '');
   const [onlineOn, setOnlineOn] = useState(paymentSettings.onlinePaymentsEnabled !== false);
-  const [codOn, setCodOn] = useState(paymentSettings.codEnabled !== false);
+  const [codOn, setCodOn] = useState(Boolean(paymentSettings.codEnabled));
+
+  useEffect(() => {
+    setOnlineOn(paymentSettings.onlinePaymentsEnabled !== false);
+    setCodOn(Boolean(paymentSettings.codEnabled));
+    setRzpKey(paymentSettings.razorpayKeyId || '');
+  }, [paymentSettings.onlinePaymentsEnabled, paymentSettings.codEnabled, paymentSettings.razorpayKeyId]);
   const [newAdminId, setNewAdminId] = useState('');
   const [newAdminPass, setNewAdminPass] = useState('');
 
@@ -314,6 +327,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
     if (!authed) return;
     let timer = window.setTimeout(() => {
       sessionStorage.removeItem(PANEL_SESSION_KEY);
+      clearAdminServerToken();
       setAuthed(false);
       setRzpUnlocked(false);
       setLoginErr('Session locked after 20 minutes of inactivity.');
@@ -322,6 +336,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         sessionStorage.removeItem(PANEL_SESSION_KEY);
+        clearAdminServerToken();
         setAuthed(false);
         setRzpUnlocked(false);
         setLoginErr('Session locked after 20 minutes of inactivity.');
@@ -343,11 +358,14 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
   useEffect(() => {
     if (!authed) return;
     refreshAll();
-    const unsub = subscribeToAllOrders((liveOrders) => {
-      setOrders(liveOrders);
-      setLastSyncedAt(new Date());
-      setSelectedOrder((prev) => (prev ? liveOrders.find((x) => x.id === prev.id) || prev : null));
-    });
+    const unsub = subscribeToAllOrders(
+      (liveOrders) => {
+        setOrders(liveOrders);
+        setLastSyncedAt(new Date());
+        setSelectedOrder((prev) => (prev ? liveOrders.find((x) => x.id === prev.id) || prev : null));
+      },
+      (state) => setSyncState(state)
+    );
     const unsubCoupons = subscribeToCoupons((liveCoupons) => {
       setCoupons(liveCoupons);
     });
@@ -374,6 +392,8 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
       sha256Hex(loginPass),
     ]);
     if (idHash === creds.idHash && passHash === creds.passHash) {
+      // Request centralized server token in parallel (non-blocking if FIREBASE_SERVICE_ACCOUNT not set yet)
+      await adminLoginServer(loginId.trim(), loginPass).catch(() => undefined);
       sessionStorage.setItem(PANEL_SESSION_KEY, '1');
       setLoginErr(null);
       setFailedAttempts(0);
@@ -399,6 +419,7 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
       confirmLabel: 'Confirm Sign Out',
       onConfirm: () => {
         sessionStorage.removeItem(PANEL_SESSION_KEY);
+        clearAdminServerToken();
         setAuthed(false);
         setLoginPass('');
       },
@@ -966,13 +987,25 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
             <h1 className="text-base sm:text-lg font-semibold text-gray-900 truncate">
               {NAV.find((n) => n.id === tab)?.label}
             </h1>
-            <span
-              title={`Last synced at ${lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium tabular-nums shrink-0"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live · {liveClock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-            </span>
+            {syncState === 'local-only' ? (
+              <button
+                type="button"
+                onClick={() => setShowSyncSetupModal(true)}
+                title="Click to enable centralized all-orders sync across every email and device"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-medium shrink-0 cursor-pointer hover:bg-amber-100"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                Local Only · Enable Central Sync
+              </button>
+            ) : (
+              <span
+                title={`Last synced at ${lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`}
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium tabular-nums shrink-0"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {syncState === 'server-live' || syncState === 'firestore-live' ? 'Live · All Orders' : 'Connecting...'} · {liveClock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -1041,6 +1074,20 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
           {/* ---------------- ORDERS & STRICT FORWARD TRACKING ---------------- */}
           {tab === 'orders' && (
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              {syncState === 'local-only' && (
+                <div className="px-4 sm:px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+                  <span>
+                    <strong>Showing local browser orders only.</strong> To view orders from <em>every</em> customer email on any device, finish centralized cloud sync (1-time setup).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowSyncSetupModal(true)}
+                    className="px-3 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-800 text-white text-[11px] font-semibold shrink-0 cursor-pointer self-start sm:self-auto"
+                  >
+                    Connect All Orders
+                  </button>
+                </div>
+              )}
               <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                   {([
@@ -1896,9 +1943,33 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
                       : 'Hidden for security. Enter your admin password to view or change.'}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-6 text-xs text-gray-700">
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={onlineOn} onChange={(e) => setOnlineOn(e.target.checked)} className="accent-gray-900" /> Razorpay Online Enabled</label>
-                  <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={codOn} onChange={(e) => setCodOn(e.target.checked)} className="accent-gray-900" /> Cash on Delivery Enabled</label>
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-gray-900">Allowed Payment Methods at Checkout</label>
+                    <span className="text-[10.5px] font-medium text-gray-500">Live · India Delivery Only</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${onlineOn ? 'border-emerald-300 bg-emerald-50/50' : 'border-gray-200 bg-gray-50'}`}>
+                      <div className="min-w-0">
+                        <span className="block text-xs font-semibold text-gray-900">Online Payment</span>
+                        <span className="block text-[10.5px] text-gray-500 mt-0.5">UPI, Cards, Net Banking &amp; Wallets</span>
+                        <span className={`inline-block mt-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-semibold ${onlineOn ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-700'}`}>
+                          {onlineOn ? 'ENABLED' : 'DISABLED'}
+                        </span>
+                      </div>
+                      <input type="checkbox" checked={onlineOn} onChange={(e) => setOnlineOn(e.target.checked)} className="w-4 h-4 mt-0.5 accent-gray-900 shrink-0 cursor-pointer" />
+                    </label>
+                    <label className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${codOn ? 'border-emerald-300 bg-emerald-50/50' : 'border-gray-200 bg-gray-50'}`}>
+                      <div className="min-w-0">
+                        <span className="block text-xs font-semibold text-gray-900">Cash on Delivery (COD)</span>
+                        <span className="block text-[10.5px] text-gray-500 mt-0.5">Pay upon delivery (India only)</span>
+                        <span className={`inline-block mt-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-semibold ${codOn ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-700'}`}>
+                          {codOn ? 'ENABLED' : 'DISABLED'}
+                        </span>
+                      </div>
+                      <input type="checkbox" checked={codOn} onChange={(e) => setCodOn(e.target.checked)} className="w-4 h-4 mt-0.5 accent-gray-900 shrink-0 cursor-pointer" />
+                    </label>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -2660,6 +2731,86 @@ export const DeCoreaPanelPage: React.FC<{ navigate: (path: string) => void }> = 
           </div>
         );
       })()}
+
+      {/* Centralized All-Orders Sync Setup Modal */}
+      {showSyncSetupModal && (
+        <div
+          className="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowSyncSetupModal(false)}
+        >
+          <div
+            className="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl text-xs text-gray-800"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">Enable Centralized All-Orders View</h3>
+                <p className="text-gray-500 mt-0.5">
+                  Right now Firestore blocks listing other customers&apos; orders for security. Complete either option once so this company panel shows <strong>every</strong> order from every email:
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSyncSetupModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:text-gray-900 cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
+              <p className="font-semibold text-gray-900">Option 1 (Recommended): Works from ANY email or device</p>
+              <ol className="list-decimal list-inside space-y-1 text-gray-600 leading-relaxed">
+                <li>Open <strong>Firebase Console → Project Settings → Service accounts</strong>.</li>
+                <li>Click <strong>Generate new private key</strong> (downloads a JSON file).</li>
+                <li>In <strong>Netlify → Site configuration → Environment variables</strong>, add variable <code className="px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-900">FIREBASE_SERVICE_ACCOUNT</code> with the full JSON content.</li>
+                <li>Redeploy the site, then sign back into <code>/decoreapanel</code>.</li>
+              </ol>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
+              <p className="font-semibold text-gray-900">Option 2 (Instant 10s): Direct access for your signed-in Gmail</p>
+              <p className="text-gray-600">
+                In <strong>Firebase Console → Firestore Database → Data</strong>, create a collection <code className="px-1.5 py-0.5 rounded bg-white border border-gray-200">admins</code> with document ID equal to your Firebase Auth UID:
+              </p>
+              {fbUser ? (
+                <div className="flex items-center gap-2 pt-1">
+                  <code className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-[11px] font-mono text-gray-900 truncate">
+                    {fbUser.uid}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(fbUser.uid);
+                      flash('Firebase UID copied!');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white font-medium shrink-0 cursor-pointer"
+                  >
+                    Copy UID
+                  </button>
+                </div>
+              ) : (
+                <p className="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                  Sign in with your owner Gmail on the storefront first to see and copy your UID here.
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setShowSyncSetupModal(false)}
+                className="px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white font-medium cursor-pointer"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

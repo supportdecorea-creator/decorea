@@ -16,6 +16,73 @@ import { orderKeyFor, postApi } from './apiAuth';
 
 const ORDERS_STORAGE_KEY = 'decorea_orders_db_v1';
 const ORDERS_COLLECTION = 'orders';
+const ADMIN_TOKEN_KEY = 'decorea_admin_token_v1';
+
+export type AdminOrdersSyncState = 'connecting' | 'server-live' | 'firestore-live' | 'local-only';
+
+export const getAdminServerToken = (): string | null => {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+export const setAdminServerToken = (token: string | null) => {
+  try {
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
+export const clearAdminServerToken = () => setAdminServerToken(null);
+
+/** Exchanges Admin ID + Password for a short-lived HMAC-signed server token so ANY browser/email sees ALL orders. */
+export async function adminLoginServer(
+  id: string,
+  password: string
+): Promise<{ ok: boolean; code?: string; error?: string }> {
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id.trim(), password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data?.ok && data?.token) {
+      setAdminServerToken(String(data.token));
+      return { ok: true };
+    }
+    if (res.status === 503 || data?.code === 'SERVICE_ACCOUNT_MISSING') {
+      return { ok: false, code: 'SERVICE_ACCOUNT_MISSING', error: data?.error };
+    }
+    return { ok: false, error: data?.error || 'Could not authenticate admin server session.' };
+  } catch {
+    return { ok: false, code: 'OFFLINE', error: 'Server admin endpoint unreachable.' };
+  }
+}
+
+async function fetchAllOrdersFromAdminServer(): Promise<{ ok: boolean; orders: Order[]; status: number }> {
+  const token = getAdminServerToken();
+  if (!token) return { ok: false, orders: [], status: 401 };
+  try {
+    const res = await fetch('/api/admin/orders', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.status === 401) {
+      clearAdminServerToken();
+      return { ok: false, orders: [], status: 401 };
+    }
+    if (!res.ok) return { ok: false, orders: [], status: res.status };
+    const data = await res.json().catch(() => ({}));
+    const orders = Array.isArray(data?.orders) ? (data.orders as Order[]) : [];
+    return { ok: true, orders, status: 200 };
+  } catch {
+    return { ok: false, orders: [], status: 0 };
+  }
+}
 
 const stripUndefined = <T,>(obj: T): T => JSON.parse(JSON.stringify(obj));
 
@@ -400,16 +467,41 @@ export const canTransitionOrderStatus = (from: OrderStatus, to: OrderStatus): bo
 export async function getAllOrders(): Promise<Order[]> {
   const byId = new Map<string, Order>();
   readOrders().forEach((o) => byId.set(o.id, o));
+
+  // 1. Centralized Admin Server API (works from ANY Gmail or even logged out)
+  const serverRes = await fetchAllOrdersFromAdminServer();
+  if (serverRes.ok) {
+    serverRes.orders.forEach((o) => {
+      if (o?.id) {
+        const ex = byId.get(o.id);
+        if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(o.id, o);
+      }
+    });
+  }
+
+  // 2. Direct Firestore read (works whenever current Firebase UID has admins/{uid})
   try {
-    const snap = await withTimeout(getDocs(collection(db, ORDERS_COLLECTION)), 4500);
+    const snap = await withTimeout(getDocs(collection(db, ORDERS_COLLECTION)), 5000);
     snap.forEach((d) => {
       const data = d.data() as Order;
-      if (data?.id) byId.set(data.id, data);
+      if (data?.id) {
+        const ex = byId.get(data.id);
+        if (!ex || (data.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(data.id, data);
+      }
     });
   } catch {
-    /* fallback cleanly to local orders if Firestore rules restrict read */
+    /* fallback cleanly to server API / local cache */
   }
-  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
+
+  const merged = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (serverRes.ok) {
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(merged));
+    } catch {
+      /* ignore */
+    }
+  }
+  return merged;
 }
 
 export const getOrders = getAllOrders;
@@ -497,51 +589,113 @@ export function subscribeToOrderById(id: string, cb: (order: Order | null) => vo
   };
 }
 
-export function subscribeToAllOrders(cb: (orders: Order[]) => void): () => void {
+export function subscribeToAllOrders(
+  cb: (orders: Order[]) => void,
+  onSyncState?: (state: AdminOrdersSyncState) => void
+): () => void {
   let cloudOrders: Order[] = [];
+  let serverOrders: Order[] = [];
+  let fsOk = false;
+  let serverOk = false;
+  let fsFailed = false;
+  let serverChecked = false;
+  let stopped = false;
+
+  const reportState = () => {
+    if (!onSyncState) return;
+    if (fsOk) onSyncState('firestore-live');
+    else if (serverOk) onSyncState('server-live');
+    else if (fsFailed && serverChecked) onSyncState('local-only');
+    else onSyncState('connecting');
+  };
+
+  const cacheMerged = (list: Order[]) => {
+    const byId = new Map<string, Order>();
+    readOrders().forEach((o) => byId.set(o.id, o));
+    list.forEach((o) => {
+      const ex = byId.get(o.id);
+      if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(o.id, o);
+    });
+    try {
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(Array.from(byId.values())));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const mergeAndEmit = () => {
     const byId = new Map<string, Order>();
     readOrders().forEach((o) => byId.set(o.id, o));
-    cloudOrders.forEach((o) => {
-      const existing = byId.get(o.id);
-      if (!existing || (o.updatedAt || 0) >= (existing.updatedAt || 0)) {
-        byId.set(o.id, o);
-      }
-    });
+    const apply = (src: Order[]) => {
+      src.forEach((o) => {
+        if (!o?.id) return;
+        const existing = byId.get(o.id);
+        if (!existing || (o.updatedAt || 0) >= (existing.updatedAt || 0)) {
+          byId.set(o.id, o);
+        }
+      });
+    };
+    apply(serverOrders);
+    apply(cloudOrders);
     cb(Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
   };
+
+  onSyncState?.('connecting');
   mergeAndEmit();
 
-  // Real-time Firestore listener so ALL customer orders show up immediately on /decoreapanel
+  // 1. Centralized Admin Server API (works from ANY email / ANY device / logged out!)
+  const pollServer = async () => {
+    if (stopped) return;
+    const token = getAdminServerToken();
+    if (!token) {
+      serverChecked = true;
+      reportState();
+      return;
+    }
+    const res = await fetchAllOrdersFromAdminServer();
+    serverChecked = true;
+    if (res.ok) {
+      serverOk = true;
+      serverOrders = res.orders;
+      cacheMerged(res.orders);
+      mergeAndEmit();
+    } else {
+      serverOk = false;
+    }
+    reportState();
+  };
+  void pollServer();
+  const pollTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') void pollServer();
+  }, 6000);
+
+  // 2. Real-time Firestore listener (works instantly when current UID is listed in admins/{uid})
   let unsubFs: (() => void) | null = null;
   try {
     unsubFs = onSnapshot(
       collection(db, ORDERS_COLLECTION),
       (snap) => {
+        fsOk = true;
+        fsFailed = false;
         const next: Order[] = [];
         snap.forEach((d) => {
           const data = d.data() as Order;
           if (data?.id) next.push(data);
         });
         cloudOrders = next;
-        // Cache merged list locally so updateOrderStatus always finds cloud orders too
-        const byId = new Map<string, Order>();
-        readOrders().forEach((o) => byId.set(o.id, o));
-        next.forEach((o) => {
-          const ex = byId.get(o.id);
-          if (!ex || (o.updatedAt || 0) >= (ex.updatedAt || 0)) byId.set(o.id, o);
-        });
-        try {
-          localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(Array.from(byId.values())));
-        } catch {
-          /* ignore */
-        }
+        cacheMerged(next);
         mergeAndEmit();
+        reportState();
       },
-      () => undefined
+      () => {
+        fsOk = false;
+        fsFailed = true;
+        reportState();
+      }
     );
   } catch {
-    /* ignore */
+    fsFailed = true;
+    reportState();
   }
 
   const onStorage = (e: StorageEvent) => {
@@ -551,6 +705,8 @@ export function subscribeToAllOrders(cb: (orders: Order[]) => void): () => void 
   window.addEventListener('b4p_store_data_changed', mergeAndEmit);
   window.addEventListener('storage', onStorage);
   return () => {
+    stopped = true;
+    window.clearInterval(pollTimer);
     if (unsubFs) unsubFs();
     window.removeEventListener('vb_order_live_update', mergeAndEmit);
     window.removeEventListener('b4p_store_data_changed', mergeAndEmit);
@@ -608,10 +764,37 @@ export async function updateOrderStatus(
 
   orders[idx] = updated;
   writeOrders(orders, updated);
+  let savedCloud = false;
   try {
     await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000);
+    savedCloud = true;
   } catch (err) {
-    console.warn('Firestore order status update failed (kept locally):', err);
+    console.warn('Direct Firestore order update denied, trying admin server API:', err);
+  }
+  if (!savedCloud) {
+    const token = getAdminServerToken();
+    if (token) {
+      try {
+        const r = await fetch('/api/admin/orders/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            id: updated.id,
+            status,
+            note,
+            location,
+            trackingNumber,
+            courierPartner,
+            estimatedDeliveryDate,
+          }),
+        });
+        if (r.ok) {
+          savedCloud = true;
+        }
+      } catch {
+        /* ignore */
+      }
+    }
   }
   return updated;
 }
@@ -657,7 +840,7 @@ export async function updatePaymentStatus(
   try {
     await withTimeout(setDoc(doc(db, ORDERS_COLLECTION, updated.id), stripUndefined(updated), { merge: true }), 8000);
   } catch (err) {
-    console.warn('Firestore order status update failed (kept locally):', err);
+    console.warn('Firestore payment status update failed (kept locally):', err);
   }
   return updated;
 }
@@ -750,10 +933,26 @@ export async function cancelOrderByCustomer(
 export const cancelOrder = cancelOrderByCustomer;
 export const deleteOrder = async (id: string): Promise<void> => {
   writeOrders(readOrders().filter((o) => o.id !== id));
+  let deleted = false;
   try {
     await withTimeout(deleteDoc(doc(db, ORDERS_COLLECTION, id)), 8000);
+    deleted = true;
   } catch (err) {
-    console.warn('Firestore order delete failed (removed locally):', err);
+    console.warn('Direct Firestore order delete denied, trying admin server API:', err);
+  }
+  if (!deleted) {
+    const token = getAdminServerToken();
+    if (token) {
+      try {
+        await fetch('/api/admin/orders/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ id }),
+        });
+      } catch {
+        /* ignore */
+      }
+    }
   }
 };
 

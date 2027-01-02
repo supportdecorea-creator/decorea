@@ -5,6 +5,7 @@ import razorpay from '../netlify/functions/razorpay.mjs';
 import shiprocket, { syncAll } from '../netlify/functions/shiprocket.mjs';
 import notify, { notifyAll } from '../netlify/functions/notify.mjs';
 import orders from '../netlify/functions/orders.mjs';
+import adminApi from '../netlify/functions/admin.mjs';
 import { rateLimit, tooMany } from '../netlify/functions/firebaseServer.mjs';
 import { EmailMessage } from 'cloudflare:email';
 
@@ -29,6 +30,7 @@ async function api(pathname, request) {
   if (pathname.startsWith('/api/shiprocket/')) return shiprocket(request);
   if (pathname.startsWith('/api/notify/')) return notify(request);
   if (pathname.startsWith('/api/orders/')) return orders(request);
+  if (pathname.startsWith('/api/admin/')) return adminApi(request);
   return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
 }
 

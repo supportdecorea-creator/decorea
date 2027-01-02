@@ -103,8 +103,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
     getPaymentConfig().then(setPayConfig);
   }, []);
   const onlineAvailable = paymentSettings.onlinePaymentsEnabled !== false;
+  const codAvailable = Boolean(paymentSettings.codEnabled);
   const serverRazorpayReady = !!payConfig?.enabled;
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Keep selected payment method valid whenever admin enables/disables Online or COD live
+  useEffect(() => {
+    if (paymentMethod === 'cod' && !codAvailable && onlineAvailable) {
+      setPaymentMethod('razorpay');
+    } else if (paymentMethod === 'razorpay' && !onlineAvailable && codAvailable) {
+      setPaymentMethod('cod');
+    }
+  }, [paymentMethod, onlineAvailable, codAvailable]);
 
   // Pre-fill from profile addresses if available
   useEffect(() => {
@@ -240,8 +250,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
       return;
     }
 
+    if (!onlineAvailable && !codAvailable) {
+      setErrorMsg('Online checkout is temporarily unavailable. Please contact support.decorea@gmail.com.');
+      return;
+    }
+
     // COD limit validation
     if (paymentMethod === 'cod') {
+      if (!codAvailable) {
+        setErrorMsg('Cash on Delivery is currently unavailable. Please complete your order via Online Payment.');
+        return;
+      }
       if (total < paymentSettings.minCodAmount) {
         setErrorMsg(`Minimum order value for Cash on Delivery is ₹${paymentSettings.minCodAmount}.`);
         return;
@@ -348,7 +367,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
             : freshCfg.check && !freshCfg.check.secretFound
             ? 'RAZORPAY_KEY_SECRET is missing in server environment variables.'
             : 'Razorpay backend keys are not active on this deployment.';
-          setErrorMsg(`${reason} Please check Netlify → Environment variables (enable Functions scope) and redeploy, or choose Cash on Delivery.`);
+          setErrorMsg(`${reason} Please check Netlify → Environment variables (enable Functions scope) and redeploy${codAvailable ? ', or choose Cash on Delivery.' : '.'}`);
           setIsProcessing(false);
           return;
         }
@@ -399,7 +418,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
             }
           },
           onFailure: (errMsg) => {
-            setErrorMsg(`${errMsg} You can try again or choose Cash on Delivery.`);
+            setErrorMsg(`${errMsg}${codAvailable ? ' You can try again or choose Cash on Delivery.' : ' Please try again with UPI, card, or net banking.'}`);
             setIsProcessing(false);
           },
           onDismiss: () => {
@@ -482,7 +501,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
 
               {/* Shipping Address */}
               <div className="bg-white p-5 sm:p-8 rounded-[22px] ring-1 ring-[#ECE6DA] shadow-[0_14px_32px_-26px_rgba(19,48,27,0.5)]">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-2">
                   <h3 className="font-serif font-semibold text-xl text-[#13301B]">
                     2. Shipping Address
                   </h3>
@@ -496,6 +515,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                     </button>
                   )}
                 </div>
+                <p className="mb-4 text-[11px] text-[#5C554B] bg-[#FAF0E2]/70 border border-[#E6DAC7] rounded-xl px-3 py-2 flex items-center gap-2">
+                  <Truck className="w-3.5 h-3.5 text-[#9C6823] shrink-0" />
+                  <span>We currently deliver across <strong>India only</strong> (please enter a valid 6-digit Indian pincode).</span>
+                </p>
 
                 {profile?.addresses && profile.addresses.length > 0 && (
                   <div className="mb-6 space-y-2.5">
@@ -688,7 +711,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                   )}
 
                   {/* Cash on Delivery */}
-                  {paymentSettings.codEnabled && (
+                  {codAvailable ? (
                     <label
                       className={`block p-4 rounded-2xl border-2 transition-all cursor-pointer ${
                         paymentMethod === 'cod'
@@ -710,13 +733,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
                               Cash on Delivery (COD)
                             </span>
                             <span className="text-[11px] text-[#5A5A5A]">
-                              Pay in cash or UPI when your order is delivered
+                              Pay in cash or UPI when your order is delivered (India only)
                             </span>
                           </div>
                         </div>
                         <Banknote className="w-5 h-5 text-[#2D4A27] hidden sm:block" />
                       </div>
                     </label>
+                  ) : (
+                    <p className="text-[11px] text-[#6C6052] bg-[#FAF0E2]/60 border border-[#E6DAC7] rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+                      <Banknote className="w-3.5 h-3.5 text-[#9C6823] shrink-0" />
+                      <span>Cash on Delivery is currently unavailable. Please pay online via UPI, Cards, Net Banking, or Wallets.</span>
+                    </p>
+                  )}
+
+                  {!onlineAvailable && !codAvailable && (
+                    <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-3">
+                      All payment methods are temporarily paused. Please reach out to support.decorea@gmail.com to complete your order.
+                    </p>
                   )}
                 </div>
 
@@ -976,11 +1010,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ navigate }) => {
               <div className="mt-6 pt-4 border-t border-[#F0EBDF] space-y-2 text-xs text-[#5C554B]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#B08956] shrink-0" />
-                  <span>100% secure checkout — UPI, cards, net banking, wallets, or Cash on Delivery</span>
+                  <span>
+                    {codAvailable
+                      ? '100% secure checkout — UPI, cards, net banking, wallets, or Cash on Delivery'
+                      : '100% secure online checkout — UPI, cards, net banking & wallets'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-[#B08956] shrink-0" />
-                  <span>Insured white-glove packaging from our New Delhi atelier</span>
+                  <span>Insured delivery across India only from our New Delhi atelier</span>
                 </div>
               </div>
             </div>

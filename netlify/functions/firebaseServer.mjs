@@ -185,6 +185,32 @@ export async function findWhere(collectionId, field, value, limit = 5) {
   }));
 }
 
+/** Lists all documents of a collection using the service account (paginated). */
+export async function listDocs(collectionId, pageSize = 300) {
+  const out = [];
+  let pageToken = '';
+  for (let page = 0; page < 10; page++) {
+    const qs = `pageSize=${Math.min(300, pageSize)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+    const r = await fsFetch(`/${encodeURIComponent(collectionId)}?${qs}`);
+    if (!r.ok) throw new Error(`Could not list ${collectionId} (${r.status})`);
+    const d = await r.json();
+    const docs = Array.isArray(d.documents) ? d.documents : [];
+    for (const docItem of docs) {
+      const id = String(docItem.name || '').split('/').pop();
+      out.push({ ...fsObject(docItem.fields || {}), id: fsValue(docItem.fields?.id) || id, _id: id });
+    }
+    if (!d.nextPageToken) break;
+    pageToken = d.nextPageToken;
+  }
+  return out;
+}
+
+/** Deletes a document via service account. */
+export async function deleteDocServer(path) {
+  const r = await fsFetch(`/${path}`, { method: 'DELETE' });
+  return r.ok || r.status === 404;
+}
+
 // ---------- signed-in visitors ----------
 let jwkCache = { keys: null, exp: 0 };
 async function googleKeys() {
